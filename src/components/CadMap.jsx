@@ -169,6 +169,10 @@ export default function CadMap({
   const [locatorYEast, setLocatorYEast] = useState('594058.50')
   const [locatorLon, setLocatorLon] = useState('106.660172')
   const [locatorLat, setLocatorLat] = useState('10.762622')
+  const [locatorPasteText, setLocatorPasteText] = useState('')
+  const [locatorPasteOrder, setLocatorPasteOrder] = useState('LAT_LON') // 'LAT_LON' | 'LON_LAT'
+  const [locatorPasteWarning, setLocatorPasteWarning] = useState('')
+  const [hasLocatorMarker, setHasLocatorMarker] = useState(false)
   const [lastInspectedPoint, setLastInspectedPoint] = useState(null)
 
   useEffect(() => {
@@ -1152,9 +1156,133 @@ export default function CadMap({
   }
 
   /* ── 7.5 Định vị điểm theo tọa độ VN-2000 hoặc WGS-84 trên MapLibre ─ */
+  const focusLocatedPoint = useCallback(
+    (targetLon, targetLat, titleLabel = 'ĐIỂM ĐỊNH VỊ WGS-84') => {
+      const map = mapRef.current
+      if (!map) return
+
+      // Luôn truyền [longitude, latitude] chuẩn WGS-84 vào MapLibre
+      map.flyTo({
+        center: [targetLon, targetLat],
+        zoom: Math.max(map.getZoom(), 17),
+        duration: 750,
+      })
+
+      if (locatorMarkerRef.current) {
+        locatorMarkerRef.current.remove()
+      }
+      locatorMarkerRef.current = new maplibregl.Marker({ color: '#F06421' })
+        .setLngLat([targetLon, targetLat])
+        .addTo(map)
+      setHasLocatorMarker(true)
+
+      const dualSection = buildDualCrsPopupSection(targetLon, targetLat)
+      const popupHtml = `
+        <div style="font-family:Inter,sans-serif;min-width:240px;color:#f1f5f9">
+          <div style="font-size:12.5px;font-weight:700;color:#f06421;margin-bottom:4px">
+            ${titleLabel}
+          </div>
+          ${dualSection}
+        </div>
+      `
+      if (popupRef.current) popupRef.current.remove()
+      popupRef.current = new maplibregl.Popup({ className: 'maplibre-cad-popup', maxWidth: '360px' })
+        .setLngLat([targetLon, targetLat])
+        .setHTML(popupHtml)
+        .addTo(map)
+
+      const cfg = crsConfigRef.current
+      const isCfg =
+        cfg?.crsConfigured !== false &&
+        Number.isFinite(Number(cfg?.centralMeridian)) &&
+        Number(cfg?.centralMeridian) >= 100
+      const vnPt = isCfg
+        ? wgs84ToVn2000(targetLon, targetLat, {
+            centralMeridian: Number(cfg.centralMeridian),
+            scaleFactor: Number(cfg.scaleFactor) || 0.9999,
+          })
+        : { valid: false }
+
+      setLastInspectedPoint({
+        label: titleLabel,
+        lon: targetLon,
+        lat: targetLat,
+        vn2000: vnPt.valid ? vnPt : null,
+        crsConfigured: isCfg,
+      })
+      toast.success('Đã định vị điểm trên bản đồ MapLibre!')
+    },
+    [buildDualCrsPopupSection]
+  )
+
+  const handleClearLocatedPoint = useCallback(() => {
+    if (locatorMarkerRef.current) {
+      locatorMarkerRef.current.remove()
+      locatorMarkerRef.current = null
+    }
+    if (popupRef.current) {
+      popupRef.current.remove()
+      popupRef.current = null
+    }
+    setHasLocatorMarker(false)
+    setLastInspectedPoint(null)
+  }, [])
+
+  const applyQuickPasteText = useCallback((rawText, order) => {
+    setLocatorPasteText(rawText)
+    const trimmed = String(rawText || '').trim()
+    if (!trimmed) {
+      setLocatorPasteWarning('')
+      return
+    }
+    // Extract two numeric tokens from formats like "10.8435586, 106.8364098" or "Lat=10.84, Lon=106.83"
+    const nums = trimmed.match(/[+-]?\d+(?:\.\d+)?/g)
+    if (!nums || nums.length < 2) {
+      setLocatorPasteWarning('Cần dán đủ 2 số (Vĩ độ và Kinh độ), phân cách bằng dấu phẩy hoặc khoảng trắng.')
+      return
+    }
+    const a = Number(nums[0])
+    const b = Number(nums[1])
+    if (!Number.isFinite(a) || !Number.isFinite(b)) {
+      setLocatorPasteWarning('Giá trị tọa độ không hợp lệ.')
+      return
+    }
+    const lon = order === 'LON_LAT' ? a : b
+    const lat = order === 'LON_LAT' ? b : a
+    // Warn without silently swapping if Vietnam coordinates appear inverted
+    if (lon >= 7 && lon <= 25 && lat >= 100 && lat <= 112) {
+      setLocatorPasteWarning('Có vẻ thứ tự Lat/Lon bị ngược (Kinh độ Việt Nam ~102–110°, Vĩ độ ~8–24°). Vui lòng đổi thứ tự dán bên trên.')
+      return
+    }
+    if (Math.abs(lon) > 180 || Math.abs(lat) > 90) {
+      setLocatorPasteWarning('Tọa độ vượt phạm vi WGS-84 (Lon [-180..180], Lat [-90..90]). Kiểm tra lại thứ tự Lat/Lon.')
+      return
+    }
+    setLocatorPasteWarning('')
+    setLocatorLon(String(lon))
+    setLocatorLat(String(lat))
+  }, [])
+
+  useEffect(() => {
+    const onLocateRequest = (evt) => {
+      const lon = Number(evt?.detail?.lon)
+      const lat = Number(evt?.detail?.lat)
+      if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lon) > 180 || Math.abs(lat) > 90) {
+        return
+      }
+      setShowLocator(true)
+      setLocatorSystem('WGS84')
+      setLocatorLon(String(lon))
+      setLocatorLat(String(lat))
+      setLocatorPasteWarning('')
+      focusLocatedPoint(lon, lat, 'ĐIỂM ĐỊNH VỊ WGS-84')
+    }
+    window.addEventListener('roadguard:locate-wgs84-point', onLocateRequest)
+    return () => window.removeEventListener('roadguard:locate-wgs84-point', onLocateRequest)
+  }, [focusLocatedPoint])
+
   const handleLocateCoordinate = () => {
-    const map = mapRef.current
-    if (!map) return
+    if (!mapRef.current) return
 
     let targetLon = null
     let targetLat = null
@@ -1164,6 +1292,7 @@ export default function CadMap({
       const cfg = crsConfigRef.current
       const isCfg =
         cfg?.crsConfigured !== false &&
+        Number.isFinite(Number(cfg?.centralMeridian)) &&
         Number.isFinite(Number(cfg?.centralMeridian)) &&
         Number(cfg?.centralMeridian) >= 100
       if (!isCfg) {
@@ -1186,6 +1315,10 @@ export default function CadMap({
       targetLat = res.lat
       titleLabel = `ĐIỂM ĐỊNH VỊ VN-2000`
     } else {
+      if (locatorPasteWarning) {
+        toast.error(locatorPasteWarning)
+        return
+      }
       const lon = parseFloat(locatorLon)
       const lat = parseFloat(locatorLat)
       if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lon) > 180 || Math.abs(lat) > 90) {
@@ -1197,55 +1330,7 @@ export default function CadMap({
       titleLabel = `ĐIỂM ĐỊNH VỊ WGS-84`
     }
 
-    // Luôn truyền [longitude, latitude] chuẩn WGS-84 vào MapLibre
-    map.flyTo({
-      center: [targetLon, targetLat],
-      zoom: Math.max(map.getZoom(), 17),
-      duration: 750,
-    })
-
-    if (locatorMarkerRef.current) {
-      locatorMarkerRef.current.remove()
-    }
-    locatorMarkerRef.current = new maplibregl.Marker({ color: '#F06421' })
-      .setLngLat([targetLon, targetLat])
-      .addTo(map)
-
-    const dualSection = buildDualCrsPopupSection(targetLon, targetLat)
-    const popupHtml = `
-      <div style="font-family:Inter,sans-serif;min-width:240px;color:#f1f5f9">
-        <div style="font-size:12.5px;font-weight:700;color:#f06421;margin-bottom:4px">
-          ${titleLabel}
-        </div>
-        ${dualSection}
-      </div>
-    `
-    if (popupRef.current) popupRef.current.remove()
-    popupRef.current = new maplibregl.Popup({ className: 'maplibre-cad-popup', maxWidth: '360px' })
-      .setLngLat([targetLon, targetLat])
-      .setHTML(popupHtml)
-      .addTo(map)
-
-    const cfg = crsConfigRef.current
-    const isCfg =
-      cfg?.crsConfigured !== false &&
-      Number.isFinite(Number(cfg?.centralMeridian)) &&
-      Number(cfg?.centralMeridian) >= 100
-    const vnPt = isCfg
-      ? wgs84ToVn2000(targetLon, targetLat, {
-          centralMeridian: Number(cfg.centralMeridian),
-          scaleFactor: Number(cfg.scaleFactor) || 0.9999,
-        })
-      : { valid: false }
-
-    setLastInspectedPoint({
-      label: titleLabel,
-      lon: targetLon,
-      lat: targetLat,
-      vn2000: vnPt.valid ? vnPt : null,
-      crsConfigured: isCfg,
-    })
-    toast.success('Đã định vị điểm trên bản đồ MapLibre!')
+    focusLocatedPoint(targetLon, targetLat, titleLabel)
   }
 
   /* ── 8. Chuyển đổi góc nhìn 2D / 3D Tilt ───────────────────────── */
@@ -1422,41 +1507,107 @@ export default function CadMap({
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-[11.5px] text-[#A9B9CE] mb-1">
-                  Longitude (Kinh độ °)
-                </label>
+            <div className="space-y-2.5">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-[11px] font-semibold text-[#A9B9CE]">
+                    Dán nhanh cặp tọa độ:
+                  </label>
+                  <select
+                    data-testid="locator-paste-order"
+                    value={locatorPasteOrder}
+                    onChange={(e) => {
+                      const nextOrder = e.target.value
+                      setLocatorPasteOrder(nextOrder)
+                      if (locatorPasteText.trim()) {
+                        applyQuickPasteText(locatorPasteText, nextOrder)
+                      }
+                    }}
+                    className="px-1.5 py-0.5 rounded bg-[#0B1220] border border-[#27384E] text-[10.5px] text-[#E8EEF6] cursor-pointer"
+                  >
+                    <option value="LAT_LON">Thứ tự dán: Lat, Lon (như ảnh GPS)</option>
+                    <option value="LON_LAT">Thứ tự dán: Lon, Lat (chuẩn GeoJSON)</option>
+                  </select>
+                </div>
                 <input
-                  type="number"
-                  step="0.00001"
-                  value={locatorLon}
-                  onChange={(e) => setLocatorLon(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded bg-[#0B1220] border border-[#27384E] text-[12.5px] font-mono text-[#E8EEF6]"
+                  type="text"
+                  data-testid="locator-quick-paste"
+                  value={locatorPasteText}
+                  onChange={(e) => applyQuickPasteText(e.target.value, locatorPasteOrder)}
+                  placeholder={
+                    locatorPasteOrder === 'LAT_LON'
+                      ? 'VD: 10.8435586, 106.8364098'
+                      : 'VD: 106.8364098, 10.8435586'
+                  }
+                  className="w-full px-2.5 py-1.5 rounded bg-[#0B1220] border border-[#27384E] focus:border-[#22B7C9] focus:outline-none text-[12px] font-mono text-[#E8EEF6] select-text"
                 />
+                {locatorPasteWarning && (
+                  <div className="text-[11px] text-[#F59E0B] leading-snug">
+                    {locatorPasteWarning}
+                  </div>
+                )}
               </div>
-              <div>
-                <label className="block text-[11.5px] text-[#A9B9CE] mb-1">
-                  Latitude (Vĩ độ °)
-                </label>
-                <input
-                  type="number"
-                  step="0.00001"
-                  value={locatorLat}
-                  onChange={(e) => setLocatorLat(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded bg-[#0B1220] border border-[#27384E] text-[12.5px] font-mono text-[#E8EEF6]"
-                />
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11.5px] text-[#A9B9CE] mb-1">
+                    Longitude (Kinh độ °)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.00001"
+                    data-testid="locator-lon-input"
+                    value={locatorLon}
+                    onChange={(e) => {
+                      setLocatorLon(e.target.value)
+                      setLocatorPasteWarning('')
+                    }}
+                    className="w-full px-2.5 py-1.5 rounded bg-[#0B1220] border border-[#27384E] text-[12.5px] font-mono text-[#E8EEF6]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11.5px] text-[#A9B9CE] mb-1">
+                    Latitude (Vĩ độ °)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.00001"
+                    data-testid="locator-lat-input"
+                    value={locatorLat}
+                    onChange={(e) => {
+                      setLocatorLat(e.target.value)
+                      setLocatorPasteWarning('')
+                    }}
+                    className="w-full px-2.5 py-1.5 rounded bg-[#0B1220] border border-[#27384E] text-[12.5px] font-mono text-[#E8EEF6]"
+                  />
+                </div>
+              </div>
+              <div className="text-[10.5px] text-[#8FA3BA] leading-snug">
+                Chỉ đánh dấu tham khảo trên bản đồ — không tạo tuyến mới và không tự đổi CRS.
               </div>
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={handleLocateCoordinate}
-            className="w-full py-2 px-3 rounded bg-[#F06421] hover:bg-[#FF7635] text-white font-bold text-[12.5px] cursor-pointer"
-          >
-            Bay Tới &amp; Hiển Thị Tọa Độ
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              data-testid="locator-fly-btn"
+              onClick={handleLocateCoordinate}
+              className="flex-1 py-2 px-3 rounded bg-[#F06421] hover:bg-[#FF7635] text-white font-bold text-[12.5px] cursor-pointer"
+            >
+              Bay Tới &amp; Hiển Thị Tọa Độ
+            </button>
+            {hasLocatorMarker && (
+              <button
+                type="button"
+                data-testid="locator-clear-btn"
+                onClick={handleClearLocatedPoint}
+                className="py-2 px-2.5 rounded bg-[#17263C] hover:bg-[#1E314D] border border-[#27384E] text-[11.5px] font-semibold text-[#C0CEDF] cursor-pointer whitespace-nowrap"
+              >
+                Xóa điểm
+              </button>
+            )}
+          </div>
         </div>
       )}
 

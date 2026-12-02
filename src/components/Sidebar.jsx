@@ -898,6 +898,37 @@ export default function Sidebar({
     return parseAndValidateWgs84GeoJson(syntheticFc)
   }, [wgs84Text, wgs84SubMode, wgs84AxisOrder])
 
+  const singleGpsPointCandidate = useMemo(() => {
+    if (!wgs84ImportInspection) return null
+    if (wgs84SubMode === 'coords' && wgs84ImportInspection.errorCode === 'NotEnoughPoints') {
+      const nums = wgs84Text.trim().match(/[+-]?\d+(?:\.\d+)?/g)
+      if (!nums || nums.length < 2) return null
+      const a = Number(nums[0])
+      const b = Number(nums[1])
+      if (!Number.isFinite(a) || !Number.isFinite(b)) return null
+      const lon = wgs84AxisOrder === 'LON_LAT' ? a : b
+      const lat = wgs84AxisOrder === 'LON_LAT' ? b : a
+      if (Math.abs(lon) > 180 || Math.abs(lat) > 90) return null
+      return { lon, lat }
+    }
+    if (
+      wgs84SubMode === 'geojson' &&
+      wgs84ImportInspection.valid &&
+      wgs84ImportInspection.summary?.lineStringCount === 0 &&
+      wgs84ImportInspection.summary?.pointCount === 1
+    ) {
+      const pt = wgs84ImportInspection.featureCollection?.features?.find(
+        (f) => f?.geometry?.type === 'Point' && Array.isArray(f.geometry.coordinates)
+      )
+      if (pt) {
+        const lon = Number(pt.geometry.coordinates[0])
+        const lat = Number(pt.geometry.coordinates[1])
+        if (Number.isFinite(lon) && Number.isFinite(lat)) return { lon, lat }
+      }
+    }
+    return null
+  }, [wgs84ImportInspection, wgs84SubMode, wgs84Text, wgs84AxisOrder])
+
   const handleGeoJsonFileSelect = (e) => {
     const selected = e.target.files?.[0]
     if (!selected) return
@@ -1639,9 +1670,45 @@ export default function Sidebar({
               {wgs84ImportInspection && (
                 <div className="p-2.5 rounded-md bg-[#0B1220] border border-[#27384E] space-y-2 text-[12px]">
                   {!wgs84ImportInspection.valid ? (
-                    <div className="flex items-start gap-2 text-[#EF4444]">
-                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                      <span>{wgs84ImportInspection.error}</span>
+                    <div className="space-y-2">
+                      <div className="flex items-start gap-2 text-[#EF4444]">
+                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                        <span>{wgs84ImportInspection.error}</span>
+                      </div>
+                      {singleGpsPointCandidate && (
+                        <div
+                          data-testid="single-gps-lookup-callout"
+                          className="p-2 rounded bg-[#17263C]/80 border border-[#22B7C9]/40 space-y-1.5 text-[11.5px] text-[#C0CEDF]"
+                        >
+                          <div className="font-semibold text-[#22B7C9]">
+                            Chỉ muốn đối chiếu 1 điểm GPS?
+                          </div>
+                          <div className="leading-snug text-[#A9B9CE]">
+                            Dựng tuyến cần tối thiểu 2 điểm. Để xem vị trí tham khảo của điểm{' '}
+                            <span className="font-mono text-[#E8EEF6]">
+                              Lon {singleGpsPointCandidate.lon.toFixed(7)}°, Lat{' '}
+                              {singleGpsPointCandidate.lat.toFixed(7)}°
+                            </span>{' '}
+                            (không tạo tuyến mới, không đổi CRS):
+                          </div>
+                          <button
+                            type="button"
+                            data-testid="locate-single-gps-btn"
+                            onClick={() => {
+                              if (onSwitchTab) onSwitchTab('map')
+                              window.dispatchEvent(
+                                new CustomEvent('roadguard:locate-wgs84-point', {
+                                  detail: singleGpsPointCandidate,
+                                })
+                              )
+                            }}
+                            className="w-full py-1.5 px-2.5 rounded bg-[#22B7C9]/20 hover:bg-[#22B7C9]/30 border border-[#22B7C9]/50 text-[#22B7C9] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                          >
+                            <Compass className="w-3.5 h-3.5" />
+                            <span>Xem điểm GPS trên bản đồ</span>
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <>
