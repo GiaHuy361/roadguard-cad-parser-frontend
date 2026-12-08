@@ -1498,33 +1498,33 @@ export function validateRoadGuardGeometryDraft(draftPayload, expectedProjectUtmS
   const warnings = []
 
   if (!draftPayload || typeof draftPayload !== 'object') {
-    return { valid: false, errors: ['Payload JSON rỗng hoặc không phải Object.'], warnings }
+    return { valid: false, errors: ['Dữ liệu JSON rỗng hoặc không đúng định dạng.'], warnings }
   }
 
   // Rule 1: sourceKind must be "COORDINATES"
   if (draftPayload.sourceKind !== 'COORDINATES') {
-    errors.push(`Trường 'sourceKind' phải là "COORDINATES" (nhận được: "${draftPayload.sourceKind}").`)
+    errors.push(`Loại nguồn dữ liệu phải là tọa độ phẳng ("COORDINATES", nhận được: "${draftPayload.sourceKind}").`)
   }
 
   // Rule 2: sourceCrs must be 32648 or 32649 and match project EngineeringUtmSrid
   const srid = Number(draftPayload.sourceCrs)
   if (!ALLOWED_ROADGUARD_UTM_SRIDS.includes(srid)) {
     errors.push(
-      `Trường 'sourceCrs' (${draftPayload.sourceCrs}) không được GeometryEngine hỗ trợ trên luồng COORDINATES. Chỉ chấp nhận 32648 (UTM 48N) hoặc 32649 (UTM 49N).`
+      `Hệ tọa độ phẳng (${draftPayload.sourceCrs}) không được hỗ trợ. Chỉ chấp nhận EPSG:32648 (UTM 48N) hoặc EPSG:32649 (UTM 49N).`
     )
   }
   if (expectedProjectUtmSrid != null && srid !== Number(expectedProjectUtmSrid)) {
     errors.push(
-      `Trường 'sourceCrs' (${srid}) không khớp với EngineeringUtmSrid của dự án (${expectedProjectUtmSrid}).`
+      `Hệ tọa độ phẳng (${srid}) không khớp với hệ tọa độ dự án (${expectedProjectUtmSrid}).`
     )
   }
 
   // Rule 3: coordinates count [2..100000]
   const coords = draftPayload.coordinates
   if (!Array.isArray(coords) || coords.length < 2) {
-    errors.push('Mảng \'coordinates\' phải chứa ít nhất 2 điểm {x, y}.')
+    errors.push('Danh sách tọa độ phải chứa ít nhất 2 điểm.')
   } else if (coords.length > 100000) {
-    errors.push(`Mảng 'coordinates' vượt quá giới hạn 100.000 điểm (${coords.length}).`)
+    errors.push(`Danh sách tọa độ vượt quá giới hạn 100.000 điểm (${coords.length}).`)
   }
 
   // Rule 4: finite coordinates, valid UTM Easting/Northing, no duplicate adjacent vertices
@@ -1533,19 +1533,19 @@ export function validateRoadGuardGeometryDraft(draftPayload, expectedProjectUtmS
     for (let i = 0; i < coords.length; i++) {
       const p = coords[i]
       if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) {
-        errors.push(`Điểm coordinates[${i}] có tọa độ x hoặc y không hữu hạn.`)
+        errors.push(`Điểm thứ #${i + 1} có tọa độ X hoặc Y không hợp lệ.`)
         break
       }
       if (Math.abs(p.x) <= 180 && Math.abs(p.y) <= 90) {
         errors.push(
-          `Điểm coordinates[${i}] (${p.x}, ${p.y}) là tọa độ độ (WGS-84), không phải tọa độ phẳng mét UTM (x = Easting, y = Northing).`
+          `Điểm thứ #${i + 1} (${p.x}, ${p.y}) đang là tọa độ độ (WGS-84), không phải tọa độ phẳng mét UTM.`
         )
         break
       }
       if (i > 0) {
         const prev = coords[i - 1]
         if (p.x === prev.x && p.y === prev.y) {
-          errors.push(`Hai đỉnh liên tiếp coordinates[${i - 1}] và coordinates[${i}] trùng tọa độ (${p.x}, ${p.y}).`)
+          errors.push(`Hai đỉnh liên tiếp #${i} và #${i + 1} bị trùng tọa độ (${p.x}, ${p.y}).`)
           break
         }
       }
@@ -1553,9 +1553,9 @@ export function validateRoadGuardGeometryDraft(draftPayload, expectedProjectUtmS
 
     lineLength = computeUtmPolylineLength(coords)
     if (!(lineLength > 0)) {
-      errors.push('Chiều dài tim tuyến UTM phải lớn hơn 0m.')
+      errors.push('Chiều dài tim tuyến phải lớn hơn 0m.')
     } else if (!isSimplePolyline2D(coords)) {
-      errors.push('Hình học tim tuyến tự cắt nhau (LineString is not simple).')
+      errors.push('Hình học tim tuyến tự cắt nhau.')
     }
   }
 
@@ -1566,7 +1566,7 @@ export function validateRoadGuardGeometryDraft(draftPayload, expectedProjectUtmS
     draftPayload.trackSegmentIndex !== null
   ) {
     errors.push(
-      'Với sourceKind = "COORDINATES", các trường sourceFileId, trackIndex và trackSegmentIndex bắt buộc phải là null.'
+      'Với nguồn tọa độ phẳng, các trường định danh tệp nguồn và chỉ số đoạn phải để trống (null).'
     )
   }
 
@@ -1576,12 +1576,12 @@ export function validateRoadGuardGeometryDraft(draftPayload, expectedProjectUtmS
     !Number.isFinite(draftPayload.stationOriginMeters) ||
     !Number.isFinite(draftPayload.stationOriginMeters + lineLength)
   ) {
-    errors.push('Trường \'stationOriginMeters\' phải là số hữu hạn.')
+    errors.push('Lý trình gốc (m) phải là số hợp lệ.')
   }
 
   // Rule 7: changeReason non-empty
   if (typeof draftPayload.changeReason !== 'string' || draftPayload.changeReason.trim().length === 0) {
-    errors.push('Trường \'changeReason\' (Lý do tạo/cập nhật hình học) bắt buộc không được để trống.')
+    errors.push('Lý do tạo / cập nhật không được để trống.')
   }
 
   // Rule 8: roadCode required for standalone draft creation (1..80 chars), roadName <= 255 chars
@@ -1590,10 +1590,10 @@ export function validateRoadGuardGeometryDraft(draftPayload, expectedProjectUtmS
     draftPayload.roadCode.trim().length === 0 ||
     draftPayload.roadCode.trim().length > 80
   ) {
-    errors.push('Trường \'roadCode\' (Mã tuyến đường) bắt buộc phải nhập (từ 1 đến 80 ký tự).')
+    errors.push('Mã tuyến đường bắt buộc phải nhập (từ 1 đến 80 ký tự).')
   }
   if (draftPayload.roadName != null && String(draftPayload.roadName).length > 255) {
-    errors.push('Trường \'roadName\' (Tên tuyến đường) không được vượt quá 255 ký tự.')
+    errors.push('Tên tuyến đường không được vượt quá 255 ký tự.')
   }
 
   // Rule 9: surveyWidthMeters > 0
@@ -1604,13 +1604,13 @@ export function validateRoadGuardGeometryDraft(draftPayload, expectedProjectUtmS
       ? Number(draftPayload.surveyWidthMeters)
       : null
   if (surveyWidth === null || !Number.isFinite(surveyWidth) || surveyWidth <= 0) {
-    errors.push('Trường \'surveyWidthMeters\' (Bề rộng hành lang khảo sát) phải lớn hơn 0m.')
+    errors.push('Bề rộng khảo sát phải lớn hơn 0m.')
   }
 
   // Rules 10..13: widthProfile contiguous from 0 to lineLength within 1e-7 m, 0 < widthMeters <= surveyWidthMeters
   const wp = draftPayload.widthProfile
   if (!Array.isArray(wp) || wp.length === 0) {
-    errors.push('Mảng \'widthProfile\' không được để trống.')
+    errors.push('Dữ liệu bề rộng mặt đường theo đoạn không được để trống.')
   } else if (lineLength > 0) {
     let end = 0
     for (let i = 0; i < wp.length; i++) {
@@ -1621,35 +1621,35 @@ export function validateRoadGuardGeometryDraft(draftPayload, expectedProjectUtmS
         !Number.isFinite(item.toOffsetMeters) ||
         !Number.isFinite(item.widthMeters)
       ) {
-        errors.push(`widthProfile[${i}] chứa giá trị không hữu hạn.`)
+        errors.push(`Phân đoạn bề rộng #${i + 1} chứa giá trị không hợp lệ.`)
         break
       }
       if (item.widthMeters <= 0) {
-        errors.push(`widthProfile[${i}].widthMeters (${item.widthMeters}) phải lớn hơn 0m.`)
+        errors.push(`Bề rộng mặt đường đoạn #${i + 1} (${item.widthMeters}m) phải lớn hơn 0m.`)
       }
-      if (Number.isFinite(surveyWidth) && item.widthMeters > surveyWidth) {
+      if (Number.isFinite(surveyWidth) && surveyWidth > 0 && item.widthMeters > surveyWidth) {
         errors.push(
-          `widthProfile[${i}].widthMeters (${item.widthMeters}m) vượt quá surveyWidthMeters (${surveyWidth}m).`
+          `Bề rộng mặt đường (${item.widthMeters}m) vượt quá bề rộng khảo sát (${surveyWidth}m).`
         )
       }
       if (item.fromOffsetMeters !== end) {
         errors.push(
-          `widthProfile[${i}].fromOffsetMeters (${item.fromOffsetMeters}) không nối tiếp khít với điểm kết thúc trước đó (${end}). Không được có khoảng hở hoặc chồng lấn.`
+          `Điểm đầu đoạn #${i + 1} (${item.fromOffsetMeters}m) không nối tiếp khít với điểm kết thúc trước đó (${end}m).`
         )
       }
       if (item.toOffsetMeters <= end) {
-        errors.push(`widthProfile[${i}].toOffsetMeters (${item.toOffsetMeters}) phải lớn hơn fromOffsetMeters (${end}).`)
+        errors.push(`Điểm cuối đoạn #${i + 1} (${item.toOffsetMeters}m) phải lớn hơn điểm đầu (${end}m).`)
       }
       if (item.toOffsetMeters > lineLength + 1e-7) {
         errors.push(
-          `widthProfile[${i}].toOffsetMeters (${item.toOffsetMeters}) vượt quá chiều dài thực của tim tuyến UTM (${lineLength}).`
+          `Điểm cuối đoạn #${i + 1} (${item.toOffsetMeters}m) vượt quá chiều dài thực của tim tuyến (${lineLength}m).`
         )
       }
       end = item.toOffsetMeters
     }
     if (Math.abs(end - lineLength) > 1e-7) {
       errors.push(
-        `Điểm kết thúc của widthProfile (${end}m) lệch quá 1e-7m so với chiều dài thực của tim tuyến UTM (${lineLength}m, độ lệch = ${Math.abs(end - lineLength).toExponential(3)}m).`
+        `Tổng chiều dài phân đoạn bề rộng (${end}m) lệch quá giới hạn cho phép so với chiều dài thực của tim tuyến (${lineLength}m).`
       )
     }
   }
