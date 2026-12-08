@@ -81,10 +81,10 @@ export default function App() {
   })
 
   const [roadParams, setRoadParams] = useState({
-    segmentLength: '',
-    roadWidth: '',
-    slabLength: '',
-    laneCount: '',
+    segmentLength: '100',
+    roadWidth: '7.0',
+    slabLength: '4.0',
+    laneCount: '2',
     slabThicknessCentimeters: '',
     contractionJointSpacingMeters: '',
     expansionJointSpacingMeters: '',

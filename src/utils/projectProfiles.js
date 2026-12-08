@@ -99,95 +99,29 @@ export const SECTION_4_SPECS = [
 export const ALL_PARAM_SPECS = [...SECTION_3_SPECS, ...SECTION_4_SPECS]
 
 /**
- * Predefined master project profiles with authentic parameters.
- * Marked as isTemplate: true to separate sample/template profiles from production profiles.
+ * Default pre-filled values for Section 3 (Road Geometry & Concrete Pavement Parameters).
+ * Used whenever neither engineer manual edit, DXF extraction, nor confirmed project profile overrides them.
  */
-export const DEFAULT_PROJECT_PROFILES = [
-  {
-    id: 'project-bao-loc-dt725',
-    name: '[Mẫu kiểm thử] Dự án Nâng cấp ĐT.725 Bảo Lộc - Đạ Tẻh',
-    code: 'DT725-BL',
-    isTemplate: true,
-    description: 'Bộ dữ liệu mẫu kiểm thử đối chiếu hồ sơ kỹ thuật ĐT.725 Bảo Lộc (Kinh tuyến trục 107°45\', k=0.9999, Lâm Đồng)',
-    crs: {
-      province: 'Lâm Đồng',
-      centralMeridian: '107.75',
-      scaleFactor: '0.9999',
-      axisOrder: 'AUTO',
-    },
-    params: {
-      // Mục 3: Thông số hình học & Tấm BTXM
-      roadWidth: '7.0',
-      laneCount: '2',
-      segmentLength: '100',
-      slabLength: '4.0',
-      // Mục 4: Thông số thiết kế BTXM
-      slabThicknessCentimeters: '22',
-      contractionJointSpacingMeters: '4.0',
-      expansionJointSpacingMeters: '100.0',
-      expansionJointGapMillimeters: '20',
-      // Khảo sát
-      surveyWidthMeters: '14.0',
-    },
-    confirmedAt: '2026-10-15',
-    confirmedBy: 'Hồ sơ thiết kế ĐT.725 (Đối chiếu kỹ thuật)',
-  },
-  {
-    id: 'project-nong-thon-mau',
-    name: '[Mẫu] Đường GTNT Mẫu (Mặt 3.5m, 1 dải)',
-    code: 'GTNT-MAU-01',
-    isTemplate: true,
-    description: 'Thiết kế mẫu đường giao thông nông thôn BTXM mặt hẹp',
-    crs: {
-      province: 'Lâm Đồng',
-      centralMeridian: '107.75',
-      scaleFactor: '0.9999',
-      axisOrder: 'AUTO',
-    },
-    params: {
-      roadWidth: '3.5',
-      laneCount: '1',
-      segmentLength: '50',
-      slabLength: '4.0',
-      slabThicknessCentimeters: '18',
-      contractionJointSpacingMeters: '4.0',
-      expansionJointSpacingMeters: '50.0',
-      expansionJointGapMillimeters: '15',
-      surveyWidthMeters: '8.0',
-    },
-    confirmedAt: '2026-10-10',
-    confirmedBy: 'Hồ sơ mẫu GTNT',
-  },
-  {
-    id: 'project-do-thi-4lanes',
-    name: '[Mẫu] Đường Đô Thị 4 Làn Xe (Mặt 14.0m)',
-    code: 'DT-4L-02',
-    isTemplate: true,
-    description: 'Tuyến đường trục đô thị BTXM 4 làn có dải phân cách',
-    crs: {
-      province: 'Lâm Đồng',
-      centralMeridian: '107.75',
-      scaleFactor: '0.9999',
-      axisOrder: 'AUTO',
-    },
-    params: {
-      roadWidth: '14.0',
-      laneCount: '4',
-      segmentLength: '100',
-      slabLength: '5.0',
-      slabThicknessCentimeters: '26',
-      contractionJointSpacingMeters: '5.0',
-      expansionJointSpacingMeters: '150.0',
-      expansionJointGapMillimeters: '25',
-      surveyWidthMeters: '22.0',
-    },
-    confirmedAt: '2026-11-01',
-    confirmedBy: 'Hồ sơ mẫu Đô thị',
-  },
-]
+export const DEFAULT_SECTION_3_VALUES = {
+  roadWidth: '7.0',
+  laneCount: '2',
+  segmentLength: '100',
+  slabLength: '4.0',
+}
+
+const LEGACY_TEMPLATE_IDS = new Set([
+  'project-bao-loc-dt725',
+  'project-nong-thon-mau',
+  'project-do-thi-4lanes',
+])
 
 /**
- * Loads project profiles from localStorage or falls back to defaults.
+ * Default project profiles list (empty — no sample/test profiles pre-seeded).
+ */
+export const DEFAULT_PROJECT_PROFILES = []
+
+/**
+ * Loads project profiles from localStorage, stripping any legacy sample/template profiles.
  */
 export function loadProjectProfiles() {
   if (typeof window === 'undefined') return DEFAULT_PROJECT_PROFILES
@@ -195,8 +129,8 @@ export function loadProjectProfiles() {
     const raw = localStorage.getItem(STORAGE_KEY_PROFILES)
     if (!raw) return DEFAULT_PROJECT_PROFILES
     const parsed = JSON.parse(raw)
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed
+    if (Array.isArray(parsed)) {
+      return parsed.filter((p) => p && !p.isTemplate && !LEGACY_TEMPLATE_IDS.has(p.id))
     }
   } catch (e) {
     console.warn('[ProjectProfiles] Failed to load custom profiles, using defaults', e)
@@ -218,13 +152,13 @@ export function saveProjectProfiles(profiles) {
 
 /**
  * Gets currently active project ID.
- * Returns empty string ('') by default on fresh start so engineer actively selects a profile.
+ * Returns empty string ('') by default on fresh start or if a legacy template ID was saved.
  */
 export function getActiveProjectId() {
   if (typeof window === 'undefined') return ''
   try {
     const saved = localStorage.getItem(STORAGE_KEY_ACTIVE_PROJECT)
-    if (saved !== null && saved !== undefined) return saved
+    if (saved && !LEGACY_TEMPLATE_IDS.has(saved)) return saved
   } catch (e) {
     // ignore
   }
@@ -395,7 +329,25 @@ export function resolveParameterFieldState({
     }
   }
 
-  // 5. Missing in both sources
+  // 5. Fallback to default Section 3 value if defined, otherwise missing
+  if (Object.prototype.hasOwnProperty.call(DEFAULT_SECTION_3_VALUES, key)) {
+    return {
+      value: DEFAULT_SECTION_3_VALUES[key],
+      source: 'DEFAULT',
+      sourceLabel: 'Mặc định',
+      sourceBadgeClass: 'bg-[#17263C] text-[#A9B9CE] border-[#27384E]',
+      hasDxf: false,
+      dxfValue: null,
+      hasMultipleDxf: false,
+      dxfCandidates: [],
+      dxfEvidence: null,
+      hasProject: false,
+      projectValue: null,
+      hasConflict: false,
+      isMissing: false,
+    }
+  }
+
   return {
     value: '',
     source: 'MISSING',
@@ -430,8 +382,8 @@ const BTXM_KEYS = [
  * project switch, and save/confirm of the selected profile.
  *   1. Engineer-entered value for the current drawing (dirty) is always kept.
  *   2. Otherwise evidence-based value read from the DXF.
- *   3. Otherwise value from the selected profile, ONLY if it is a template or a confirmed real profile.
- *   4. Otherwise blank.
+ *   3. Otherwise value from the selected confirmed profile.
+ *   4. Otherwise pre-filled default for Section 3 (or blank for Section 4).
  */
 export function computeEffectiveParams({ prev = {}, dirtySet, btxmExtraction, geomExtraction, project }) {
   const dirty = dirtySet instanceof Set ? dirtySet : new Set()
@@ -440,14 +392,14 @@ export function computeEffectiveParams({ prev = {}, dirtySet, btxmExtraction, ge
   const geomInputs = geomExtraction?.autoFilledInputs || {}
   const has = (v) => v !== undefined && v !== null && String(v).trim() !== ''
   const out = {}
-  const pick = (key, dxfVal) => {
+  const pick = (key, dxfVal, defaultVal = '') => {
     if (dirty.has(key)) return prev[key] ?? ''
     if (has(dxfVal)) return String(dxfVal)
     const pv = project?.params?.[key]
     if (eligible && has(pv)) return String(pv)
-    return ''
+    return defaultVal
   }
-  for (const k of GEOM_KEYS) out[k] = pick(k, geomInputs[k])
-  for (const k of BTXM_KEYS) out[k] = pick(k, btxmInputs[k])
+  for (const k of GEOM_KEYS) out[k] = pick(k, geomInputs[k], DEFAULT_SECTION_3_VALUES[k] ?? '')
+  for (const k of BTXM_KEYS) out[k] = pick(k, btxmInputs[k], '')
   return out
 }

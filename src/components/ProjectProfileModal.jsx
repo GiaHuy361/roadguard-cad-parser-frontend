@@ -13,7 +13,6 @@ import {
 import {
   DEFAULT_PROJECT_PROFILES,
   SECTION_3_SPECS,
-  SECTION_4_SPECS,
 } from '../utils/projectProfiles'
 
 export default function ProjectProfileModal({
@@ -154,25 +153,24 @@ export default function ProjectProfileModal({
       alert('Không thể xóa hồ sơ mẫu của hệ thống.')
       return
     }
-    if (profiles.length <= 1) return
     const updated = profiles.filter((p) => p.id !== id)
     onSaveProfiles(updated)
-    const nextActive = updated[0].id
-    setSelectedEditId(nextActive)
-    setEditingProfile(JSON.parse(JSON.stringify(updated[0])))
+    const nextProf = updated[0] || null
+    setSelectedEditId(nextProf?.id || null)
+    setEditingProfile(nextProf ? JSON.parse(JSON.stringify(nextProf)) : null)
     if (activeProjectId === id) {
-      onSelectProject(nextActive)
+      onSelectProject(nextProf?.id || '')
     }
     setHasChanges(false)
   }
 
   const handleResetDefaults = () => {
-    if (confirm('Khôi phục danh sách bộ thông số dự án về mặc định của hệ thống?')) {
+    if (confirm('Xóa toàn bộ hồ sơ dự án đã lưu và đưa về danh sách trống?')) {
       onSaveProfiles(DEFAULT_PROJECT_PROFILES)
-      const def = DEFAULT_PROJECT_PROFILES[0]
-      setSelectedEditId(def.id)
-      setEditingProfile(JSON.parse(JSON.stringify(def)))
-      onSelectProject(def.id)
+      const def = DEFAULT_PROJECT_PROFILES[0] || null
+      setSelectedEditId(def?.id || null)
+      setEditingProfile(def ? JSON.parse(JSON.stringify(def)) : null)
+      onSelectProject(def?.id || '')
       setHasChanges(false)
     }
   }
@@ -271,7 +269,7 @@ export default function ProjectProfileModal({
                             {p.name}
                           </div>
                           <div className="text-[10.5px] text-[#8FA3BA] truncate mt-0.5">
-                            B={p.params?.roadWidth || '-'}m • Cọc={p.params?.segmentLength || '-'}m • Dày={p.params?.slabThicknessCentimeters || '-'}cm
+                            B={p.params?.roadWidth || '-'}m • Cọc={p.params?.segmentLength || '-'}m • Tấm={p.params?.slabLength || '-'}m
                           </div>
                         </div>
                       )
@@ -279,52 +277,11 @@ export default function ProjectProfileModal({
                 </div>
               )}
 
-              {/* Group 2: Sample / Template Profiles */}
-              <div className="space-y-1">
-                <div className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#8FA3BA]">
-                  📋 Hồ sơ mẫu & kiểm thử
+              {profiles.filter((p) => !p.isTemplate).length === 0 && (
+                <div className="p-3 text-center text-[11.5px] text-[#8FA3BA] leading-relaxed">
+                  Chưa có hồ sơ dự án nào. Bấm <strong>+ Thêm</strong> ở trên để tạo hồ sơ dự án thật.
                 </div>
-                {profiles
-                  .filter((p) => p.isTemplate)
-                  .map((p) => {
-                    const isActive = p.id === activeProjectId
-                    const isSelected = p.id === selectedEditId
-                    return (
-                      <div
-                        key={p.id}
-                        onClick={() => handleSelectToEdit(p.id)}
-                        className={`p-2.5 rounded-lg border text-left cursor-pointer transition-all ${
-                          isSelected
-                            ? 'bg-[#17263C] border-[#22B7C9] text-[#E8EEF6]'
-                            : 'bg-[#0B1220]/60 border-[#27384E] hover:bg-[#17263C]/50 text-[#C0CEDF]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1 mb-1">
-                          <span className="text-[11px] font-mono font-bold text-[#F59E0B] bg-[#F59E0B]/10 px-1.5 py-0.5 rounded border border-[#F59E0B]/30">
-                            {p.code || 'MẪU'}
-                          </span>
-                          <div className="flex items-center gap-1">
-                            <span className="text-[9.5px] font-medium text-[#F59E0B] bg-[#F59E0B]/10 px-1 py-0.2 rounded border border-[#F59E0B]/30">
-                              Mẫu kiểm thử
-                            </span>
-                            {isActive && (
-                              <span className="flex items-center gap-0.5 text-[9.5px] font-semibold text-[#4ADE80] bg-[#22C55E]/15 px-1 py-0.2 rounded border border-[#22C55E]/40">
-                                <CheckCircle2 className="w-2.5 h-2.5" />
-                                <span>Chọn</span>
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <div className="text-[12px] font-semibold truncate" title={p.name}>
-                          {p.name}
-                        </div>
-                        <div className="text-[10.5px] text-[#8FA3BA] truncate mt-0.5">
-                          B={p.params?.roadWidth || '-'}m • Cọc={p.params?.segmentLength || '-'}m • Dày={p.params?.slabThicknessCentimeters || '-'}cm
-                        </div>
-                      </div>
-                    )
-                  })}
-              </div>
+              )}
             </div>
 
             <div className="p-2 border-t border-[#27384E] bg-[#0B1220]/80">
@@ -533,36 +490,6 @@ export default function ProjectProfileModal({
                         placeholder="Để trống nếu chưa xác nhận"
                         onChange={(e) => handleParamChange(spec.key, e.target.value)}
                         className="w-full px-3 py-1.5 rounded bg-[#0B1220] border border-[#27384E] font-mono font-bold text-[13px] text-[#E8EEF6] focus:border-[#F06421] focus:outline-none"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Section 4 Parameters */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="text-[12px] font-bold text-[#A9B9CE] uppercase tracking-wider">
-                    Mục 4: Thông số thiết kế BTXM (Dossier)
-                  </div>
-                  <span className="text-[11px] text-[#22B7C9] font-medium">
-                    Tự điền khi nạp DXF (nếu DXF thiếu)
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  {SECTION_4_SPECS.map((spec) => (
-                    <div key={spec.key} className="space-y-1">
-                      <label className="text-[12px] font-medium text-[#C0CEDF] flex items-center justify-between">
-                        <span>{spec.label}</span>
-                        <span className="text-[#8FA3BA] font-mono text-[11px]">[{spec.unit}]</span>
-                      </label>
-                      <input
-                        type="number"
-                        step="any"
-                        value={editingProfile.params?.[spec.key] ?? ''}
-                        placeholder="Để trống nếu chưa xác nhận"
-                        onChange={(e) => handleParamChange(spec.key, e.target.value)}
-                        className="w-full px-3 py-1.5 rounded bg-[#0B1220] border border-[#27384E] font-mono font-bold text-[13px] text-[#E8EEF6] focus:border-[#22B7C9] focus:outline-none"
                       />
                     </div>
                   ))}

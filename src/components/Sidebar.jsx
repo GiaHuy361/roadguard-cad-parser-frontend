@@ -31,12 +31,10 @@ import {
   resolveParameterFieldState,
   computeEffectiveParams,
   SECTION_3_SPECS,
-  SECTION_4_SPECS,
 } from '../utils/projectProfiles'
 import {
   DEFAULT_VN2000_PRESET_ID,
   VN2000_SURVEY_PRIORITY_GUIDANCE,
-  PAVEMENT_DESIGN_FIELD_SPECS,
   SECTION_3_FIELD_SPECS,
   resolveVn2000Preset,
   convertRoadResponseToGeoJson,
@@ -1288,36 +1286,6 @@ export default function Sidebar({
     })
   }, [roadParams])
 
-  const sec4FieldStates = useMemo(() => {
-    const states = {}
-    const btxmInputs = dxfBtxmExtraction?.autoFilledInputs || {}
-    const btxmFields = dxfBtxmExtraction?.fields || {}
-    const dirtySet = dirtyFieldsForCurrentScanRef.current || new Set()
-
-    for (const spec of SECTION_4_SPECS) {
-      states[spec.key] = resolveParameterFieldState({
-        key: spec.key,
-        userOverrideVal: roadParams?.[spec.key],
-        isUserDirty: dirtySet.has(spec.key),
-        dxfExtractedVal: btxmInputs[spec.key],
-        dxfEvidence: btxmFields[spec.key],
-        projectVal: activeProject?.params?.[spec.key],
-        projectName: activeProject?.name || '',
-        projectCode: activeProject?.code || '',
-        isTemplate: Boolean(activeProject?.isTemplate),
-        isConfirmed: Boolean(activeProject?.confirmedBy && activeProject?.confirmedAt),
-      })
-    }
-    return states
-  }, [dxfBtxmExtraction, roadParams, activeProject])
-
-  const missingSec4Fields = useMemo(() => {
-    return SECTION_4_SPECS.filter((spec) => {
-      const val = roadParams?.[spec.key]
-      return val === undefined || val === null || String(val).trim() === ''
-    })
-  }, [roadParams])
-
   if (collapsed) return null
 
   return (
@@ -1384,15 +1352,6 @@ export default function Sidebar({
                       ))}
                   </optgroup>
                 )}
-                <optgroup label="📋 Hồ sơ mẫu & kiểm thử">
-                  {projectProfiles
-                    .filter((p) => p.isTemplate)
-                    .map((p) => (
-                      <option key={p.id} value={p.id}>
-                        [{p.code}] {p.name}
-                      </option>
-                    ))}
-                </optgroup>
               </select>
             </div>
 
@@ -1400,16 +1359,14 @@ export default function Sidebar({
             {!activeProject ? (
               <div className="px-2.5 py-1.5 rounded bg-[#0B1220] border border-[#1E2E42] flex items-center justify-between text-[11px] text-[#8FA3BA]">
                 <span>Chưa chọn hồ sơ dự án</span>
-                <span className="italic text-[10px]">Chỉ tự điền khi chọn/tạo hồ sơ</span>
+                <span className="italic text-[10px]">Mục 3 dùng mặc định hoặc DXF</span>
               </div>
             ) : (
               <>
                 <div className="px-2.5 py-1.5 rounded bg-[#0B1220] border border-[#1E2E42] flex items-center justify-between text-[11px]">
-                  <span className="text-[#8FA3BA]">
-                    {activeProject.isTemplate ? 'Hồ sơ mẫu chuẩn:' : 'Hồ sơ kỹ thuật:'}
-                  </span>
+                  <span className="text-[#8FA3BA]">Hồ sơ kỹ thuật:</span>
                   <span className="font-mono text-[#22B7C9] font-medium">
-                    B={activeProject.params?.roadWidth || '-'}m • Cọc={activeProject.params?.segmentLength || '-'}m • Dày={activeProject.params?.slabThicknessCentimeters || '-'}cm
+                    B={activeProject.params?.roadWidth || '-'}m • Cọc={activeProject.params?.segmentLength || '-'}m • Tấm={activeProject.params?.slabLength || '-'}m
                   </span>
                 </div>
                 {!activeProject.isTemplate && !(activeProject.confirmedBy && activeProject.confirmedAt) && (
@@ -2140,301 +2097,6 @@ export default function Sidebar({
           )}
         </section>
 
-        {/* ── SECTION 4: BTXM DESIGN DOSSIER PARAMETERS (INDEPENDENT FROM MAP GRID) ── */}
-        <section
-          data-testid="btxm-design-params-section"
-          className="px-4 py-4 space-y-3"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="text-[12px] font-bold text-[#A9B9CE] uppercase tracking-wider">
-              4. Thông số thiết kế BTXM
-            </div>
-            <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded bg-[#17263C] border border-[#27384E] text-[#22B7C9]">
-              Hồ sơ thiết kế • Tùy chọn
-            </span>
-          </div>
-
-          <p className="text-[11.5px] text-[#8FA3BA] leading-snug">
-            Tự động dò tìm &amp; điền sẵn từ bản vẽ DXF khi có căn cứ rõ ràng. Kỹ sư có thể xác nhận, chỉnh sửa hoặc nhập bổ sung (tách biệt với cấu hình chia tấm trên bản đồ).
-          </p>
-
-          {/* Missing Fields Indicator / Complete Banner for Section 4 */}
-          {missingSec4Fields.length > 0 ? (
-            <div
-              data-testid="missing-btxm-alert"
-              className="p-2.5 rounded-md bg-[#EF4444]/10 border border-[#EF4444]/40 text-[11.5px] text-[#FCA5A5] flex items-center gap-2"
-            >
-              <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0" />
-              <div className="leading-snug">
-                Chưa có dữ liệu ở cả 2 nguồn, cần bổ sung:{' '}
-                <strong>{missingSec4Fields.map((s) => s.label).join(', ')}</strong>
-              </div>
-            </div>
-          ) : (
-            <div
-              data-testid="complete-btxm-banner"
-              className="p-2 rounded-md bg-[#22C55E]/10 border border-[#22C55E]/30 text-[11px] text-[#4ADE80] flex items-center gap-1.5"
-            >
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#4ADE80] shrink-0" />
-              <span>Đã đủ 4 thông số BTXM (DXF &amp; Dự án)</span>
-            </div>
-          )}
-
-          {dxfBtxmExtraction?.isDxf && (
-            <div
-              data-testid="btxm-dxf-scan-banner"
-              data-dxf-file={dxfBtxmExtraction.fileName}
-              data-extracted-count={dxfBtxmExtraction.extractedCount}
-              className="p-2.5 rounded-md bg-[#0B1220] border border-[#27384E] space-y-1 text-[11.5px]"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-[#E8EEF6] truncate" title={dxfBtxmExtraction.fileName}>
-                  Bóc tách DXF: {dxfBtxmExtraction.fileName}
-                </span>
-                <span
-                  className={`px-1.5 py-0.5 rounded text-[10.5px] font-mono font-semibold shrink-0 ${
-                    dxfBtxmExtraction.extractedCount > 0
-                      ? 'bg-[#22C55E]/15 text-[#4ADE80] border border-[#22C55E]/40'
-                      : 'bg-[#17263C] text-[#A9B9CE] border border-[#27384E]'
-                  }`}
-                >
-                  {dxfBtxmExtraction.extractedCount}/4 tự điền
-                </span>
-              </div>
-              <div className="text-[11px] text-[#8FA3BA] leading-snug">
-                {dxfBtxmExtraction.extractedCount > 0 && (
-                  <span className="text-[#4ADE80] font-medium">
-                    Đọc được {dxfBtxmExtraction.extractedCount} trường.{' '}
-                  </span>
-                )}
-                {dxfBtxmExtraction.ambiguousCount > 0 && (
-                  <span className="text-[#FBBF24] font-medium">
-                    {dxfBtxmExtraction.ambiguousCount} trường để trống do có nhiều giá trị, hệ số DIMLFAC hoặc thiếu đơn vị.{' '}
-                  </span>
-                )}
-                {dxfBtxmExtraction.missingCount > 0 && (
-                  <span>
-                    {dxfBtxmExtraction.missingCount} trường chưa có dữ liệu trong DXF.
-                  </span>
-                )}
-              </div>
-              {dxfBtxmExtraction.extractedCount === 0 &&
-                Array.isArray(dxfBtxmExtraction.contextMentions) &&
-                dxfBtxmExtraction.contextMentions.length > 0 && (
-                  <div className="text-[10.5px] text-[#7E92AA] font-mono pt-0.5 border-t border-[#1E2E42]">
-                    Ghi chú liên quan trong bản vẽ: &ldquo;{dxfBtxmExtraction.contextMentions[0].rawQuote}&rdquo; (Layer {dxfBtxmExtraction.contextMentions[0].layer} @ {dxfBtxmExtraction.contextMentions[0].positionText}) — không kèm số liệu 4 trường BTXM.
-                  </div>
-                )}
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 gap-2.5">
-            {PAVEMENT_DESIGN_FIELD_SPECS.map((spec) => {
-              const rawVal = roadParams?.[spec.key] ?? ''
-              const fieldState = normalizedParams.pavementDesign?.fields?.[spec.key]
-              const fState = sec4FieldStates[spec.key] || {}
-              const dxfEvidence = fState?.dxfEvidence || fieldState?.dxfEvidence || null
-              const isInvalid = Boolean(fieldState && !fieldState.valid)
-              const isAutoFilled = fState?.source === 'FROM_DXF'
-              const isFromProject = fState?.source === 'FROM_PROJECT'
-              const isAmbiguousEmpty =
-                fieldState?.provenance === 'EMPTY_MULTIPLE_VALUES' ||
-                fieldState?.provenance === 'EMPTY_AMBIGUOUS_DIMLFAC' ||
-                fieldState?.provenance === 'EMPTY_MISSING_UNIT'
-
-              return (
-                <div
-                  key={spec.key}
-                  data-testid={`btxm-field-card-${spec.key}`}
-                  className="p-2.5 rounded-md bg-[#0B1220]/70 border border-[#27384E] space-y-1.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor={`input-${spec.key}`}
-                      className="block text-[12px] font-medium text-[#C0CEDF] leading-snug"
-                    >
-                      {spec.label}
-                    </label>
-                    <span
-                      data-testid={`btxm-status-badge-${spec.key}`}
-                      data-status={dxfEvidence?.status || (isFromProject ? 'FROM_PROJECT' : 'NO_DXF')}
-                      data-provenance={fState?.source || fieldState?.provenance || 'EMPTY_NO_DXF'}
-                      className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border shrink-0 ${
-                        fState?.sourceBadgeClass ||
-                        (isAutoFilled
-                          ? 'bg-[#22C55E]/15 text-[#4ADE80] border-[#22C55E]/40'
-                          : isFromProject
-                          ? 'bg-[#22B7C9]/15 text-[#22B7C9] border-[#22B7C9]/40'
-                          : isAmbiguousEmpty
-                          ? 'bg-[#F59E0B]/15 text-[#FBBF24] border-[#F59E0B]/40'
-                          : fieldState?.isProvided
-                          ? 'bg-[#22B7C9]/15 text-[#22B7C9] border-[#22B7C9]/40'
-                          : 'bg-[#17263C] text-[#8FA3BA] border-[#27384E]')
-                      }`}
-                    >
-                      {fState?.sourceLabel ||
-                        (dxfEvidence
-                          ? fieldState?.provenanceLabel || dxfEvidence.statusLabel
-                          : fieldState?.isProvided
-                          ? 'Nhập thủ công'
-                          : 'Chưa có dữ liệu')}
-                    </span>
-                  </div>
-
-                  <div className="relative">
-                    <input
-                      id={`input-${spec.key}`}
-                      name={spec.key}
-                      data-field={spec.key}
-                      type="text"
-                      inputMode="decimal"
-                      value={rawVal}
-                      placeholder={spec.allowZero ? 'Chưa có dữ liệu (≥ 0)' : 'Chưa có dữ liệu (> 0)'}
-                      onChange={(e) => updateParam(spec.key, e.target.value)}
-                      className={`w-full pl-2.5 pr-9 py-1.5 rounded-md bg-[#0B1220] border text-[13px] font-mono font-bold tabular-nums text-[#E8EEF6] placeholder-[#7E92AA]/60 focus:outline-none ${
-                        isInvalid
-                          ? 'border-[#EF4444] focus:border-[#EF4444] text-[#FCA5A5]'
-                          : fState?.hasConflict
-                          ? 'border-[#F59E0B]/60 focus:border-[#F59E0B]'
-                          : isAutoFilled
-                          ? 'border-[#22C55E]/60 focus:border-[#22B7C9]'
-                          : isFromProject
-                          ? 'border-[#22B7C9]/60 focus:border-[#22B7C9]'
-                          : isAmbiguousEmpty
-                          ? 'border-[#F59E0B]/60 focus:border-[#22B7C9]'
-                          : 'border-[#27384E] focus:border-[#22B7C9]'
-                      }`}
-                    />
-                    <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11.5px] font-mono text-[#8FA3BA]">
-                      {spec.unit}
-                    </span>
-                  </div>
-
-                  {/* Conflict Box if DXF and Project differ or DXF has multiple values */}
-                  {(fState?.hasConflict || fState?.hasMultipleDxf) && (
-                    <div
-                      data-testid={`conflict-alert-${spec.key}`}
-                      className="p-1.5 rounded bg-[#F59E0B]/10 border border-[#F59E0B]/40 space-y-1.5 text-[10.5px]"
-                    >
-                      <div className="flex items-center gap-1 text-[#FBBF24] font-medium leading-tight">
-                        <AlertTriangle className="w-3 h-3 shrink-0" />
-                        <span>
-                          {fState.hasMultipleDxf
-                            ? `DXF có ${fState.dxfCandidates?.length || 2} giá trị mâu thuẫn: ${fState.dxfCandidates?.map((c) => `${c.normalizedValue} ${spec.unit}`).join(', ')}`
-                            : `DXF (${fState.dxfValue} ${spec.unit}) ≠ Dự án (${fState.projectValue} ${spec.unit})`}
-                        </span>
-                      </div>
-                      <div className="flex items-center flex-wrap gap-1">
-                        {fState.hasMultipleDxf &&
-                          fState.dxfCandidates?.map((cand) => (
-                            <button
-                              key={cand.normalizedValue}
-                              type="button"
-                              data-testid={`use-dxf-cand-btn-${spec.key}-${cand.normalizedValue}`}
-                              onClick={() => updateParam(spec.key, String(cand.normalizedValue))}
-                              className={`px-1.5 py-0.5 rounded text-[10px] font-semibold cursor-pointer border ${
-                                String(rawVal) === String(cand.normalizedValue)
-                                  ? 'bg-[#22C55E]/20 text-[#4ADE80] border-[#22C55E]/50'
-                                  : 'bg-[#17263C] text-[#C0CEDF] border-[#27384E] hover:bg-[#20324D]'
-                              }`}
-                            >
-                              Dùng DXF: {cand.normalizedValue}
-                            </button>
-                          ))}
-                        {!fState.hasMultipleDxf && fState.dxfValue && (
-                          <button
-                            type="button"
-                            data-testid={`use-dxf-btn-${spec.key}`}
-                            onClick={() => updateParam(spec.key, fState.dxfValue)}
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold cursor-pointer border ${
-                              String(rawVal) === String(fState.dxfValue)
-                                ? 'bg-[#22C55E]/20 text-[#4ADE80] border-[#22C55E]/50'
-                                : 'bg-[#17263C] text-[#C0CEDF] border-[#27384E] hover:bg-[#20324D]'
-                            }`}
-                          >
-                            Dùng DXF: {fState.dxfValue}
-                          </button>
-                        )}
-                        {fState.projectValue && (
-                          <button
-                            type="button"
-                            data-testid={`use-proj-btn-${spec.key}`}
-                            onClick={() => updateParam(spec.key, fState.projectValue)}
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold cursor-pointer border ${
-                              String(rawVal) === String(fState.projectValue)
-                                ? 'bg-[#22B7C9]/20 text-[#22B7C9] border-[#22B7C9]/50'
-                                : 'bg-[#17263C] text-[#C0CEDF] border-[#27384E] hover:bg-[#20324D]'
-                            }`}
-                          >
-                            Dùng Dự án: {fState.projectValue}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {dxfEvidence ? (
-                    <div
-                      data-testid={`btxm-evidence-${spec.key}`}
-                      className="text-[11px] leading-snug text-[#8FA3BA] space-y-1"
-                    >
-                      {dxfEvidence.status === 'EXTRACTED' && (
-                        <div className="text-[#A9B9CE]">
-                          <span className="text-[#4ADE80] font-semibold">Căn cứ DXF: </span>
-                          <span className="font-mono text-[#E8EEF6]">&ldquo;{dxfEvidence.rawQuote}&rdquo;</span>{' '}
-                          <span className="font-mono text-[#22B7C9]">({dxfEvidence.conversionNote})</span>{' '}
-                          <span className="font-mono text-[#8FA3BA]">
-                            • Layer {dxfEvidence.layer} @ {dxfEvidence.positionText}
-                          </span>
-                        </div>
-                      )}
-                      {dxfEvidence.status === 'MULTIPLE_VALUES' && (
-                        <div className="text-[#FBBF24]">
-                          <span className="font-semibold">Căn cứ DXF (Nhiều giá trị): </span>
-                          <span>{dxfEvidence.summaryText}</span>
-                        </div>
-                      )}
-                      {dxfEvidence.status === 'AMBIGUOUS_DIMLFAC' && (
-                        <div className="text-[#FBBF24]">
-                          <span className="font-semibold">Căn cứ DXF (DIMLFAC chưa rõ quy đổi): </span>
-                          <span>{dxfEvidence.summaryText}</span>
-                        </div>
-                      )}
-                      {dxfEvidence.status === 'MISSING_UNIT' && (
-                        <div className="text-[#FBBF24]">
-                          <span className="font-semibold">Căn cứ DXF (Thiếu đơn vị): </span>
-                          <span>{dxfEvidence.summaryText}</span>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <div
-                      data-testid={`btxm-evidence-${spec.key}`}
-                      className="text-[10.5px] font-mono text-[#7E92AA] truncate"
-                      title={spec.key}
-                    >
-                      {spec.ruleText}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-
-          {normalizedParams.pavementDesign && !normalizedParams.pavementDesign.valid && (
-            <div
-              data-testid="btxm-design-validation-error"
-              className="p-2.5 rounded-md bg-[#EF4444]/15 border border-[#EF4444]/60 text-[12px] text-[#FCA5A5] space-y-1"
-            >
-              {normalizedParams.pavementDesign.errors.map((errMsg, idx) => (
-                <div key={idx} className="flex items-start gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 text-[#EF4444] shrink-0 mt-0.5" />
-                  <span>{errMsg}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
       </div>
 
       {/* ── Sticky Primary Action Footer ── */}
