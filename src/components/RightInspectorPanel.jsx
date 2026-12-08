@@ -809,21 +809,6 @@ export default function RightInspectorPanel({
                       </div>
                     </>
                   )}
-                  <div className="flex justify-between items-center py-1">
-                    <span className="text-[#8FA3BA]">Dữ liệu cao độ Z:</span>
-                    <span
-                      data-testid="metric-z-elevation-status"
-                      className={
-                        stats.hasAuthentic3DElevation
-                          ? 'text-[#E8EEF6] font-medium'
-                          : 'text-[#8FA3BA] italic font-mono'
-                      }
-                    >
-                      {stats.hasAuthentic3DElevation
-                        ? 'Cao độ 3D từ bản vẽ / tọa độ'
-                        : 'Chưa có dữ liệu'}
-                    </span>
-                  </div>
                 </div>
 
                 {/* Official Engineering Export Actions */}
