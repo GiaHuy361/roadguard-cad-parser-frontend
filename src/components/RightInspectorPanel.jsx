@@ -24,7 +24,6 @@ import {
 import toast from 'react-hot-toast'
 import { downloadExcelReport } from '../utils/excelExporter'
 import {
-  PAVEMENT_DESIGN_FIELD_SPECS,
   enrichGeoJsonWithEngineeringFeatures,
   normalizeRoadParams,
 } from '../utils/roadEngineeringBuilder'
@@ -519,78 +518,6 @@ export default function RightInspectorPanel({
                   </p>
                 </div>
 
-                {/* BTXM Design Dossier Parameters Table */}
-                <div
-                  data-testid="pavement-design-summary-card"
-                  className="p-3 rounded-md bg-[#17263C] border border-[#27384E] space-y-2 text-[12.5px]"
-                >
-                  <div className="flex items-center justify-between border-b border-[#27384E] pb-1.5">
-                    <span className="font-bold text-[#A9B9CE] uppercase tracking-wider text-[11.5px]">
-                      Thông số thiết kế BTXM
-                    </span>
-                    <span className="text-[10.5px] font-mono text-[#22B7C9]">
-                      {normalizedParams.pavementDesign?.dxfExtraction?.isDxf
-                        ? `DXF: ${normalizedParams.pavementDesign.dxfExtraction.extractedCount}/4 tự điền`
-                        : 'Hồ sơ thiết kế'}
-                    </span>
-                  </div>
-                  <div className="divide-y divide-[#27384E]/60">
-                    {PAVEMENT_DESIGN_FIELD_SPECS.map((spec) => {
-                      const fState = normalizedParams.pavementDesign?.fields?.[spec.key]
-                      const dxfEvidence = fState?.dxfEvidence || null
-                      const isProvided = Boolean(fState?.isProvided && fState?.valid)
-                      const isInvalid = Boolean(fState && !fState.valid)
-                      return (
-                        <div
-                          key={spec.key}
-                          data-param-row={spec.key}
-                          className="py-1.5 space-y-0.5"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[#C0CEDF]">{spec.label}:</span>
-                            <span
-                              data-param-value={spec.key}
-                              className={`font-mono font-semibold tabular-nums text-right ${
-                                isInvalid
-                                  ? 'text-[#EF4444]'
-                                  : isProvided
-                                  ? 'text-[#E8EEF6]'
-                                  : 'text-[#8FA3BA] italic font-normal'
-                              }`}
-                            >
-                              {isInvalid
-                                ? fState.displayValue
-                                : isProvided
-                                ? `${fState.value} ${spec.unit}`
-                                : 'Chưa có dữ liệu'}
-                            </span>
-                          </div>
-                          {dxfEvidence && (
-                            <div
-                              data-param-evidence={spec.key}
-                              className="text-[10.5px] font-mono text-[#8FA3BA] leading-snug"
-                            >
-                              <span
-                                className={
-                                  fState?.provenance === 'AUTO_FILLED_FROM_DXF'
-                                    ? 'text-[#4ADE80] font-semibold'
-                                    : dxfEvidence.status === 'MULTIPLE_VALUES' ||
-                                      dxfEvidence.status === 'MISSING_UNIT' ||
-                                      dxfEvidence.status === 'AMBIGUOUS_DIMLFAC'
-                                    ? 'text-[#FBBF24] font-semibold'
-                                    : 'text-[#94A3B8]'
-                                }
-                              >
-                                [{fState?.provenanceLabel}]
-                              </span>{' '}
-                              <span>{dxfEvidence.summaryText}</span>
-                            </div>
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
-                </div>
               </div>
             ) : (
               <>
@@ -831,78 +758,6 @@ export default function RightInspectorPanel({
                   </div>
                 </div>
 
-                {/* BTXM Design Dossier Parameters Table */}
-                <div
-                  data-testid="pavement-design-summary-card"
-                  className="p-3 rounded-md bg-[#17263C] border border-[#27384E] space-y-2 text-[12.5px]"
-                >
-                  <div className="flex items-center justify-between border-b border-[#27384E] pb-1.5">
-                    <span className="font-bold text-[#A9B9CE] uppercase tracking-wider text-[11.5px]">
-                      Thông số thiết kế BTXM
-                    </span>
-                    <span className="text-[10.5px] font-mono text-[#22B7C9]">
-                      {normalizedParams.pavementDesign?.dxfExtraction?.isDxf
-                        ? `DXF: ${normalizedParams.pavementDesign.dxfExtraction.extractedCount}/4 tự điền`
-                        : 'Hồ sơ thiết kế'}
-                    </span>
-                  </div>
-                  <div className="divide-y divide-[#27384E]/60">
-                    {PAVEMENT_DESIGN_FIELD_SPECS.map((spec) => {
-                      const fState = normalizedParams.pavementDesign?.fields?.[spec.key]
-                      const dxfEvidence = fState?.dxfEvidence || null
-                      const isProvided = Boolean(fState?.isProvided && fState?.valid)
-                      const isInvalid = Boolean(fState && !fState.valid)
-                      return (
-                        <div
-                          key={spec.key}
-                          data-param-row={spec.key}
-                          className="py-1.5 space-y-0.5"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[#C0CEDF]">{spec.label}:</span>
-                            <span
-                              data-param-value={spec.key}
-                              className={`font-mono font-semibold tabular-nums text-right ${
-                                isInvalid
-                                  ? 'text-[#EF4444]'
-                                  : isProvided
-                                  ? 'text-[#E8EEF6]'
-                                  : 'text-[#8FA3BA] italic font-normal'
-                              }`}
-                            >
-                              {isInvalid
-                                ? fState.displayValue
-                                : isProvided
-                                ? `${fState.value} ${spec.unit}`
-                                : 'Chưa có dữ liệu'}
-                            </span>
-                          </div>
-                          {dxfEvidence && (
-                            <div
-                              data-param-evidence={spec.key}
-                              className="text-[10.5px] font-mono text-[#8FA3BA] leading-snug"
-                            >
-                              <span
-                                className={
-                                  fState?.provenance === 'AUTO_FILLED_FROM_DXF'
-                                    ? 'text-[#4ADE80] font-semibold'
-                                    : dxfEvidence.status === 'MULTIPLE_VALUES' ||
-                                      dxfEvidence.status === 'MISSING_UNIT' ||
-                                      dxfEvidence.status === 'AMBIGUOUS_DIMLFAC'
-                                    ? 'text-[#FBBF24] font-semibold'
-                                    : 'text-[#94A3B8]'
-                                }
-                              >
-                                [{fState?.provenanceLabel}]
-                              </span>{' '}
-                              <span>{dxfEvidence.summaryText}</span>
-                            </div>
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
-                </div>
 
                 {/* CRS & Spatial Telemetry Summary (Phản ánh đúng theo nguồn dữ liệu thực tế) */}
                 <div className="p-3 rounded-md bg-[#0B1220] border border-[#27384E] space-y-2 text-[12.5px]">

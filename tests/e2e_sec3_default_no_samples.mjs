@@ -85,6 +85,8 @@ async function run() {
         options: opts,
         hasSec3: Boolean(document.querySelector('[data-testid="road-geometry-section"]')),
         hasSec4: Boolean(document.querySelector('[data-testid="btxm-design-params-section"]')),
+        hasProfileTab: document.body.innerText.includes('Mặt cắt & Hồ sơ'),
+        hasRightBtxmCard: Boolean(document.querySelector('[data-testid="pavement-design-summary-card"]')),
         roadWidth: document.querySelector('#input-roadWidth')?.value,
         laneCount: document.querySelector('#input-laneCount')?.value,
         segmentLength: document.querySelector('#input-segmentLength')?.value,
@@ -97,6 +99,8 @@ async function run() {
     assert.strictEqual(state.options.length, 1, 'Only placeholder option should exist when no real projects created')
     assert.strictEqual(state.hasSec3, true, 'Section 3 must remain present')
     assert.strictEqual(state.hasSec4, false, 'Section 4 must be removed from Sidebar')
+    assert.strictEqual(state.hasProfileTab, false, 'Mặt cắt & Hồ sơ tab must be removed')
+    assert.strictEqual(state.hasRightBtxmCard, false, 'Right panel BTXM card must be removed')
     assert.strictEqual(state.roadWidth, '7.0')
     assert.strictEqual(state.laneCount, '2')
     assert.strictEqual(state.segmentLength, '100')

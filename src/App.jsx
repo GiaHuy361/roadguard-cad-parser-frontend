@@ -4,7 +4,6 @@ import Sidebar from './components/Sidebar'
 import RightInspectorPanel from './components/RightInspectorPanel'
 import CadMap from './components/CadMap'
 import CadViewer from './components/CadViewer'
-import CrossSectionProfile from './components/CrossSectionProfile'
 import RoadGuardDraftExportModal from './components/RoadGuardDraftExportModal'
 import { downloadExcelReport } from './utils/excelExporter'
 import { linkHandler } from './navigation'
@@ -14,7 +13,6 @@ import {
 } from './utils/roadEngineeringBuilder'
 import {
   Map,
-  ScanLine,
   Database,
   Compass,
   Satellite,
@@ -37,7 +35,6 @@ import {
 const TABS = [
   { id: 'map', icon: Map, label: 'Bản đồ GIS' },
   { id: 'cad', icon: Compass, label: 'Bản vẽ CAD 2D' },
-  { id: 'profile', icon: ScanLine, label: 'Mặt cắt & Hồ sơ' },
   { id: 'json', icon: Database, label: 'GeoJSON (RFC 7946)' },
 ]
 
@@ -417,7 +414,6 @@ export default function App() {
             const tabTooltips = {
               map: 'Chế độ xem Bản đồ GIS (2D/3D trên nền ảnh vệ tinh & bản đồ số)',
               cad: 'Chế độ xem Bản vẽ kỹ thuật CAD 2D (.DXF)',
-              profile: 'Chế độ xem Mặt cắt ngang & Hồ sơ kỹ thuật tuyến (TCVN 4054:2005)',
               json: 'Chế độ xem & kiểm tra dữ liệu không gian GeoJSON (Chuẩn RFC 7946)',
             }
             return (
@@ -647,17 +643,7 @@ export default function App() {
               />
             </div>
 
-            {/* Tab 3: Cross Section Profile */}
-            {activeTab === 'profile' && (
-              <div className="w-full h-full">
-                <CrossSectionProfile
-                  geoJsonData={exportGeoJson}
-                  roadParams={roadParams}
-                />
-              </div>
-            )}
-
-            {/* Tab 4: GeoJSON Inspector (RFC 7946) */}
+            {/* Tab 3: GeoJSON Inspector (RFC 7946) */}
             {activeTab === 'json' && (
               <div className="w-full h-full flex flex-col bg-[#0B1220] overflow-hidden select-text">
                 {/* GeoJSON Inspector Header & RFC 7946 Telemetry */}
