@@ -13,16 +13,12 @@ import {
   Sparkles,
   ChevronLeft,
   PanelLeftClose,
-  Settings2,
   Navigation,
   AlertTriangle,
   RefreshCw,
-  Building2,
-  FolderGit2,
 } from 'lucide-react'
 import CrsPresetSelect from './CrsPresetSelect'
 import CandidateLayerSelect from './CandidateLayerSelect'
-import ProjectProfileModal from './ProjectProfileModal'
 import {
   loadProjectProfiles,
   saveProjectProfiles,
@@ -1311,93 +1307,6 @@ export default function Sidebar({
 
       {/* ── Scrollable Configuration Body ── */}
       <div className="flex-1 overflow-y-auto divide-y divide-[#27384E]">
-        {/* ── SECTION 0: PROJECT PARAMETER PROFILE (BỘ THÔNG SỐ DỰ ÁN) ── */}
-        <section
-          data-testid="project-profile-section"
-          className="px-4 py-3 bg-[#0B1220]/80 border-b border-[#27384E] space-y-2.5"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-[12px] font-bold text-[#E8EEF6] uppercase tracking-wider">
-              <Building2 className="w-4 h-4 text-[#F06421]" />
-              <span>Bộ thông số dự án</span>
-            </div>
-            <button
-              type="button"
-              data-testid="open-project-modal-btn"
-              onClick={() => setIsProjectModalOpen(true)}
-              className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#17263C] hover:bg-[#20324D] border border-[#27384E] text-[#22B7C9] flex items-center gap-1 cursor-pointer transition-colors"
-            >
-              <Settings2 className="w-3 h-3" />
-              <span>Quản lý</span>
-            </button>
-          </div>
-
-          <div className="space-y-1.5">
-            <div className="relative">
-              <select
-                data-testid="project-profile-select"
-                value={activeProjectId}
-                onChange={(e) => handleSelectProject(e.target.value)}
-                className="w-full pl-2.5 pr-8 py-1.5 rounded-md bg-[#111D2E] border border-[#27384E] text-[12px] font-medium text-[#E8EEF6] focus:border-[#22B7C9] focus:outline-none cursor-pointer"
-              >
-                <option value="">-- Chưa chọn hồ sơ dự án --</option>
-                {projectProfiles.filter((p) => !p.isTemplate).length > 0 && (
-                  <optgroup label="📁 Hồ sơ dự án dùng thật">
-                    {projectProfiles
-                      .filter((p) => !p.isTemplate)
-                      .map((p) => (
-                        <option key={p.id} value={p.id}>
-                          [{p.code}] {p.name}
-                        </option>
-                      ))}
-                  </optgroup>
-                )}
-              </select>
-            </div>
-
-            {/* Quick Param Summary Strip */}
-            {!activeProject ? (
-              <div className="px-2.5 py-1.5 rounded bg-[#0B1220] border border-[#1E2E42] flex items-center justify-between text-[11px] text-[#8FA3BA]">
-                <span>Chưa chọn hồ sơ dự án</span>
-                <span className="italic text-[10px]">Mục 3 dùng mặc định hoặc DXF</span>
-              </div>
-            ) : (
-              <>
-                <div className="px-2.5 py-1.5 rounded bg-[#0B1220] border border-[#1E2E42] flex items-center justify-between text-[11px]">
-                  <span className="text-[#8FA3BA]">Hồ sơ kỹ thuật:</span>
-                  <span className="font-mono text-[#22B7C9] font-medium">
-                    B={activeProject.params?.roadWidth || '-'}m • Cọc={activeProject.params?.segmentLength || '-'}m • Tấm={activeProject.params?.slabLength || '-'}m
-                  </span>
-                </div>
-                {!activeProject.isTemplate && !(activeProject.confirmedBy && activeProject.confirmedAt) && (
-                  <div className="px-2 py-1 rounded bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[10.5px] text-[#FBBF24] flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" />
-                    <span>Hồ sơ chưa xác nhận (cần xác nhận trong Quản lý để cấp số tự điền)</span>
-                  </div>
-                )}
-                {/* Explicit Button to adopt project CRS if different from current engineer's selection */}
-                {activeProject.crs?.centralMeridian &&
-                  Math.abs(Number(activeProject.crs.centralMeridian) - Number(selectedCm)) > 1e-4 && (
-                    <button
-                      type="button"
-                      data-testid="apply-project-crs-btn"
-                      onClick={() => {
-                        setSelectedCm(String(activeProject.crs.centralMeridian))
-                        toast.success(
-                          `Đã áp dụng kinh tuyến trục L₀ = ${activeProject.crs.centralMeridian}° từ hồ sơ dự án`
-                        )
-                      }}
-                      className="w-full px-2 py-1 rounded bg-[#22B7C9]/15 hover:bg-[#22B7C9]/25 text-[#22B7C9] text-[11px] font-semibold border border-[#22B7C9]/40 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <Building2 className="w-3 h-3 shrink-0" />
-                      <span>Áp dụng L₀ = {activeProject.crs.centralMeridian}° từ hồ sơ dự án</span>
-                    </button>
-                  )}
-              </>
-            )}
-          </div>
-        </section>
-
         {/* ── SECTION 1: DATA INPUT SOURCE ── */}
         <section className="px-4 py-4 space-y-3">
           <div className="text-[12px] font-bold text-[#A9B9CE] uppercase tracking-wider">
@@ -2169,16 +2078,6 @@ export default function Sidebar({
           </button>
         )}
       </div>
-
-      {/* ── Project Profiles Management Modal ── */}
-      <ProjectProfileModal
-        isOpen={isProjectModalOpen}
-        onClose={() => setIsProjectModalOpen(false)}
-        profiles={projectProfiles}
-        activeProjectId={activeProjectId}
-        onSelectProject={handleSelectProject}
-        onSaveProfiles={handleSaveProfiles}
-      />
     </aside>
   )
 }

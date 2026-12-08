@@ -76,13 +76,10 @@ async function run() {
     }
     await sleep(1000)
 
-    // 1. Verify fresh state: no sample profiles, Section 4 removed, Section 3 pre-filled
+    // 1. Verify fresh state: project profile section removed, Section 4 removed, Section 3 pre-filled
     const state = await evalJs(`(() => {
-      const select = document.querySelector('[data-testid="project-profile-select"]')
-      const opts = Array.from(select?.options || []).map(o => ({ value: o.value, text: o.text }))
       return {
-        activeProject: select?.value,
-        options: opts,
+        hasProjectSection: Boolean(document.querySelector('[data-testid="project-profile-section"]')),
         hasSec3: Boolean(document.querySelector('[data-testid="road-geometry-section"]')),
         hasSec4: Boolean(document.querySelector('[data-testid="btxm-design-params-section"]')),
         hasProfileTab: document.body.innerText.includes('Mặt cắt & Hồ sơ'),
@@ -95,8 +92,7 @@ async function run() {
       }
     })()`)
     console.log('1. Fresh Studio state:', state)
-    assert.strictEqual(state.activeProject, '', 'Initial project must be unselected')
-    assert.strictEqual(state.options.length, 1, 'Only placeholder option should exist when no real projects created')
+    assert.strictEqual(state.hasProjectSection, false, 'Project profile section must be removed')
     assert.strictEqual(state.hasSec3, true, 'Section 3 must remain present')
     assert.strictEqual(state.hasSec4, false, 'Section 4 must be removed from Sidebar')
     assert.strictEqual(state.hasProfileTab, false, 'Mặt cắt & Hồ sơ tab must be removed')
@@ -107,32 +103,28 @@ async function run() {
     assert.strictEqual(state.slabLength, '4.0')
     assert.strictEqual(state.rwBadge, 'Mặc định')
 
-    // 2. Verify legacy localStorage template profiles are stripped on reload
+    // 2. Verify legacy localStorage template profiles are stripped on reload and Section 3 stays 7.0
     await evalJs(`(() => {
       localStorage.setItem('roadguard_project_profiles_v1', JSON.stringify([
         { id: 'project-do-thi-4lanes', name: '[Mẫu]', isTemplate: true, params: { roadWidth: '14.0' } },
-        { id: 'real-1', name: 'Dự án thật', code: 'REAL-1', isTemplate: false, params: {} }
       ]))
       localStorage.setItem('roadguard_active_project_id_v1', 'project-do-thi-4lanes')
     })()`)
     await send('Page.reload')
     for (let i = 0; i < 40; i++) {
-      if (await evalJs(`Boolean(document.querySelector('[data-testid="project-profile-select"]'))`)) break
+      if (await evalJs(`Boolean(document.querySelector('[data-testid="road-geometry-section"]'))`)) break
       await sleep(300)
     }
     await sleep(800)
 
     const afterReload = await evalJs(`(() => {
-      const select = document.querySelector('[data-testid="project-profile-select"]')
       return {
-        activeProject: select?.value,
-        options: Array.from(select?.options || []).map(o => o.value),
+        hasProjectSection: Boolean(document.querySelector('[data-testid="project-profile-section"]')),
         roadWidth: document.querySelector('#input-roadWidth')?.value,
       }
     })()`)
     console.log('2. After reload with legacy template in localStorage:', afterReload)
-    assert.strictEqual(afterReload.activeProject, '', 'Legacy template ID must not be active')
-    assert.deepEqual(afterReload.options, ['', 'real-1'], 'Legacy template profile must be stripped')
+    assert.strictEqual(afterReload.hasProjectSection, false, 'Project profile section must remain removed')
     assert.strictEqual(afterReload.roadWidth, '7.0', 'Section 3 must fall back to default 7.0')
 
     console.log('\n=== ALL SECTION 3 DEFAULT & NO-SAMPLE TESTS PASSED 100% ===')
