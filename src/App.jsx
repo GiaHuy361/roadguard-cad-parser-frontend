@@ -838,11 +838,6 @@ export default function App() {
                 <strong className="text-[var(--foreground)]">
                   {inspectorBridge.sourceDataKind === 'coords' ? 'VN-2000' : 'CAD (.DXF)'}
                 </strong>
-                {inspectorBridge.crsConfigured && inspectorBridge.centralMeridian && (
-                  <span className="text-[var(--text-muted)] ml-1.5">
-                    L₀={inspectorBridge.centralMeridian}° · k₀={inspectorBridge.scaleFactor}
-                  </span>
-                )}
               </span>
             )}
           </span>

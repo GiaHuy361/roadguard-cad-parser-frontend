@@ -1602,7 +1602,7 @@ export default function Sidebar({
               onClick={() => setShowAdvancedCrs((v) => !v)}
               className="text-[11px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer whitespace-nowrap"
             >
-              {showAdvancedCrs || axisAmbiguityAlert ? 'Ẩn nâng cao' : 'Trục X/Y'}
+              {showAdvancedCrs || axisAmbiguityAlert ? 'Ẩn nâng cao' : 'Nâng cao'}
             </button>
           </div>
 
@@ -1643,46 +1643,48 @@ export default function Sidebar({
             disabled={loading}
           />
 
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="block text-[11px] font-semibold text-[var(--text-muted)] mb-0.5">
-                Kinh tuyến L₀ (°)
-              </label>
-              <input
-                id="input-central-meridian"
-                data-testid="central-meridian-input"
-                type="number"
-                step="0.05"
-                min="100"
-                max="112"
-                value={selectedCm}
-                onChange={(e) => {
-                  handleCrsParamChange()
-                  setSelectedCm(e.target.value)
-                  setSelectedPresetId('custom')
-                }}
-                className="rg-field w-full py-1.5 font-mono font-bold tabular-nums text-[12px]"
-              />
-            </div>
+          {(showAdvancedCrs || selectedPresetId === 'custom' || crsLifecycleState === 'INVALID_CONFIG') && (
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-[11px] font-semibold text-[var(--text-muted)] mb-0.5">
+                  Kinh tuyến L₀ (°)
+                </label>
+                <input
+                  id="input-central-meridian"
+                  data-testid="central-meridian-input"
+                  type="number"
+                  step="0.05"
+                  min="100"
+                  max="112"
+                  value={selectedCm}
+                  onChange={(e) => {
+                    handleCrsParamChange()
+                    setSelectedCm(e.target.value)
+                    setSelectedPresetId('custom')
+                  }}
+                  className="rg-field w-full py-1.5 font-mono font-bold tabular-nums text-[12px]"
+                />
+              </div>
 
-            <div>
-              <label className="block text-[11px] font-semibold text-[var(--text-muted)] mb-0.5">
-                Múi chiếu (k₀)
-              </label>
-              <select
-                value={scaleFactor}
-                onChange={(e) => {
-                  handleCrsParamChange()
-                  setScaleFactor(e.target.value)
-                  setSelectedPresetId('custom')
-                }}
-                className="rg-field w-full py-1.5 text-[11.5px] font-medium cursor-pointer"
-              >
-                <option value="0.9999">Múi 3° (0.9999)</option>
-                <option value="0.9996">Múi 6° (0.9996)</option>
-              </select>
+              <div>
+                <label className="block text-[11px] font-semibold text-[var(--text-muted)] mb-0.5">
+                  Múi chiếu (k₀)
+                </label>
+                <select
+                  value={scaleFactor}
+                  onChange={(e) => {
+                    handleCrsParamChange()
+                    setScaleFactor(e.target.value)
+                    setSelectedPresetId('custom')
+                  }}
+                  className="rg-field w-full py-1.5 text-[11.5px] font-medium cursor-pointer"
+                >
+                  <option value="0.9999">Múi 3° (0.9999)</option>
+                  <option value="0.9996">Múi 6° (0.9996)</option>
+                </select>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Collapsible Axis Order & Guidance (keeps main view clutter-free) */}
           {(showAdvancedCrs || axisAmbiguityAlert || axisOrder !== 'AUTO') && (

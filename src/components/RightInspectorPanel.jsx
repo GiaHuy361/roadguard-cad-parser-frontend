@@ -98,6 +98,7 @@ export default function RightInspectorPanel({
   const [scheduleType, setScheduleType] = useState('stations') // 'stations' | 'vertices'
   const [activeSubTab, setActiveSubTab] = useState('metrics')
   const [layerSearch, setLayerSearch] = useState('')
+  const [showCoordConverter, setShowCoordConverter] = useState(false)
   const [layerCategory, setLayerCategory] = useState('ALL')
 
   const normalizedParams = useMemo(() => normalizeRoadParams(roadParams), [roadParams])
@@ -628,83 +629,59 @@ export default function RightInspectorPanel({
                     </div>
                   </div>
 
-                  {/* Area Comparison Card: Nominal LxB vs Planar Polygon */}
-                  <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] space-y-2.5">
-                    <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
-                      <div>
-                        <div className="text-[12px] text-[var(--text-secondary)] font-semibold">
-                          Diện tích danh nghĩa (L × B)
-                        </div>
-                        <div className="text-[11px] text-[var(--text-muted)] tabular-nums">
-                          {nominalArea != null && roadWidthVal != null
-                            ? `${totalLen.toFixed(2)}m × ${roadWidthVal.toFixed(2)}m`
-                            : 'Cần chiều dài L và bề rộng B'}
-                        </div>
+                  {/* Surface Area Card */}
+                  <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center justify-between gap-2">
+                    <div>
+                      <div className="text-[12px] text-[var(--foreground)] font-bold">
+                        Diện tích mặt đường
                       </div>
-                      {nominalArea != null ? (
-                        <div
-                          data-testid="metric-nominal-area-value"
-                          className="text-[14.5px] font-extrabold font-mono tabular-nums text-[var(--foreground)] whitespace-nowrap"
-                        >
-                          {nominalArea.toLocaleString('vi-VN', {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}{' '}
-                          <span className="text-[11.5px] font-normal text-[var(--text-muted)]">m²</span>
-                        </div>
-                      ) : (
-                        <div
-                          data-testid="metric-nominal-area-empty"
-                          className="text-[12.5px] font-mono italic text-[var(--text-muted)]"
-                        >
-                          Chưa có dữ liệu
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 pt-0.5">
-                      <div>
-                        <div className="text-[12px] text-[var(--foreground)] font-bold">
-                          Diện tích hình học (Polygon)
-                        </div>
-                        <div className="text-[11px] mt-0.5">
-                          {surfaceArea == null ? (
-                            <span className="text-[var(--text-muted)]">
-                              Chưa có đa giác mặt đường
-                            </span>
-                          ) : isSurfaceAreaProvisional ? (
+                      <div className="text-[11px] mt-0.5">
+                        {surfaceArea != null ? (
+                          isSurfaceAreaProvisional ? (
                             <span className="text-[var(--warning)] font-semibold">
                               Tạm tính (Chưa dựng lại B)
                             </span>
                           ) : (
                             <span className="text-[var(--success)] font-semibold">
-                              Tính từ đa giác (Polygon)
+                              Tính từ hình học mặt đường
                             </span>
-                          )}
-                        </div>
+                          )
+                        ) : nominalArea != null && roadWidthVal != null ? (
+                          <span className="text-[var(--text-muted)] tabular-nums">
+                            {totalLen.toFixed(2)}m × {roadWidthVal.toFixed(2)}m
+                          </span>
+                        ) : (
+                          <span className="text-[var(--text-muted)]">
+                            Chưa có đa giác mặt đường
+                          </span>
+                        )}
                       </div>
-                      {surfaceArea != null ? (
-                        <div
-                          data-testid="metric-surface-area-value"
-                          className={`text-[14.5px] font-extrabold font-mono tabular-nums whitespace-nowrap ${
-                            isSurfaceAreaProvisional ? 'text-[var(--warning)]' : 'text-[var(--success)]'
-                          }`}
-                        >
-                          {surfaceArea.toLocaleString('vi-VN', {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}{' '}
-                          <span className="text-[11.5px] font-normal">m²</span>
-                        </div>
-                      ) : (
-                        <div
-                          data-testid="metric-surface-area-empty"
-                          className="text-[12.5px] font-mono italic text-[var(--text-muted)]"
-                        >
-                          Chưa có dữ liệu
-                        </div>
-                      )}
                     </div>
+                    {(surfaceArea ?? nominalArea) != null ? (
+                      <div
+                        data-testid="metric-surface-area-value"
+                        className={`text-[15px] font-extrabold font-mono tabular-nums whitespace-nowrap ${
+                          surfaceArea != null
+                            ? isSurfaceAreaProvisional
+                              ? 'text-[var(--warning)]'
+                              : 'text-[var(--success)]'
+                            : 'text-[var(--foreground)]'
+                        }`}
+                      >
+                        {(surfaceArea ?? nominalArea).toLocaleString('vi-VN', {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}{' '}
+                        <span className="text-[11.5px] font-normal">m²</span>
+                      </div>
+                    ) : (
+                      <div
+                        data-testid="metric-surface-area-empty"
+                        className="text-[12.5px] font-mono italic text-[var(--text-muted)]"
+                      >
+                        Chưa có dữ liệu
+                      </div>
+                    )}
                   </div>
 
                   {/* Concrete Slabs & Stations Card */}
@@ -767,58 +744,6 @@ export default function RightInspectorPanel({
                       )}
                     </div>
                   </div>
-                </div>
-
-                {/* CRS & Spatial Telemetry Summary */}
-                <div className="pt-3 border-t border-[var(--border)] space-y-2 text-[12px]">
-                  <div className="font-extrabold text-[var(--text-secondary)] uppercase tracking-wider text-[11px]">
-                    Hệ quy chiếu &amp; Nguồn dữ liệu
-                  </div>
-                  <div className="flex justify-between gap-2 py-1 border-b border-[var(--border-subtle)]">
-                    <span className="text-[var(--text-muted)]">Nguồn dữ liệu đầu vào:</span>
-                    <span className="font-mono font-bold text-[var(--foreground)] text-right">
-                      {isWgs84Source
-                        ? 'WGS-84 (EPSG:4326)'
-                        : isCoordsSource
-                        ? 'Tọa độ VN-2000'
-                        : 'Bản vẽ CAD (.DXF)'}
-                    </span>
-                  </div>
-                  {isWgs84Source ? (
-                    <>
-                      <div className="flex justify-between gap-2 py-1 border-b border-[var(--border-subtle)]">
-                        <span className="text-[var(--text-muted)]">Hiển thị kỹ thuật VN-2000:</span>
-                        <span className="font-mono text-[var(--success)] font-semibold tabular-nums text-right">
-                          {isVn2000Ready
-                            ? `VN-2000 (L₀ = ${centralMeridian}°, ${
-                                Math.abs(Number(scaleFactor) - 0.9996) < 1e-4 ? 'Múi 6°' : 'Múi 3°'
-                              })`
-                            : 'Chưa cấu hình VN-2000 (Chỉ dùng WGS-84)'}
-                        </span>
-                      </div>
-                      <div className="flex justify-between gap-2 py-1 border-b border-[var(--border-subtle)]">
-                        <span className="text-[var(--text-muted)]">Hệ tọa độ hiển thị GIS:</span>
-                        <span className="font-mono text-[var(--info)] font-semibold text-right">WGS-84 (EPSG:4326)</span>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="flex justify-between gap-2 py-1 border-b border-[var(--border-subtle)]">
-                        <span className="text-[var(--text-muted)]">Hệ tọa độ nguồn VN-2000:</span>
-                        <span className="font-mono font-bold text-[var(--foreground)] tabular-nums text-right">
-                          VN-2000 (L₀ = {stats.centralMeridian || centralMeridian}°, {
-                            Math.abs(Number(stats.scaleFactor || scaleFactor) - 0.9996) < 1e-4
-                              ? 'Múi 6°'
-                              : 'Múi 3°'
-                          })
-                        </span>
-                      </div>
-                      <div className="flex justify-between gap-2 py-1 border-b border-[var(--border-subtle)]">
-                        <span className="text-[var(--text-muted)]">Hệ tọa độ chuyển đổi hiển thị:</span>
-                        <span className="font-mono text-[var(--info)] font-semibold text-right">WGS-84 (EPSG:4326)</span>
-                      </div>
-                    </>
-                  )}
                 </div>
 
                 {/* Official Engineering Export Actions */}
@@ -1248,52 +1173,20 @@ export default function RightInspectorPanel({
         {/* ════════════ TAB 4: BIDIRECTIONAL CRS & COORDINATE SCHEDULE ════════════ */}
         {activeSubTab === 'coords' && (
           <div className="space-y-4 select-text">
-            {/* Coordinate Display Mode Selector */}
-            <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] space-y-2">
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
-                Chế Độ Hiển Thị Hệ Tọa Độ
-              </div>
-              <div className="text-[11.5px] text-[var(--text-secondary)] leading-snug">
-                {isWgs84Source ? (
-                  <span>
-                    Nguồn đầu vào: <strong className="text-[var(--info)]">WGS-84 (EPSG:4326)</strong>. VN-2000 là hệ tọa độ chuyển đổi để phục vụ kiểm tra kỹ thuật.
-                  </span>
-                ) : (
-                  <span>
-                    Nguồn đầu vào: <strong className="text-[var(--foreground)]">VN-2000 (L₀={centralMeridian}°)</strong>. MapLibre hiển thị trên hệ tọa độ chuyển đổi WGS-84.
-                  </span>
-                )}
-              </div>
-              <select
-                value={coordDisplayMode}
-                onChange={(e) =>
-                  onCoordDisplayModeChange &&
-                  onCoordDisplayModeChange(e.target.value)
-                }
-                className="rg-field w-full text-[12px] cursor-pointer"
+            {/* Interactive Bidirectional Point Converter (collapsible for cleaner demo) */}
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={() => setShowCoordConverter((prev) => !prev)}
+                className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--accent-ink)] hover:underline cursor-pointer"
               >
-                <option value="DUAL">Song song WGS-84 &amp; VN-2000</option>
-                <option value="VN2000">Chỉ hiển thị VN-2000 (X Bắc, Y Đông)</option>
-                <option value="WGS84">Chỉ hiển thị WGS-84 (Longitude, Latitude)</option>
-              </select>
+                {showCoordConverter
+                  ? '▾ Ẩn công cụ quy đổi WGS-84 ↔ VN-2000'
+                  : '▸ Công cụ quy đổi tọa độ (WGS-84 ↔ VN-2000)'}
+              </button>
 
-              {isVn2000Ready ? (
-                <div className="text-[11.5px] font-mono text-[var(--success)] font-semibold">
-                  ✓ Đang cấu hình VN-2000: L₀ = {centralMeridian}°, Múi{' '}
-                  {Math.abs(Number(scaleFactor) - 0.9996) < 1e-4 ? '6° (0.9996)' : '3° (0.9999)'}
-                </div>
-              ) : (
-                <div className="rg-alert rg-alert-warn text-[11px] py-1.5">
-                  Chưa cấu hình hệ quy chiếu VN-2000 (cần kinh tuyến trục L₀ &amp; múi chiếu ở cột trái). Không thể quy đổi sang VN-2000.
-                </div>
-              )}
-            </div>
-
-            {/* Interactive Bidirectional Point Converter */}
-            <div className="pt-3 border-t border-[var(--border)] space-y-2.5">
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--accent-ink)]">
-                Chuyển Đổi Hai Chiều WGS-84 ↔ VN-2000
-              </div>
+              {showCoordConverter && (
+                <div className="space-y-2.5 pt-1">
 
               <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] text-[11.5px]">
                 <button
@@ -1428,6 +1321,8 @@ export default function RightInspectorPanel({
                   </>
                 )}
               </div>
+                </div>
+              )}
             </div>
 
             {/* Station & Vertex Coordinate Schedule Table (RoadGuard .rg-table, single scroll) */}
