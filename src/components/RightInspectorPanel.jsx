@@ -414,124 +414,135 @@ export default function RightInspectorPanel({
       : 0
 
   return (
-    <aside className="w-[340px] max-w-full h-full bg-[#111D2E] border-l border-[#27384E] flex flex-col select-none text-[#E8EEF6] shrink-0">
-      {/* ── Panel Header ── */}
-      <div className="h-[42px] px-4 border-b border-[#27384E] bg-[#0B1220]/50 flex items-center justify-between shrink-0">
-        <h2 className="text-[12.5px] font-bold tracking-wider uppercase text-[#E8EEF6]">
-          Thông Số &amp; Lớp Bản Đồ
-        </h2>
-        {onCollapse && (
+    <aside className="w-[336px] max-w-full h-full bg-[var(--surface-raised)] border-l border-[var(--border)] flex flex-col select-none text-[var(--foreground)] shrink-0">
+      {/* ── Sticky Panel Header & Tab Bar ── */}
+      <div className="shrink-0 border-b border-[var(--border)] bg-[var(--surface-subtle)]">
+        <div className="h-[40px] px-3.5 border-b border-[var(--border-subtle)] flex items-center justify-between">
+          <h2 className="text-[11.5px] font-extrabold tracking-wider uppercase text-[var(--foreground)]">
+            Thông số tuyến
+          </h2>
+          {onCollapse && (
+            <button
+              type="button"
+              onClick={onCollapse}
+              title="Thu gọn bảng thông số"
+              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--foreground)] hover:bg-[var(--hover-bg)] transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* ── Sub-navigation Tabs (Equal 4-column grid, RoadGuard CTA active pill) ── */}
+        <div className="p-1.5 grid grid-cols-4 gap-1">
           <button
             type="button"
-            onClick={onCollapse}
-            title="Thu gọn bảng thông số"
-            className="p-1.5 rounded text-[#A9B9CE] hover:text-[#E8EEF6] hover:bg-[#17263C] transition-colors cursor-pointer"
+            onClick={() => setActiveSubTab('metrics')}
+            title="Khối lượng & số liệu thiết kế kỹ thuật mặt đường"
+            className={`min-w-0 flex items-center justify-center gap-1 py-1.5 px-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+              activeSubTab === 'metrics'
+                ? '[background:var(--cta-bg)] text-[var(--cta-fg)] shadow-2xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--foreground)] hover:bg-[var(--hover-bg)]'
+            }`}
           >
-            <ChevronRight className="w-4 h-4" />
+            <span className="truncate">Khối lượng</span>
+            {isSurfaceAreaProvisional && (
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--warning)] shrink-0" title="Cần phân tích lại mặt đường" />
+            )}
           </button>
-        )}
+
+          <button
+            type="button"
+            onClick={() => setActiveSubTab('layers')}
+            title="Quản lý và hiển thị các lớp CAD/GIS"
+            className={`min-w-0 flex items-center justify-center gap-1 py-1.5 px-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+              activeSubTab === 'layers'
+                ? '[background:var(--cta-bg)] text-[var(--cta-fg)] shadow-2xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--foreground)] hover:bg-[var(--hover-bg)]'
+            }`}
+          >
+            <span className="truncate">Lớp CAD</span>
+            {activeLayerStats.length > 0 && (
+              <span
+                className={`text-[9.5px] font-mono px-1 rounded-full tabular-nums font-bold shrink-0 ${
+                  activeSubTab === 'layers'
+                    ? 'bg-black/20 text-[var(--cta-fg)]'
+                    : 'rg-badge-info border'
+                }`}
+              >
+                {activeLayerStats.length}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveSubTab('segments')}
+            title="Phân đoạn khảo sát và theo dõi thi công"
+            className={`min-w-0 flex items-center justify-center gap-1 py-1.5 px-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+              activeSubTab === 'segments'
+                ? '[background:var(--cta-bg)] text-[var(--cta-fg)] shadow-2xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--foreground)] hover:bg-[var(--hover-bg)]'
+            }`}
+          >
+            <span className="truncate">Phân đoạn</span>
+            {dynamicSegments.length > 0 && (
+              <span
+                className={`text-[9.5px] font-mono px-1 rounded-full tabular-nums font-bold shrink-0 ${
+                  activeSubTab === 'segments'
+                    ? 'bg-black/20 text-[var(--cta-fg)]'
+                    : 'rg-badge-success border'
+                }`}
+              >
+                {dynamicSegments.length}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveSubTab('coords')}
+            title="Tra cứu & chuyển đổi tọa độ VN-2000 / WGS-84"
+            className={`min-w-0 flex items-center justify-center gap-1 py-1.5 px-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+              activeSubTab === 'coords'
+                ? '[background:var(--cta-bg)] text-[var(--cta-fg)] shadow-2xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--foreground)] hover:bg-[var(--hover-bg)]'
+            }`}
+          >
+            <span className="truncate">Tọa độ</span>
+          </button>
+        </div>
       </div>
 
-      {/* ── Sub-navigation Tabs (Equal 4-column responsive grid) ── */}
-      <div className="bg-[#0B1220]/80 border-b border-[#27384E] p-1 grid grid-cols-4 gap-1 shrink-0">
-        <button
-          type="button"
-          onClick={() => setActiveSubTab('metrics')}
-          title="Khối lượng & số liệu thiết kế kỹ thuật mặt đường"
-          className={`min-w-0 flex items-center justify-center gap-1 py-2 px-0.5 sm:px-1 rounded-md text-[11.5px] font-semibold transition-all cursor-pointer ${
-            activeSubTab === 'metrics'
-              ? 'bg-[#17263C] text-[#E8EEF6] shadow-sm border border-[#2E435E]'
-              : 'text-[#8FA3BA] hover:text-[#E8EEF6] hover:bg-[#111D2E]'
-          }`}
-        >
-          <span className="truncate">Khối lượng</span>
-          {isSurfaceAreaProvisional && (
-            <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] shrink-0" title="Cần phân tích lại mặt đường" />
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveSubTab('layers')}
-          title="Quản lý và hiển thị các lớp CAD/GIS"
-          className={`min-w-0 flex items-center justify-center gap-1 py-2 px-0.5 sm:px-1 rounded-md text-[11.5px] font-semibold transition-all cursor-pointer ${
-            activeSubTab === 'layers'
-              ? 'bg-[#17263C] text-[#E8EEF6] shadow-sm border border-[#2E435E]'
-              : 'text-[#8FA3BA] hover:text-[#E8EEF6] hover:bg-[#111D2E]'
-          }`}
-        >
-          <span className="truncate">Lớp CAD</span>
-          {activeLayerStats.length > 0 && (
-            <span className="text-[9.5px] font-mono px-1 py-0 rounded-full bg-[#22B7C9]/15 text-[#22B7C9] tabular-nums font-bold shrink-0">
-              {activeLayerStats.length}
-            </span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveSubTab('segments')}
-          title="Phân đoạn khảo sát và theo dõi thi công"
-          className={`min-w-0 flex items-center justify-center gap-1 py-2 px-0.5 sm:px-1 rounded-md text-[11.5px] font-semibold transition-all cursor-pointer ${
-            activeSubTab === 'segments'
-              ? 'bg-[#17263C] text-[#E8EEF6] shadow-sm border border-[#2E435E]'
-              : 'text-[#8FA3BA] hover:text-[#E8EEF6] hover:bg-[#111D2E]'
-          }`}
-        >
-          <span className="truncate">Phân đoạn</span>
-          {dynamicSegments.length > 0 && (
-            <span className="text-[9.5px] font-mono px-1 py-0 rounded-full bg-[#39B58A]/15 text-[#39B58A] tabular-nums font-bold shrink-0">
-              {dynamicSegments.length}
-            </span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveSubTab('coords')}
-          title="Tra cứu & chuyển đổi tọa độ VN-2000 / WGS-84"
-          className={`min-w-0 flex items-center justify-center gap-1 py-2 px-0.5 sm:px-1 rounded-md text-[11.5px] font-semibold transition-all cursor-pointer ${
-            activeSubTab === 'coords'
-              ? 'bg-[#17263C] text-[#E8EEF6] shadow-sm border border-[#2E435E]'
-              : 'text-[#8FA3BA] hover:text-[#E8EEF6] hover:bg-[#111D2E]'
-          }`}
-        >
-          <span className="truncate">Tọa độ</span>
-        </button>
-      </div>
-
-      {/* ── Scrollable Tab Body ── */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      {/* ── Single Unified Scrollable Body (NO nested double scrollbars) ── */}
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable] p-4 space-y-4">
         {/* ════════════ TAB 1: METRICS & EXPORT ════════════ */}
         {activeSubTab === 'metrics' && (
           <>
             {!hasGeometry ? (
-              <div className="space-y-4 my-3">
-                <div className="p-5 rounded-md bg-[#0B1220]/60 border border-[#27384E] text-center space-y-2">
-                  <Ruler className="w-5 h-5 text-[#8FA3BA] mx-auto" />
-                  <h3 className="text-[13.5px] font-semibold text-[#E8EEF6]">
-                    Chưa có số liệu hình học tuyến
-                  </h3>
-                  <p className="text-[12.5px] text-[#A9B9CE] leading-relaxed">
-                    Nạp bản vẽ AutoCAD (<code className="font-mono">.dxf</code>) hoặc nhập tọa độ VN-2000 ở bảng cấu hình bên trái và bấm{' '}
-                    <span className="text-[#F06421] font-semibold">Phân Tích &amp; Dựng Tuyến</span>.
-                  </p>
-                </div>
-
+              <div className="my-2 p-5 rounded-xl bg-[var(--surface-subtle)] border border-dashed border-[var(--border)] text-center space-y-1.5">
+                <Ruler className="w-5 h-5 text-[var(--accent-ink)] mx-auto" />
+                <h3 className="text-[13px] font-bold text-[var(--foreground)]">
+                  Chưa có dữ liệu tuyến
+                </h3>
+                <p className="text-[12px] text-[var(--text-muted)] leading-relaxed">
+                  Nạp tệp <code className="font-mono">.dxf</code> hoặc nhập tọa độ bên trái rồi bấm{' '}
+                  <span className="text-[var(--accent-ink)] font-semibold">Phân Tích &amp; Dựng Tuyến</span>.
+                </p>
               </div>
             ) : (
               <>
                 {/* Provisional Polygon Area Warning Banner */}
                 {isSurfaceAreaProvisional && (
-                  <div className="p-3 rounded-md bg-[#F59E0B]/10 border border-[#F59E0B]/60 space-y-2.5">
+                  <div className="rg-alert rg-alert-warn flex-col space-y-2.5">
                     <div className="flex items-start gap-2">
-                      <AlertTriangle className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
+                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                       <div className="space-y-1">
-                        <h4 className="text-[12.5px] font-bold text-[#F59E0B]">
+                        <h4 className="text-[12px] font-bold">
                           Bề rộng mặt đường đã thay đổi ({analyzedRoadWidth}m → {normalizedParams.roadWidth}m)
                         </h4>
-                        <p className="text-[12.5px] text-[#E8EEF6]/90 leading-relaxed">
-                          Diện tích đa giác mặt đường hiện đang là <strong>tạm tính theo tỷ lệ</strong>. Không xuất hồ sơ chính thức khi chưa dựng lại đa giác từ Backend.
+                        <p className="text-[12px] text-[var(--foreground)] leading-relaxed">
+                          Diện tích đa giác mặt đường hiện đang là <strong>tạm tính theo tỷ lệ</strong>. Không xuất hồ sơ chính thức khi chưa dựng lại đa giác từ máy chủ.
                         </p>
                       </div>
                     </div>
@@ -540,9 +551,9 @@ export default function RightInspectorPanel({
                         type="button"
                         disabled={isLoading}
                         onClick={onRecomputeWidth}
-                        className="w-full py-2 px-3 rounded-md bg-[#F59E0B] hover:bg-[#F59E0B]/90 text-[#0B1220] font-bold text-[12.5px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                        className="w-full py-2 px-3 rounded-lg [background:var(--cta-bg)] hover:[background:var(--cta-hover-bg)] text-[var(--cta-fg)] font-bold text-[12px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
                       >
-                        <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+                        <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${isLoading ? 'animate-spin' : ''}`} />
                         <span>Phân Tích Lại Theo B = {normalizedParams.roadWidth}m</span>
                       </button>
                     )}
@@ -551,12 +562,12 @@ export default function RightInspectorPanel({
 
                 {/* Synthetic Benchmark Sample Banner */}
                 {isSyntheticSample && (
-                  <div className="p-3 rounded-lg bg-[#F59E0B]/15 border border-[#F59E0B]/60 text-[#F59E0B] space-y-1">
-                    <div className="flex items-center gap-1.5 font-bold text-[12.5px]">
-                      <AlertTriangle className="w-4 h-4 flex-shrink-0 text-[#F59E0B]" />
+                  <div className="rg-alert rg-alert-warn flex-col space-y-1">
+                    <div className="flex items-center gap-1.5 font-bold text-[12px]">
+                      <AlertTriangle className="w-4 h-4 shrink-0" />
                       <span>DỮ LIỆU MINH HỌA – KHÔNG PHẢI TIM TUYẾN THỰC ĐỊA</span>
                     </div>
-                    <div className="text-[11.5px] text-[#CBD5E1] leading-relaxed">
+                    <div className="text-[11.5px] text-[var(--text-secondary)] leading-relaxed">
                       Tuyến mẫu 3 điểm hình chữ L (204.03 m) chỉ phục vụ kiểm thử tính toán CRS, GeoJSON, dựng hình học và xuất JSON. Tọa độ minh họa không bám theo tim đường giao thông thực tế.
                     </div>
                   </div>
@@ -564,38 +575,38 @@ export default function RightInspectorPanel({
 
                 {/* Primary KPI Cards */}
                 <div className="space-y-2.5">
-                  <div className="text-[12px] font-bold uppercase tracking-wider text-[#A9B9CE]">
+                  <div className="text-[11.5px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
                     Chỉ số hình học &amp; Kết cấu
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
-                    <div className="p-3 rounded-md bg-[#17263C] border border-[#27384E]">
-                      <div className="text-[12.5px] text-[#C0CEDF] font-medium">
+                    <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)]">
+                      <div className="text-[11.5px] text-[var(--text-secondary)] font-semibold">
                         Chiều dài tim (L)
                       </div>
-                      <div className="mt-1 text-[17px] font-bold font-mono tabular-nums text-[#E8EEF6]">
+                      <div className="mt-1 text-[16.5px] font-extrabold font-mono tabular-nums text-[var(--foreground)]">
                         {totalLen.toLocaleString('vi-VN', {
                           minimumFractionDigits: 2,
                           maximumFractionDigits: 2,
                         })}{' '}
-                        <span className="text-[12.5px] font-normal text-[#22B7C9]">m</span>
+                        <span className="text-[12px] font-semibold text-[var(--accent-ink)]">m</span>
                       </div>
-                      <div className="mt-0.5 text-[12px] text-[#8FA3BA]">
+                      <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                         {isWgs84Source ? 'Trắc địa WGS-84 / UTM' : 'Hệ phẳng VN-2000'}
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-md bg-[#17263C] border border-[#27384E]">
-                      <div className="text-[12.5px] text-[#C0CEDF] font-medium">
+                    <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)]">
+                      <div className="text-[11.5px] text-[var(--text-secondary)] font-semibold">
                         Bề rộng mặt (B)
                       </div>
                       {roadWidthVal != null ? (
                         <>
-                          <div className="mt-1 text-[17px] font-bold font-mono tabular-nums text-[#E8EEF6]">
+                          <div className="mt-1 text-[16.5px] font-extrabold font-mono tabular-nums text-[var(--foreground)]">
                             {roadWidthVal.toFixed(2)}{' '}
-                            <span className="text-[12.5px] font-normal text-[#F06421]">m</span>
+                            <span className="text-[12px] font-semibold text-[var(--accent-ink)]">m</span>
                           </div>
-                          <div className="mt-0.5 text-[12px] text-[#8FA3BA] tabular-nums">
+                          <div className="mt-0.5 text-[11px] text-[var(--text-muted)] tabular-nums">
                             {normalizedParams.laneCount != null && normalizedParams.slabWidth != null
                               ? `${normalizedParams.laneCount} dải × ${normalizedParams.slabWidth.toFixed(2)}m`
                               : 'Chưa có dữ liệu số dải'}
@@ -605,11 +616,11 @@ export default function RightInspectorPanel({
                         <>
                           <div
                             data-testid="metric-road-width-empty"
-                            className="mt-1 text-[13.5px] font-mono italic text-[#8FA3BA]"
+                            className="mt-1 text-[13px] font-mono italic text-[var(--text-muted)]"
                           >
                             Chưa có dữ liệu
                           </div>
-                          <div className="mt-0.5 text-[11.5px] text-[#7E92AA]">
+                          <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                             Chưa xác nhận bề rộng B
                           </div>
                         </>
@@ -618,13 +629,13 @@ export default function RightInspectorPanel({
                   </div>
 
                   {/* Area Comparison Card: Nominal LxB vs Planar Polygon */}
-                  <div className="p-3 rounded-md bg-[#17263C] border border-[#27384E] space-y-2.5">
-                    <div className="flex items-center justify-between border-b border-[#27384E] pb-2">
+                  <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
                       <div>
-                        <div className="text-[12.5px] text-[#C0CEDF] font-medium">
+                        <div className="text-[12px] text-[var(--text-secondary)] font-semibold">
                           Diện tích danh nghĩa (L × B)
                         </div>
-                        <div className="text-[12px] text-[#8FA3BA] tabular-nums">
+                        <div className="text-[11px] text-[var(--text-muted)] tabular-nums">
                           {nominalArea != null && roadWidthVal != null
                             ? `${totalLen.toFixed(2)}m × ${roadWidthVal.toFixed(2)}m`
                             : 'Cần chiều dài L và bề rộng B'}
@@ -633,40 +644,40 @@ export default function RightInspectorPanel({
                       {nominalArea != null ? (
                         <div
                           data-testid="metric-nominal-area-value"
-                          className="text-[15px] font-bold font-mono tabular-nums text-[#E8EEF6]"
+                          className="text-[14.5px] font-extrabold font-mono tabular-nums text-[var(--foreground)] whitespace-nowrap"
                         >
                           {nominalArea.toLocaleString('vi-VN', {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
                           })}{' '}
-                          <span className="text-[12px] font-normal text-[#A9B9CE]">m²</span>
+                          <span className="text-[11.5px] font-normal text-[var(--text-muted)]">m²</span>
                         </div>
                       ) : (
                         <div
                           data-testid="metric-nominal-area-empty"
-                          className="text-[13px] font-mono italic text-[#8FA3BA]"
+                          className="text-[12.5px] font-mono italic text-[var(--text-muted)]"
                         >
                           Chưa có dữ liệu
                         </div>
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between pt-0.5">
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
                       <div>
-                        <div className="text-[12.5px] text-[#E8EEF6] font-semibold">
+                        <div className="text-[12px] text-[var(--foreground)] font-bold">
                           Diện tích hình học (Polygon)
                         </div>
-                        <div className="text-[12px] mt-0.5">
+                        <div className="text-[11px] mt-0.5">
                           {surfaceArea == null ? (
-                            <span className="text-[#8FA3BA]">
+                            <span className="text-[var(--text-muted)]">
                               Chưa có đa giác mặt đường
                             </span>
                           ) : isSurfaceAreaProvisional ? (
-                            <span className="text-[#F59E0B] font-medium">
+                            <span className="text-[var(--warning)] font-semibold">
                               Tạm tính (Chưa dựng lại B)
                             </span>
                           ) : (
-                            <span className="text-[#39B58A] font-medium">
+                            <span className="text-[var(--success)] font-semibold">
                               Tính từ đa giác (Polygon)
                             </span>
                           )}
@@ -675,20 +686,20 @@ export default function RightInspectorPanel({
                       {surfaceArea != null ? (
                         <div
                           data-testid="metric-surface-area-value"
-                          className={`text-[15px] font-bold font-mono tabular-nums ${
-                            isSurfaceAreaProvisional ? 'text-[#F59E0B]' : 'text-[#39B58A]'
+                          className={`text-[14.5px] font-extrabold font-mono tabular-nums whitespace-nowrap ${
+                            isSurfaceAreaProvisional ? 'text-[var(--warning)]' : 'text-[var(--success)]'
                           }`}
                         >
                           {surfaceArea.toLocaleString('vi-VN', {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
                           })}{' '}
-                          <span className="text-[12px] font-normal">m²</span>
+                          <span className="text-[11.5px] font-normal">m²</span>
                         </div>
                       ) : (
                         <div
                           data-testid="metric-surface-area-empty"
-                          className="text-[13px] font-mono italic text-[#8FA3BA]"
+                          className="text-[12.5px] font-mono italic text-[var(--text-muted)]"
                         >
                           Chưa có dữ liệu
                         </div>
@@ -698,17 +709,17 @@ export default function RightInspectorPanel({
 
                   {/* Concrete Slabs & Stations Card */}
                   <div className="grid grid-cols-2 gap-2.5">
-                    <div className="p-3 rounded-md bg-[#17263C] border border-[#27384E]">
-                      <div className="text-[12.5px] text-[#C0CEDF] font-medium">
+                    <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)]">
+                      <div className="text-[11.5px] text-[var(--text-secondary)] font-semibold">
                         Tổng tấm BTXM
                       </div>
                       {totalSlabs != null ? (
                         <>
-                          <div className="mt-1 text-[16px] font-bold font-mono tabular-nums text-[#E8EEF6]">
+                          <div className="mt-1 text-[15.5px] font-extrabold font-mono tabular-nums text-[var(--foreground)]">
                             {totalSlabs.toLocaleString('vi-VN')}{' '}
-                            <span className="text-[12px] font-normal text-[#A9B9CE]">tấm</span>
+                            <span className="text-[11.5px] font-normal text-[var(--text-muted)]">tấm</span>
                           </div>
-                          <div className="mt-0.5 text-[12px] text-[#8FA3BA] tabular-nums">
+                          <div className="mt-0.5 text-[11px] text-[var(--text-muted)] tabular-nums">
                             {longitudinalSlabs} hàng × {normalizedParams.laneCount} dải ({normalizedParams.effectiveSlabLength || normalizedParams.slabLength}m)
                           </div>
                         </>
@@ -716,28 +727,28 @@ export default function RightInspectorPanel({
                         <>
                           <div
                             data-testid="metric-slabs-empty"
-                            className="mt-1 text-[13.5px] font-mono italic text-[#8FA3BA]"
+                            className="mt-1 text-[13px] font-mono italic text-[var(--text-muted)]"
                           >
                             Chưa có dữ liệu
                           </div>
-                          <div className="mt-0.5 text-[11.5px] text-[#7E92AA]">
+                          <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                             Cần B, số dải &amp; chiều dài tấm
                           </div>
                         </>
                       )}
                     </div>
 
-                    <div className="p-3 rounded-md bg-[#17263C] border border-[#27384E]">
-                      <div className="text-[12.5px] text-[#C0CEDF] font-medium">
+                    <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)]">
+                      <div className="text-[11.5px] text-[var(--text-secondary)] font-semibold">
                         Cọc &amp; Phân đoạn
                       </div>
                       {stationCount != null && roadSegCount != null ? (
                         <>
-                          <div className="mt-1 text-[16px] font-bold font-mono tabular-nums text-[#E8EEF6]">
-                            {stationCount} <span className="text-[12px] font-normal text-[#A9B9CE]">cọc</span>{' '}
-                            / {roadSegCount} <span className="text-[12px] font-normal text-[#A9B9CE]">đoạn</span>
+                          <div className="mt-1 text-[15.5px] font-extrabold font-mono tabular-nums text-[var(--foreground)]">
+                            {stationCount} <span className="text-[11.5px] font-normal text-[var(--text-muted)]">cọc</span>{' '}
+                            / {roadSegCount} <span className="text-[11.5px] font-normal text-[var(--text-muted)]">đoạn</span>
                           </div>
-                          <div className="mt-0.5 text-[12px] text-[#8FA3BA] tabular-nums">
+                          <div className="mt-0.5 text-[11px] text-[var(--text-muted)] tabular-nums">
                             Bước cọc L = {normalizedParams.segmentLength}m
                           </div>
                         </>
@@ -745,11 +756,11 @@ export default function RightInspectorPanel({
                         <>
                           <div
                             data-testid="metric-stations-empty"
-                            className="mt-1 text-[13.5px] font-mono italic text-[#8FA3BA]"
+                            className="mt-1 text-[13px] font-mono italic text-[var(--text-muted)]"
                           >
                             Chưa có dữ liệu
                           </div>
-                          <div className="mt-0.5 text-[11.5px] text-[#7E92AA]">
+                          <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                             Chưa có dữ liệu bước cọc
                           </div>
                         </>
@@ -758,15 +769,14 @@ export default function RightInspectorPanel({
                   </div>
                 </div>
 
-
-                {/* CRS & Spatial Telemetry Summary (Phản ánh đúng theo nguồn dữ liệu thực tế) */}
-                <div className="p-3 rounded-md bg-[#0B1220] border border-[#27384E] space-y-2 text-[12.5px]">
-                  <div className="font-bold text-[#A9B9CE] uppercase tracking-wider text-[11.5px]">
+                {/* CRS & Spatial Telemetry Summary */}
+                <div className="pt-3 border-t border-[var(--border)] space-y-2 text-[12px]">
+                  <div className="font-extrabold text-[var(--text-secondary)] uppercase tracking-wider text-[11px]">
                     Hệ quy chiếu &amp; Nguồn dữ liệu
                   </div>
-                  <div className="flex justify-between py-1 border-b border-[#27384E]/60">
-                    <span className="text-[#8FA3BA]">Nguồn dữ liệu đầu vào:</span>
-                    <span className="font-mono font-semibold text-[#E8EEF6]">
+                  <div className="flex justify-between gap-2 py-1 border-b border-[var(--border-subtle)]">
+                    <span className="text-[var(--text-muted)]">Nguồn dữ liệu đầu vào:</span>
+                    <span className="font-mono font-bold text-[var(--foreground)] text-right">
                       {isWgs84Source
                         ? 'WGS-84 (EPSG:4326)'
                         : isCoordsSource
@@ -776,9 +786,9 @@ export default function RightInspectorPanel({
                   </div>
                   {isWgs84Source ? (
                     <>
-                      <div className="flex justify-between py-1 border-b border-[#27384E]/60">
-                        <span className="text-[#8FA3BA]">Hiển thị kỹ thuật VN-2000:</span>
-                        <span className="font-mono text-[#39B58A] tabular-nums text-right">
+                      <div className="flex justify-between gap-2 py-1 border-b border-[var(--border-subtle)]">
+                        <span className="text-[var(--text-muted)]">Hiển thị kỹ thuật VN-2000:</span>
+                        <span className="font-mono text-[var(--success)] font-semibold tabular-nums text-right">
                           {isVn2000Ready
                             ? `VN-2000 (L₀ = ${centralMeridian}°, ${
                                 Math.abs(Number(scaleFactor) - 0.9996) < 1e-4 ? 'Múi 6°' : 'Múi 3°'
@@ -786,16 +796,16 @@ export default function RightInspectorPanel({
                             : 'Chưa cấu hình VN-2000 (Chỉ dùng WGS-84)'}
                         </span>
                       </div>
-                      <div className="flex justify-between py-1 border-b border-[#27384E]/60">
-                        <span className="text-[#8FA3BA]">Hệ tọa độ hiển thị GIS:</span>
-                        <span className="font-mono text-[#22B7C9]">WGS-84 (EPSG:4326 - MapLibre)</span>
+                      <div className="flex justify-between gap-2 py-1 border-b border-[var(--border-subtle)]">
+                        <span className="text-[var(--text-muted)]">Hệ tọa độ hiển thị GIS:</span>
+                        <span className="font-mono text-[var(--info)] font-semibold text-right">WGS-84 (EPSG:4326)</span>
                       </div>
                     </>
                   ) : (
                     <>
-                      <div className="flex justify-between py-1 border-b border-[#27384E]/60">
-                        <span className="text-[#8FA3BA]">Hệ tọa độ nguồn VN-2000:</span>
-                        <span className="font-mono font-semibold text-[#E8EEF6] tabular-nums text-right">
+                      <div className="flex justify-between gap-2 py-1 border-b border-[var(--border-subtle)]">
+                        <span className="text-[var(--text-muted)]">Hệ tọa độ nguồn VN-2000:</span>
+                        <span className="font-mono font-bold text-[var(--foreground)] tabular-nums text-right">
                           VN-2000 (L₀ = {stats.centralMeridian || centralMeridian}°, {
                             Math.abs(Number(stats.scaleFactor || scaleFactor) - 0.9996) < 1e-4
                               ? 'Múi 6°'
@@ -803,23 +813,24 @@ export default function RightInspectorPanel({
                           })
                         </span>
                       </div>
-                      <div className="flex justify-between py-1 border-b border-[#27384E]/60">
-                        <span className="text-[#8FA3BA]">Hệ tọa độ chuyển đổi hiển thị:</span>
-                        <span className="font-mono text-[#22B7C9]">WGS-84 (EPSG:4326 - MapLibre)</span>
+                      <div className="flex justify-between gap-2 py-1 border-b border-[var(--border-subtle)]">
+                        <span className="text-[var(--text-muted)]">Hệ tọa độ chuyển đổi hiển thị:</span>
+                        <span className="font-mono text-[var(--info)] font-semibold text-right">WGS-84 (EPSG:4326)</span>
                       </div>
                     </>
                   )}
                 </div>
 
                 {/* Official Engineering Export Actions */}
-                <div className="pt-1 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[12px] font-bold uppercase tracking-wider text-[#A9B9CE]">
+                <div className="pt-3 border-t border-[var(--border)] space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
                       Xuất hồ sơ kỹ thuật
                     </span>
                     {isSurfaceAreaProvisional && (
-                      <span className="inline-flex items-center gap-1 text-[12px] text-[#F59E0B] font-semibold">
-                        <Lock className="w-3.5 h-3.5" /> Đang khóa chờ dựng lại B
+                      <span className="inline-flex items-center gap-1 text-[11px] text-[var(--warning)] font-bold whitespace-nowrap shrink-0">
+                        <Lock className="w-3 h-3 shrink-0" />
+                        <span>Đang khóa chờ dựng lại B</span>
                       </span>
                     )}
                   </div>
@@ -829,10 +840,10 @@ export default function RightInspectorPanel({
                     onClick={handleExportExcel}
                     disabled={isExcelExportBlocked}
                     title={getExportBlockedReason('excel') || 'Xuất Báo Cáo Khối Lượng (.XLSX - 3 Sheets)'}
-                    className={`w-full py-2.5 px-4 rounded-md font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors border ${
+                    className={`w-full py-2.5 px-4 rounded-xl font-bold text-[12.5px] flex items-center justify-center gap-2 transition-all border ${
                       isExcelExportBlocked
-                        ? 'bg-[#17263C]/50 text-[#7E92AA] border-[#27384E] cursor-not-allowed opacity-75'
-                        : 'bg-[#39B58A] hover:bg-[#39B58A]/90 text-[#0B1220] border-[#39B58A] cursor-pointer font-bold'
+                        ? 'bg-[var(--disabled-bg)] text-[var(--disabled-fg)] border-[var(--border)] cursor-not-allowed opacity-75'
+                        : 'rg-badge-success hover:opacity-90 cursor-pointer'
                     }`}
                   >
                     <FileSpreadsheet className="w-4 h-4 shrink-0" />
@@ -844,13 +855,13 @@ export default function RightInspectorPanel({
                     onClick={handleExportGeoJson}
                     disabled={isGeoJsonExportBlocked}
                     title={getExportBlockedReason('geojson') || 'Tải Dữ Liệu GeoJSON Chuẩn RFC 7946'}
-                    className={`w-full py-2.5 px-4 rounded-md font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors border ${
+                    className={`w-full py-2.5 px-4 rounded-xl font-bold text-[12.5px] flex items-center justify-center gap-2 transition-all border ${
                       isGeoJsonExportBlocked
-                        ? 'bg-[#17263C]/50 text-[#7E92AA] border-[#27384E] cursor-not-allowed opacity-75'
-                        : 'bg-[#17263C] hover:bg-[#1E314D] text-[#E8EEF6] border-[#27384E] hover:border-[#22B7C9]/60 cursor-pointer'
+                        ? 'bg-[var(--disabled-bg)] text-[var(--disabled-fg)] border-[var(--border)] cursor-not-allowed opacity-75'
+                        : 'bg-[var(--surface-subtle)] hover:bg-[var(--hover-bg)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--border-strong)] cursor-pointer'
                     }`}
                   >
-                    <Download className="w-4 h-4 text-[#22B7C9] shrink-0" />
+                    <Download className="w-4 h-4 text-[var(--accent-ink)] shrink-0" />
                     <span>Tải Dữ Liệu GeoJSON (RFC 7946)</span>
                   </button>
 
@@ -859,13 +870,13 @@ export default function RightInspectorPanel({
                       type="button"
                       onClick={onOpenRoadGuardDraftModal}
                       disabled={isSurfaceAreaProvisional}
-                      className={`w-full py-2.5 px-4 rounded-md font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors border ${
+                      className={`w-full py-2.5 px-4 rounded-xl font-bold text-[12.5px] flex items-center justify-center gap-2 transition-all border ${
                         isSurfaceAreaProvisional
-                          ? 'bg-[#17263C]/50 text-[#7E92AA] border-[#27384E] cursor-not-allowed opacity-75'
-                          : 'bg-[#F06421]/15 hover:bg-[#F06421]/25 text-[#E8EEF6] border-[#F06421]/70 cursor-pointer'
+                          ? 'bg-[var(--disabled-bg)] text-[var(--disabled-fg)] border-[var(--border)] cursor-not-allowed opacity-75'
+                          : '[background:var(--cta-bg)] hover:[background:var(--cta-hover-bg)] text-[var(--cta-fg)] border-[var(--accent-border)] shadow-xs cursor-pointer'
                       }`}
                     >
-                      <Compass className="w-4 h-4 text-[#F06421] shrink-0" />
+                      <Compass className="w-4 h-4 shrink-0" />
                       <span>Xuất RoadGuard Draft (.JSON)</span>
                     </button>
                   )}
@@ -880,7 +891,7 @@ export default function RightInspectorPanel({
           <div className="space-y-4">
             {/* GIS Map Layer Toggles */}
             <div className="space-y-2">
-              <div className="text-[12px] font-bold uppercase tracking-wider text-[#A9B9CE]">
+              <div className="text-[11.5px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
                 Lớp Chuyên Đề Bản Đồ GIS
               </div>
               <div className="space-y-1.5">
@@ -919,7 +930,7 @@ export default function RightInspectorPanel({
                     key: 'edges',
                     label: 'Mép biên mặt đường (Road Edges)',
                     desc: 'Đường biên trái/phải của hành lang tuyến',
-                    color: '#FB923C',
+                    color: '#F97316',
                   },
                   {
                     key: 'stations',
@@ -928,7 +939,7 @@ export default function RightInspectorPanel({
                       normalizedParams.segmentLength != null
                         ? `Bước cọc tiêu chuẩn ${normalizedParams.segmentLength}m`
                         : 'Chưa có dữ liệu bước cọc',
-                    color: '#39B58A',
+                    color: '#10B981',
                   },
                   {
                     key: 'vertices',
@@ -943,29 +954,31 @@ export default function RightInspectorPanel({
                       key={item.key}
                       type="button"
                       onClick={() => onToggleLayer && onToggleLayer(item.key)}
-                      className={`w-full p-2.5 rounded-lg border text-left flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
+                      className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
                         isVisible
-                          ? 'bg-[#17263C] border-[#27384E] text-[#E8EEF6]'
-                          : 'bg-[#0B1220]/50 border-[#27384E]/50 text-[#7E92AA] opacity-75'
+                          ? 'bg-[var(--surface-subtle)] border-[var(--border)] hover:border-[var(--border-strong)] text-[var(--foreground)]'
+                          : 'bg-transparent border-[var(--border-subtle)] text-[var(--text-muted)] opacity-70 hover:opacity-100'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span
-                          className="w-3 h-3 rounded-sm shrink-0"
+                          className="w-3 h-3 rounded-sm shrink-0 border border-black/15"
                           style={{ backgroundColor: item.color }}
                         />
                         <div className="min-w-0">
-                          <div className="text-[12.5px] font-semibold truncate">
+                          <div className="text-[12px] font-bold truncate">
                             {item.label}
                           </div>
-                          <div className="text-[11px] text-[#7E92AA] truncate">
+                          <div className="text-[11px] text-[var(--text-muted)] truncate">
                             {item.desc}
                           </div>
                         </div>
                       </div>
                       <span
-                        className={`p-1 rounded ${
-                          isVisible ? 'text-[#22B7C9] bg-[#0B1220]' : 'text-[#7E92AA]'
+                        className={`p-1 rounded-md shrink-0 ${
+                          isVisible
+                            ? 'text-[var(--accent-ink)] bg-[var(--accent-subtle)]'
+                            : 'text-[var(--text-muted)]'
                         }`}
                       >
                         {isVisible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -976,23 +989,23 @@ export default function RightInspectorPanel({
               </div>
             </div>
 
-            {/* CAD Layer Manager */}
-            <div className="pt-2 border-t border-[#27384E] space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[12px] font-bold uppercase tracking-wider text-[#A9B9CE]">
+            {/* CAD Layer Manager (Single scroll — no inner max-h overflow) */}
+            <div className="pt-3 border-t border-[var(--border)] space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11.5px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
                   Các Layer Bản Vẽ CAD ({activeLayerStats.length})
                 </span>
                 {activeLayerStats.length > 0 && onToggleAllCadLayers && (
-                  <div className="flex items-center gap-1.5 text-[11px]">
+                  <div className="flex items-center gap-1 text-[11px] shrink-0">
                     <button
                       type="button"
                       onClick={() =>
                         onToggleAllCadLayers(
-                           true,
+                          true,
                           activeLayerStats.map((l) => l.name)
                         )
                       }
-                      className="px-2 py-0.5 rounded bg-[#17263C] hover:bg-[#1E314D] text-[#22B7C9] border border-[#27384E] cursor-pointer"
+                      className="rg-btn px-2 py-0.5 text-[11px]"
                     >
                       Hiện hết
                     </button>
@@ -1004,7 +1017,7 @@ export default function RightInspectorPanel({
                           activeLayerStats.map((l) => l.name)
                         )
                       }
-                      className="px-2 py-0.5 rounded bg-[#17263C] hover:bg-[#1E314D] text-[#A9B9CE] border border-[#27384E] cursor-pointer"
+                      className="rg-btn px-2 py-0.5 text-[11px]"
                     >
                       Ẩn hết
                     </button>
@@ -1013,20 +1026,20 @@ export default function RightInspectorPanel({
               </div>
 
               {activeLayerStats.length === 0 ? (
-                <div className="p-4 rounded-lg bg-[#17263C]/40 border border-[#27384E] text-center text-[12px] text-[#7E92AA]">
-                  Nạp bản vẽ `.dxf` để xem thống kê và chọn layer tim tuyến từ CAD.
+                <div className="p-4 rounded-xl bg-[var(--surface-subtle)] border border-dashed border-[var(--border)] text-center text-[12px] text-[var(--text-muted)]">
+                  Nạp bản vẽ <code className="font-mono">.dxf</code> để xem thống kê và chọn layer tim tuyến từ CAD.
                 </div>
               ) : (
                 <>
                   {/* Search input */}
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-[#7E92AA] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       value={layerSearch}
                       onChange={(e) => setLayerSearch(e.target.value)}
                       placeholder="Tìm tên layer (VD: TIM, MEPNHUA...)"
-                      className="w-full pl-8 pr-3 py-2 rounded-lg bg-[#0B1220] border border-[#27384E] text-[12.5px] text-[#E8EEF6] placeholder-[#7E92AA] focus:outline-none focus:border-[#22B7C9]"
+                      className="rg-field w-full pl-8 pr-3 text-[12px]"
                     />
                   </div>
 
@@ -1037,10 +1050,10 @@ export default function RightInspectorPanel({
                         key={key}
                         type="button"
                         onClick={() => setLayerCategory(key)}
-                        className={`px-2 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer ${
+                        className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
                           layerCategory === key
-                            ? 'bg-[#22B7C9] text-[#0B1220] font-bold'
-                            : 'bg-[#17263C] text-[#A9B9CE] hover:text-[#E8EEF6]'
+                            ? '[background:var(--cta-bg)] text-[var(--cta-fg)]'
+                            : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--foreground)] border border-[var(--border)]'
                         }`}
                       >
                         {cat.label}
@@ -1048,8 +1061,8 @@ export default function RightInspectorPanel({
                     ))}
                   </div>
 
-                  {/* Layer List */}
-                  <div className="space-y-1.5 max-h-[320px] overflow-y-auto pr-1">
+                  {/* Layer List (Flows naturally in single panel scroll) */}
+                  <div className="space-y-1.5">
                     {filteredCadLayers.map((layer) => {
                       const isVis = Boolean(cadLayerVisibility[layer.name])
                       const isLoadingLayer = Boolean(loadingLayers[layer.name])
@@ -1057,20 +1070,20 @@ export default function RightInspectorPanel({
                       return (
                         <div
                           key={layer.name}
-                          className={`p-2.5 rounded-lg border flex items-center justify-between gap-2 transition-colors ${
+                          className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 transition-colors ${
                             isSelectedCenterline
-                              ? 'bg-[#F06421]/15 border-[#F06421]'
+                              ? 'bg-[var(--selected-bg)] border-[var(--selected-border)]'
                               : isVis
-                              ? 'bg-[#17263C] border-[#22B7C9]/50'
-                              : 'bg-[#17263C]/70 border-[#27384E]'
+                              ? 'bg-[var(--surface-subtle)] border-[var(--info-border)]'
+                              : 'bg-[var(--surface-subtle)]/50 border-[var(--border)]'
                           }`}
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-[12.5px] font-mono font-semibold text-[#E8EEF6] truncate">
+                              <span className="text-[12px] font-mono font-bold text-[var(--foreground)] truncate">
                                 {layer.name}
                               </span>
-                              <span className="px-1.5 py-0.2 rounded bg-[#0B1220] text-[10.5px] font-mono text-[#22B7C9] tabular-nums">
+                              <span className="px-1.5 py-0.5 rounded-full border rg-badge-info text-[10px] font-mono tabular-nums font-bold whitespace-nowrap shrink-0">
                                 {layer.count}
                               </span>
                             </div>
@@ -1082,13 +1095,13 @@ export default function RightInspectorPanel({
                                     isSelectedCenterline ? '' : layer.name
                                   )
                                 }
-                                className={`mt-1 inline-flex items-center gap-1 text-[11px] font-medium cursor-pointer ${
+                                className={`mt-1 inline-flex items-center gap-1 text-[11px] font-semibold cursor-pointer ${
                                   isSelectedCenterline
-                                    ? 'text-[#F06421] font-semibold'
-                                    : 'text-[#A9B9CE] hover:text-[#22B7C9]'
+                                    ? 'text-[var(--accent-ink)] font-bold'
+                                    : 'text-[var(--text-secondary)] hover:text-[var(--accent-ink)]'
                                 }`}
                               >
-                                <Sparkles className="w-3 h-3" />
+                                <Sparkles className="w-3 h-3 shrink-0" />
                                 <span>
                                   {isSelectedCenterline
                                     ? 'Đang chọn làm Tim tuyến'
@@ -1102,15 +1115,15 @@ export default function RightInspectorPanel({
                             type="button"
                             disabled={isLoadingLayer}
                             onClick={() => onToggleCadLayer && onToggleCadLayer(layer.name, layer.category)}
-                            className={`p-1.5 rounded-md border transition-colors cursor-pointer ${
+                            className={`p-1.5 rounded-lg border transition-colors cursor-pointer shrink-0 ${
                               isVis
-                                ? 'bg-[#22B7C9]/20 border-[#22B7C9] text-[#22B7C9]'
-                                : 'bg-[#0B1220] border-[#27384E] text-[#7E92AA] hover:text-[#E8EEF6]'
+                                ? 'rg-badge-info'
+                                : 'bg-[var(--surface-raised)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--foreground)]'
                             }`}
                             title={isVis ? 'Ẩn layer phụ trên GIS' : 'Nạp và hiện layer phụ trên GIS'}
                           >
                             {isLoadingLayer ? (
-                              <RefreshCw className="w-4 h-4 animate-spin text-[#22B7C9]" />
+                              <RefreshCw className="w-4 h-4 animate-spin" />
                             ) : isVis ? (
                               <Eye className="w-4 h-4" />
                             ) : (
@@ -1130,31 +1143,31 @@ export default function RightInspectorPanel({
         {/* ════════════ TAB 3: SEGMENTS ════════════ */}
         {activeSubTab === 'segments' && (
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <div>
-                <div className="text-[12px] font-bold uppercase tracking-wider text-[#A9B9CE]">
-                  Phân Đoạn Khảo Sát & Thi Công
+                <div className="text-[11.5px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
+                  Phân Đoạn Khảo Sát &amp; Thi Công
                 </div>
-                <div className="text-[11.5px] text-[#7E92AA] tabular-nums">
+                <div className="text-[11.5px] text-[var(--text-muted)] tabular-nums">
                   Hoàn thành {completedCount} / {dynamicSegments.length} phân đoạn ({progressPct}%)
                 </div>
               </div>
               {dynamicSegments.length > 0 && (
-                <div className="flex items-center gap-1.5 text-[11px]">
+                <div className="flex items-center gap-1 text-[11px] shrink-0">
                   <button
                     type="button"
                     onClick={() =>
                       onSelectAllSegments &&
                       onSelectAllSegments(dynamicSegments.map((s) => s.id))
                     }
-                    className="px-2 py-1 rounded bg-[#17263C] hover:bg-[#1E314D] text-[#39B58A] border border-[#27384E] cursor-pointer font-medium"
+                    className="rg-btn px-2 py-1 text-[11px]"
                   >
                     Chọn hết
                   </button>
                   <button
                     type="button"
                     onClick={() => onClearAllSegments && onClearAllSegments()}
-                    className="px-2 py-1 rounded bg-[#17263C] hover:bg-[#1E314D] text-[#A9B9CE] border border-[#27384E] cursor-pointer font-medium"
+                    className="rg-btn px-2 py-1 text-[11px]"
                   >
                     Bỏ chọn
                   </button>
@@ -1163,16 +1176,16 @@ export default function RightInspectorPanel({
             </div>
 
             {dynamicSegments.length > 0 && (
-              <div className="w-full h-2 rounded-full bg-[#0B1220] border border-[#27384E] overflow-hidden">
+              <div className="w-full h-2 rounded-full bg-[var(--loading-track)] border border-[var(--border)] overflow-hidden">
                 <div
-                  className="h-full bg-[#39B58A] transition-all duration-300"
+                  className="h-full [background:var(--loading-fill)] transition-all duration-300"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
             )}
 
             {dynamicSegments.length === 0 ? (
-              <div className="p-5 rounded-xl bg-[#17263C]/50 border border-[#27384E] text-center text-[12.5px] text-[#A9B9CE]">
+              <div className="p-5 rounded-xl bg-[var(--surface-subtle)] border border-dashed border-[var(--border)] text-center text-[12px] text-[var(--text-muted)]">
                 Chưa có danh sách phân đoạn. Hãy phân tích bản vẽ CAD hoặc tọa độ để chia phân đoạn tự động.
               </div>
             ) : (
@@ -1182,10 +1195,10 @@ export default function RightInspectorPanel({
                   return (
                     <div
                       key={seg.id}
-                      className={`p-3 rounded-lg border transition-all flex items-center justify-between gap-2.5 ${
+                      className={`p-3 rounded-xl border transition-all flex items-center justify-between gap-2.5 ${
                         isDone
-                          ? 'bg-[#39B58A]/10 border-[#39B58A]/40'
-                          : 'bg-[#17263C] border-[#27384E]'
+                          ? 'bg-[var(--success-subtle)] border-[var(--success-border)]'
+                          : 'bg-[var(--surface-subtle)] border-[var(--border)] hover:border-[var(--border-strong)]'
                       }`}
                     >
                       <button
@@ -1194,20 +1207,20 @@ export default function RightInspectorPanel({
                         className="flex items-center gap-2.5 text-left min-w-0 flex-1 cursor-pointer"
                       >
                         {isDone ? (
-                          <CheckSquare className="w-4 h-4 text-[#39B58A] shrink-0" />
+                          <CheckSquare className="w-4 h-4 text-[var(--success)] shrink-0" />
                         ) : (
-                          <Square className="w-4 h-4 text-[#7E92AA] shrink-0" />
+                          <Square className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
                         )}
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="text-[13px] font-bold font-mono text-[#E8EEF6]">
+                            <span className="text-[12.5px] font-bold font-mono text-[var(--foreground)]">
                               {seg.id}
                             </span>
-                            <span className="text-[11.5px] font-mono text-[#22B7C9] tabular-nums">
+                            <span className="text-[11px] font-mono text-[var(--accent-ink)] font-semibold tabular-nums">
                               ({seg.length}m)
                             </span>
                           </div>
-                          <div className="text-[11.5px] text-[#A9B9CE] font-mono tabular-nums truncate">
+                          <div className="text-[11px] text-[var(--text-secondary)] font-mono tabular-nums truncate">
                             {seg.range}
                           </div>
                         </div>
@@ -1217,10 +1230,10 @@ export default function RightInspectorPanel({
                         <button
                           type="button"
                           onClick={() => onFocusSegment(seg.id)}
-                          className="px-2.5 py-1.5 rounded-md bg-[#0B1220] hover:bg-[#1E314D] text-[#22B7C9] border border-[#27384E] text-[11.5px] font-semibold flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
+                          className="rg-btn px-2.5 py-1 text-[11px] shrink-0"
                           title={`Định vị ${seg.id} trên bản đồ GIS`}
                         >
-                          <Navigation className="w-3 h-3" />
+                          <Navigation className="w-3 h-3 text-[var(--accent-ink)] shrink-0" />
                           <span>Định vị</span>
                         </button>
                       )}
@@ -1236,18 +1249,18 @@ export default function RightInspectorPanel({
         {activeSubTab === 'coords' && (
           <div className="space-y-4 select-text">
             {/* Coordinate Display Mode Selector */}
-            <div className="p-3 rounded-md bg-[#0B1220] border border-[#27384E] space-y-2">
-              <div className="text-[11.5px] font-bold uppercase tracking-wider text-[#A9B9CE]">
+            <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] space-y-2">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
                 Chế Độ Hiển Thị Hệ Tọa Độ
               </div>
-              <div className="text-[12px] text-[#8FA3BA] leading-snug">
+              <div className="text-[11.5px] text-[var(--text-secondary)] leading-snug">
                 {isWgs84Source ? (
                   <span>
-                    Nguồn đầu vào: <strong className="text-[#38BDF8]">WGS-84 (EPSG:4326)</strong>. VN-2000 là hệ tọa độ chuyển đổi để phục vụ kiểm tra kỹ thuật.
+                    Nguồn đầu vào: <strong className="text-[var(--info)]">WGS-84 (EPSG:4326)</strong>. VN-2000 là hệ tọa độ chuyển đổi để phục vụ kiểm tra kỹ thuật.
                   </span>
                 ) : (
                   <span>
-                    Nguồn đầu vào: <strong className="text-[#E8EEF6]">VN-2000 (L₀={centralMeridian}°)</strong>. MapLibre hiển thị trên hệ tọa độ chuyển đổi WGS-84.
+                    Nguồn đầu vào: <strong className="text-[var(--foreground)]">VN-2000 (L₀={centralMeridian}°)</strong>. MapLibre hiển thị trên hệ tọa độ chuyển đổi WGS-84.
                   </span>
                 )}
               </div>
@@ -1257,7 +1270,7 @@ export default function RightInspectorPanel({
                   onCoordDisplayModeChange &&
                   onCoordDisplayModeChange(e.target.value)
                 }
-                className="w-full px-2.5 py-1.5 rounded bg-[#111D2E] border border-[#27384E] text-[12.5px] text-[#E8EEF6] cursor-pointer"
+                className="rg-field w-full text-[12px] cursor-pointer"
               >
                 <option value="DUAL">Song song WGS-84 &amp; VN-2000</option>
                 <option value="VN2000">Chỉ hiển thị VN-2000 (X Bắc, Y Đông)</option>
@@ -1265,33 +1278,31 @@ export default function RightInspectorPanel({
               </select>
 
               {isVn2000Ready ? (
-                <div className="text-[11.5px] font-mono text-[#39B58A]">
+                <div className="text-[11.5px] font-mono text-[var(--success)] font-semibold">
                   ✓ Đang cấu hình VN-2000: L₀ = {centralMeridian}°, Múi{' '}
                   {Math.abs(Number(scaleFactor) - 0.9996) < 1e-4 ? '6° (0.9996)' : '3° (0.9999)'}
                 </div>
               ) : (
-                <div className="p-2 rounded bg-[#F59E0B]/15 border border-[#F59E0B]/50 text-[11.5px] text-[#F59E0B]">
-                  ⚠️ Chưa cấu hình hệ quy chiếu VN-2000 (cần kinh tuyến trục L₀ &amp; múi chiếu ở cột trái). Không thể quy đổi sang VN-2000.
+                <div className="rg-alert rg-alert-warn text-[11px] py-1.5">
+                  Chưa cấu hình hệ quy chiếu VN-2000 (cần kinh tuyến trục L₀ &amp; múi chiếu ở cột trái). Không thể quy đổi sang VN-2000.
                 </div>
               )}
             </div>
 
             {/* Interactive Bidirectional Point Converter */}
-            <div className="p-3 rounded-md bg-[#17263C] border border-[#27384E] space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[11.5px] font-bold uppercase tracking-wider text-[#22B7C9]">
-                  Chuyển Đổi Hai Chiều WGS-84 ↔ VN-2000
-                </span>
+            <div className="pt-3 border-t border-[var(--border)] space-y-2.5">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--accent-ink)]">
+                Chuyển Đổi Hai Chiều WGS-84 ↔ VN-2000
               </div>
 
-              <div className="grid grid-cols-2 gap-1 p-0.5 rounded bg-[#0B1220] border border-[#27384E] text-[11.5px]">
+              <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] text-[11.5px]">
                 <button
                   type="button"
                   onClick={() => setConvDirection('WGS84_TO_VN2000')}
-                  className={`py-1 px-1.5 rounded font-semibold cursor-pointer ${
+                  className={`py-1 px-1.5 rounded-md font-bold cursor-pointer transition-colors ${
                     convDirection === 'WGS84_TO_VN2000'
-                      ? 'bg-[#17263C] text-[#22B7C9]'
-                      : 'text-[#8FA3BA] hover:text-[#E8EEF6]'
+                      ? 'bg-[var(--surface-raised)] text-[var(--accent-ink)] shadow-2xs border border-[var(--border)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--foreground)] border border-transparent'
                   }`}
                 >
                   WGS-84 → VN-2000
@@ -1299,10 +1310,10 @@ export default function RightInspectorPanel({
                 <button
                   type="button"
                   onClick={() => setConvDirection('VN2000_TO_WGS84')}
-                  className={`py-1 px-1.5 rounded font-semibold cursor-pointer ${
+                  className={`py-1 px-1.5 rounded-md font-bold cursor-pointer transition-colors ${
                     convDirection === 'VN2000_TO_WGS84'
-                      ? 'bg-[#17263C] text-[#39B58A]'
-                      : 'text-[#8FA3BA] hover:text-[#E8EEF6]'
+                      ? 'bg-[var(--surface-raised)] text-[var(--accent-ink)] shadow-2xs border border-[var(--border)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--foreground)] border border-transparent'
                   }`}
                 >
                   VN-2000 → WGS-84
@@ -1312,7 +1323,7 @@ export default function RightInspectorPanel({
               {convDirection === 'WGS84_TO_VN2000' ? (
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[11px] text-[#A9B9CE] mb-0.5">
+                    <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
                       Longitude (Kinh độ °)
                     </label>
                     <input
@@ -1320,11 +1331,11 @@ export default function RightInspectorPanel({
                       step="0.00001"
                       value={convLon}
                       onChange={(e) => setConvLon(e.target.value)}
-                      className="w-full px-2 py-1.5 rounded bg-[#0B1220] border border-[#27384E] text-[12px] font-mono text-[#E8EEF6]"
+                      className="rg-field w-full font-mono text-[12px]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[#A9B9CE] mb-0.5">
+                    <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
                       Latitude (Vĩ độ °)
                     </label>
                     <input
@@ -1332,14 +1343,14 @@ export default function RightInspectorPanel({
                       step="0.00001"
                       value={convLat}
                       onChange={(e) => setConvLat(e.target.value)}
-                      className="w-full px-2 py-1.5 rounded bg-[#0B1220] border border-[#27384E] text-[12px] font-mono text-[#E8EEF6]"
+                      className="rg-field w-full font-mono text-[12px]"
                     />
                   </div>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[11px] text-[#A9B9CE] mb-0.5">
+                    <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
                       X Bắc (Northing - m)
                     </label>
                     <input
@@ -1347,11 +1358,11 @@ export default function RightInspectorPanel({
                       step="0.01"
                       value={convXNorth}
                       onChange={(e) => setConvXNorth(e.target.value)}
-                      className="w-full px-2 py-1.5 rounded bg-[#0B1220] border border-[#27384E] text-[12px] font-mono text-[#E8EEF6]"
+                      className="rg-field w-full font-mono text-[12px]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[#A9B9CE] mb-0.5">
+                    <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
                       Y Đông (Easting - m)
                     </label>
                     <input
@@ -1359,26 +1370,26 @@ export default function RightInspectorPanel({
                       step="0.01"
                       value={convYEast}
                       onChange={(e) => setConvYEast(e.target.value)}
-                      className="w-full px-2 py-1.5 rounded bg-[#0B1220] border border-[#27384E] text-[12px] font-mono text-[#E8EEF6]"
+                      className="rg-field w-full font-mono text-[12px]"
                     />
                   </div>
                 </div>
               )}
 
-              <div className="p-2.5 rounded bg-[#0B1220] border border-[#27384E] text-[12px] font-mono space-y-1">
+              <div className="p-2.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-[12px] font-mono space-y-1">
                 {!liveConversionResult.valid ? (
-                  <div className="text-[#F59E0B] font-sans text-[11.5px]">
+                  <div className="text-[var(--warning)] font-sans text-[11.5px]">
                     {liveConversionResult.error}
                   </div>
                 ) : convDirection === 'WGS84_TO_VN2000' ? (
                   <>
-                    <div className="text-[11px] text-[#8FA3BA]">
+                    <div className="text-[11px] text-[var(--text-muted)]">
                       Kết quả VN-2000 (L₀={liveConversionResult.centralMeridian}°, Múi{' '}
                       {liveConversionResult.zoneType}):
                     </div>
                     <div>
                       X Bắc:{' '}
-                      <strong className="text-[#F59E0B]">
+                      <strong className="text-[var(--accent-ink)]">
                         {liveConversionResult.xNorth.toLocaleString('en-US', {
                           minimumFractionDigits: 3,
                           maximumFractionDigits: 3,
@@ -1388,7 +1399,7 @@ export default function RightInspectorPanel({
                     </div>
                     <div>
                       Y Đông:{' '}
-                      <strong className="text-[#39B58A]">
+                      <strong className="text-[var(--success)]">
                         {liveConversionResult.yEast.toLocaleString('en-US', {
                           minimumFractionDigits: 3,
                           maximumFractionDigits: 3,
@@ -1399,18 +1410,18 @@ export default function RightInspectorPanel({
                   </>
                 ) : (
                   <>
-                    <div className="text-[11px] text-[#8FA3BA]">
+                    <div className="text-[11px] text-[var(--text-muted)]">
                       Kết quả WGS-84 (EPSG:4326):
                     </div>
                     <div>
                       Lon:{' '}
-                      <strong className="text-[#22B7C9]">
+                      <strong className="text-[var(--info)]">
                         {liveConversionResult.lon.toFixed(8)}°
                       </strong>
                     </div>
                     <div>
                       Lat:{' '}
-                      <strong className="text-[#22B7C9]">
+                      <strong className="text-[var(--info)]">
                         {liveConversionResult.lat.toFixed(8)}°
                       </strong>
                     </div>
@@ -1419,20 +1430,20 @@ export default function RightInspectorPanel({
               </div>
             </div>
 
-            {/* Station & Vertex Coordinate Schedule Table */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[11.5px] font-bold uppercase tracking-wider text-[#A9B9CE]">
+            {/* Station & Vertex Coordinate Schedule Table (RoadGuard .rg-table, single scroll) */}
+            <div className="pt-3 border-t border-[var(--border)] space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
                   Bảng Tọa Độ Cọc &amp; Đỉnh Tuyến
                 </span>
-                <div className="flex items-center gap-1 text-[11px]">
+                <div className="flex items-center gap-1 text-[11px] shrink-0">
                   <button
                     type="button"
                     onClick={() => setScheduleType('stations')}
-                    className={`px-2 py-0.5 rounded cursor-pointer ${
+                    className={`px-2 py-0.5 rounded-md font-bold cursor-pointer whitespace-nowrap ${
                       scheduleType === 'stations'
-                        ? 'bg-[#22B7C9] text-[#0B1220] font-bold'
-                        : 'bg-[#17263C] text-[#A9B9CE]'
+                        ? '[background:var(--cta-bg)] text-[var(--cta-fg)]'
+                        : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)] border border-[var(--border)]'
                     }`}
                   >
                     Cọc Km
@@ -1440,10 +1451,10 @@ export default function RightInspectorPanel({
                   <button
                     type="button"
                     onClick={() => setScheduleType('vertices')}
-                    className={`px-2 py-0.5 rounded cursor-pointer ${
+                    className={`px-2 py-0.5 rounded-md font-bold cursor-pointer whitespace-nowrap ${
                       scheduleType === 'vertices'
-                        ? 'bg-[#22B7C9] text-[#0B1220] font-bold'
-                        : 'bg-[#17263C] text-[#A9B9CE]'
+                        ? '[background:var(--cta-bg)] text-[var(--cta-fg)]'
+                        : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)] border border-[var(--border)]'
                     }`}
                   >
                     Đỉnh V
@@ -1452,54 +1463,52 @@ export default function RightInspectorPanel({
               </div>
 
               {coordinateScheduleRows.length === 0 ? (
-                <div className="p-4 rounded bg-[#0B1220] border border-[#27384E] text-center text-[12px] text-[#8FA3BA]">
+                <div className="p-4 rounded-xl bg-[var(--surface-subtle)] border border-dashed border-[var(--border)] text-center text-[12px] text-[var(--text-muted)]">
                   Chưa có dữ liệu tuyến để lập bảng tọa độ.
                 </div>
               ) : (
-                <div className="max-h-[280px] overflow-y-auto rounded border border-[#27384E] bg-[#0B1220] divide-y divide-[#27384E]/70">
-                  {coordinateScheduleRows.map((row) => (
-                    <div
-                      key={row.code}
-                      className="p-2 text-[11.5px] font-mono space-y-1 hover:bg-[#17263C]/40"
-                    >
-                      <div className="flex items-center justify-between">
-                        <strong className="text-[#E8EEF6]">{row.code}</strong>
-                        {row.distMeters !== null && (
-                          <span className="text-[#8FA3BA]">{row.distMeters} m</span>
-                        )}
-                      </div>
-                      {(coordDisplayMode === 'DUAL' ||
-                        coordDisplayMode === 'WGS84') && (
-                        <div className="text-[#C0CEDF]">
-                          WGS-84:{' '}
-                          <span className="text-[#22B7C9]">
-                            {row.lon.toFixed(7)}, {row.lat.toFixed(7)}
-                          </span>
-                        </div>
-                      )}
-                      {(coordDisplayMode === 'DUAL' ||
-                        coordDisplayMode === 'VN2000') && (
-                        <div>
-                          {row.vn2000 ? (
-                            <span className="text-[#C0CEDF]">
-                              VN-2000: X={' '}
-                              <strong className="text-[#F59E0B]">
-                                {row.vn2000.xNorth.toFixed(2)}
-                              </strong>{' '}
-                              | Y={' '}
-                              <strong className="text-[#39B58A]">
-                                {row.vn2000.yEast.toFixed(2)}
-                              </strong>
-                            </span>
-                          ) : (
-                            <span className="text-[#F59E0B]">
-                              Chưa cấu hình VN-2000
-                            </span>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  ))}
+                <div className="rg-table-wrap">
+                  <table className="rg-table text-[11px]">
+                    <thead>
+                      <tr>
+                        <th className="py-2 px-2.5">Điểm</th>
+                        <th className="py-2 px-2.5">Tọa độ</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {coordinateScheduleRows.map((row) => (
+                        <tr key={row.code}>
+                          <td className="py-2 px-2.5 align-top whitespace-nowrap font-mono">
+                            <div className="font-bold text-[var(--foreground)]">{row.code}</div>
+                            {row.distMeters !== null && (
+                              <div className="text-[10px] text-[var(--text-muted)]">{row.distMeters} m</div>
+                            )}
+                          </td>
+                          <td className="py-2 px-2.5 font-mono space-y-0.5">
+                            {(coordDisplayMode === 'DUAL' || coordDisplayMode === 'WGS84') && (
+                              <div className="text-[var(--text-secondary)]">
+                                <span className="text-[var(--info)] font-semibold">
+                                  {row.lon.toFixed(6)}, {row.lat.toFixed(6)}
+                                </span>
+                              </div>
+                            )}
+                            {(coordDisplayMode === 'DUAL' || coordDisplayMode === 'VN2000') && (
+                              <div>
+                                {row.vn2000 ? (
+                                  <span className="text-[var(--text-secondary)]">
+                                    X=<strong className="text-[var(--accent-ink)]">{row.vn2000.xNorth.toFixed(2)}</strong>{' '}
+                                    Y=<strong className="text-[var(--success)]">{row.vn2000.yEast.toFixed(2)}</strong>
+                                  </span>
+                                ) : (
+                                  <span className="text-[var(--warning)] font-sans">Chưa cấu hình VN-2000</span>
+                                )}
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
             </div>

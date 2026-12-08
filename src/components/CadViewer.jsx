@@ -174,7 +174,7 @@ export default function CadViewer({ rawDxfFile, onFileLoaded, onStatsLoaded, isV
       autoResize:  true,
       canvasWidth: w,
       canvasHeight: h,
-      clearColor:  new THREE.Color('#0a0f1e'),
+      clearColor:  new THREE.Color('#0e0c0d'),
       clearAlpha:  1.0,
       antialias:   true,
       colorCorrection: true,   // Correct entity colours against dark bg
@@ -576,10 +576,9 @@ export default function CadViewer({ rawDxfFile, onFileLoaded, onStatsLoaded, isV
 
   return (
     <div
-      className="relative w-full h-full overflow-hidden"
+      className="relative w-full h-full overflow-hidden font-sans"
       style={{
-        background: '#000',
-        fontFamily: 'Inter, sans-serif',
+        background: '#0e0c0d',
         cursor: isMeasuring ? 'crosshair' : 'default',
       }}
       onDrop={handleDrop}
@@ -604,47 +603,34 @@ export default function CadViewer({ rawDxfFile, onFileLoaded, onStatsLoaded, isV
       {/* ── Empty state / Dropzone overlay ──────────────────────── */}
       {!hasDrawing && !loading && (
         <div className="absolute inset-0 flex flex-col items-center justify-center p-6 pointer-events-none z-10">
-          <div
-            className="pointer-events-auto max-w-md w-full rounded-2xl p-8 text-center"
-            style={{
-              background: 'rgba(15,23,42,0.9)',
-              backdropFilter: 'blur(20px)',
-              border: '2px dashed rgba(6,182,212,0.35)',
-              boxShadow: '0 20px 60px rgba(0,0,0,0.8)',
-            }}
-          >
-            <div className="w-16 h-16 rounded-2xl mx-auto mb-5 flex items-center justify-center"
-              style={{ background: 'rgba(6,182,212,0.1)', border: '1px solid rgba(6,182,212,0.3)' }}>
-              <Compass size={30} style={{ color: '#06b6d4' }} />
+          <div className="pointer-events-auto max-w-md w-full rounded-2xl p-8 text-center bg-[color-mix(in_oklab,var(--surface-raised)_88%,transparent)] backdrop-blur-xl border-2 border-dashed border-[var(--accent-border)] shadow-[var(--shadow-floating)] text-[var(--foreground)]">
+            <div className="w-16 h-16 rounded-2xl mx-auto mb-5 flex items-center justify-center bg-[var(--accent-subtle)] border border-[var(--accent-border)] text-[var(--accent-ink)]">
+              <Compass size={30} />
             </div>
-            <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#f1f5f9', marginBottom: 8 }}>
-              AutoCAD Web Viewer – WebGL
+            <h3 className="text-[17px] font-extrabold text-[var(--foreground)] mb-2">
+              Trình Xem Bản Vẽ AutoCAD 2D (WebGL)
             </h3>
-            <p style={{ fontSize: '12px', color: '#94a3b8', lineHeight: 1.7, marginBottom: 22 }}>
-              Kéo thả file <code style={{ color: '#22d3ee', background: '#0f172a', padding: '2px 6px', borderRadius: 4 }}>.dxf</code> hoặc{' '}
-              <code style={{ color: '#22d3ee', background: '#0f172a', padding: '2px 6px', borderRadius: 4 }}>.dwg</code>{' '}
+            <p className="text-[12.5px] text-[var(--text-secondary)] leading-relaxed mb-5">
+              Kéo thả file{' '}
+              <code className="font-mono text-[var(--accent-ink)] bg-[var(--surface-subtle)] border border-[var(--border)] px-1.5 py-0.5 rounded">.dxf</code>{' '}
+              hoặc{' '}
+              <code className="font-mono text-[var(--accent-ink)] bg-[var(--surface-subtle)] border border-[var(--border)] px-1.5 py-0.5 rounded">.dwg</code>{' '}
               vào đây để xem toàn bộ bản vẽ CAD với độ chính xác tọa độ tuyệt đối, đầy đủ Layer, Hatch, Block, Text và cung tròn.
             </p>
             {error && (
-              <div className="mb-4 px-4 py-3 rounded-lg flex items-start gap-2"
-                style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)' }}>
-                <AlertCircle size={14} style={{ color: '#f87171', flexShrink: 0, marginTop: 2 }} />
-                <span style={{ fontSize: '11px', color: '#fca5a5', lineHeight: 1.5 }}>{error}</span>
+              <div className="rg-alert rg-alert-error mb-4 text-left text-[11.5px]">
+                <AlertCircle size={14} className="shrink-0 mt-0.5" />
+                <span>{error}</span>
               </div>
             )}
             <div className="flex items-center justify-center gap-3 flex-wrap">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 8,
-                  padding: '10px 22px', borderRadius: 10, fontSize: '13px', fontWeight: 700,
-                  background: '#F06421', color: '#fff',
-                  border: '1px solid #FF7635', cursor: 'pointer',
-                  boxShadow: '0 4px 16px rgba(240,100,33,0.35)',
-                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-[13px] font-bold [background:var(--cta-bg)] hover:[background:var(--cta-hover-bg)] text-[var(--cta-fg)] border border-[var(--accent-border)] shadow-md cursor-pointer transition-all"
               >
-                <Upload size={15} /> Chọn bản vẽ CAD (.DXF)
+                <Upload size={15} className="shrink-0" />
+                <span>Chọn bản vẽ CAD (.DXF)</span>
               </button>
             </div>
             <input
@@ -660,33 +646,26 @@ export default function CadViewer({ rawDxfFile, onFileLoaded, onStatsLoaded, isV
 
       {/* ── Loading progress overlay ─────────────────────────────── */}
       {loading && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center z-20"
-          style={{ background: 'rgba(11,18,32,0.82)', backdropFilter: 'blur(6px)' }}>
-          <div className="rounded-2xl p-8 text-center"
-            style={{ background: '#111D2E', border: '1px solid #27384E', minWidth: 280 }}>
-            <Loader2 size={28} className="animate-spin mx-auto mb-4" style={{ color: '#22B7C9' }} />
-            <p style={{ fontSize: '13px', fontWeight: 700, color: '#E8EEF6', marginBottom: 8 }}>
+        <div className="absolute inset-0 flex flex-col items-center justify-center z-20 bg-black/65 backdrop-blur-sm">
+          <div className="rounded-2xl p-8 text-center bg-[var(--surface-raised)] border border-[var(--border)] shadow-[var(--shadow-floating)] min-w-[280px]">
+            <Loader2 size={28} className="animate-spin mx-auto mb-4 text-[var(--accent)]" />
+            <p className="text-[13px] font-bold text-[var(--foreground)] mb-2">
               {loadProgress?.phase ?? 'Đang xử lý bản vẽ CAD…'}
             </p>
             {loadProgress?.pct != null && (
               <>
-                <div className="w-full rounded-full overflow-hidden mb-2"
-                  style={{ height: 6, background: '#0B1220' }}>
+                <div className="w-full h-1.5 rounded-full overflow-hidden mb-2 bg-[var(--loading-track)]">
                   <div
-                    style={{
-                      width: `${loadProgress.pct}%`,
-                      height: '100%',
-                      background: 'linear-gradient(90deg, #F06421, #22B7C9)',
-                      transition: 'width 0.3s ease',
-                    }}
+                    className="h-full [background:var(--loading-fill)] transition-all duration-300"
+                    style={{ width: `${loadProgress.pct}%` }}
                   />
                 </div>
-                <p style={{ fontSize: '11px', color: '#A9B9CE', fontFamily: 'monospace' }}>
+                <p className="text-[11px] text-[var(--text-secondary)] font-mono">
                   {loadProgress.pct}%
                 </p>
               </>
             )}
-            <p style={{ fontSize: '11.5px', color: '#7E92AA', marginTop: 8 }}>{fileName}</p>
+            <p className="text-[11.5px] text-[var(--text-muted)] mt-2">{fileName}</p>
           </div>
         </div>
       )}
@@ -695,96 +674,71 @@ export default function CadViewer({ rawDxfFile, onFileLoaded, onStatsLoaded, isV
       {(hasDrawing || loading) && (
         <div className="absolute top-3 left-3 z-10 flex items-center gap-2 flex-wrap">
           {/* File info badge */}
-          <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl"
-            style={{
-              background: 'rgba(17,29,46,0.95)',
-              backdropFilter: 'blur(12px)',
-              border: '1px solid #27384E',
-              boxShadow: '0 4px 20px rgba(0,0,0,0.6)',
-            }}>
-            <span className="w-2 h-2 rounded-full"
-              style={{ background: loading ? '#F59E0B' : '#39B58A',
-                       boxShadow: `0 0 8px ${loading ? '#F59E0B' : '#39B58A'}` }} />
-            <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#E8EEF6' }}>
-              {fileName || 'CAD Workspace'}
+          <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[color-mix(in_oklab,var(--surface-raised)_80%,transparent)] backdrop-blur-md border border-[var(--border)] shadow-md text-[var(--foreground)]">
+            <span
+              className="w-2 h-2 rounded-full shrink-0"
+              style={{ background: loading ? 'var(--warning)' : 'var(--success)' }}
+            />
+            <span className="text-[12.5px] font-bold">
+              {fileName || 'Không gian CAD'}
             </span>
             {entityCount != null && !loading && (
-              <span style={{ fontSize: '11px', color: '#39B58A', fontFamily: 'monospace',
-                background: 'rgba(57,181,138,0.12)', border: '1px solid rgba(57,181,138,0.3)',
-                padding: '1px 8px', borderRadius: 8, fontWeight: 700 }}>
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full border rg-badge-success font-bold whitespace-nowrap shrink-0">
                 {entityCount.toLocaleString()} đối tượng
               </span>
             )}
             {layers.length > 0 && !loading && (
-              <span style={{ fontSize: '11px', color: '#22B7C9', fontFamily: 'monospace',
-                background: 'rgba(34,183,201,0.12)', border: '1px solid rgba(34,183,201,0.3)',
-                padding: '1px 8px', borderRadius: 8, fontWeight: 700 }}>
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full border rg-badge-info font-bold whitespace-nowrap shrink-0">
                 {layers.length} layers
               </span>
             )}
           </div>
 
           {/* Zoom/View controls */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl"
-            style={{ background: 'rgba(17,29,46,0.95)', backdropFilter: 'blur(12px)',
-                     border: '1px solid #27384E' }}>
+          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[color-mix(in_oklab,var(--surface-raised)_80%,transparent)] backdrop-blur-md border border-[var(--border)] shadow-md">
             <button
               type="button"
               title="Khớp Tuyến Đường (Loại bỏ khung tên / điểm ngoại lai xa tuyến)"
               onClick={() => fitToScreen(null, false)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition text-[12px] font-bold"
-              style={{
-                background: '#F06421',
-                border: '1px solid #FF7635',
-                color: '#ffffff',
-                cursor: 'pointer',
-              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition text-[12px] font-bold [background:var(--cta-bg)] hover:[background:var(--cta-hover-bg)] text-[var(--cta-fg)] border border-[var(--accent-border)] cursor-pointer whitespace-nowrap"
             >
-              <Route size={14} />
+              <Route size={14} className="shrink-0" />
               <span>Khớp Tuyến Đường</span>
             </button>
             <button
               type="button"
               title="Toàn Bộ Bản Vẽ (Hiển thị toàn bộ phạm vi Extents của file DXF)"
               onClick={() => fitToScreen(null, true)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition text-[12px] font-semibold"
-              style={{
-                background: '#17263C',
-                border: '1px solid #27384E',
-                color: '#E8EEF6',
-                cursor: 'pointer',
-              }}
+              className="rg-btn px-2.5 py-1.5 text-[12px]"
             >
-              <Maximize2 size={14} />
+              <Maximize2 size={14} className="shrink-0" />
               <span>Toàn Bộ Bản Vẽ</span>
             </button>
-            <div style={{ width: 1, height: 16, background: '#27384E', margin: '0 2px' }} />
-            <ToolBtn title="Phóng to (Zoom In)"            onClick={handleZoomIn}                   Icon={ZoomIn} />
-            <ToolBtn title="Thu nhỏ (Zoom Out)"            onClick={handleZoomOut}                  Icon={ZoomOut} />
+            <div className="w-px h-4 bg-[var(--border)] mx-0.5" />
+            <ToolBtn title="Phóng to (Zoom In)" onClick={handleZoomIn} Icon={ZoomIn} />
+            <ToolBtn title="Thu nhỏ (Zoom Out)" onClick={handleZoomOut} Icon={ZoomOut} />
             <ToolBtn title="Đặt lại góc nhìn (Reset View)" onClick={() => fitToScreen(null, false)} Icon={RotateCcw} />
-            <div style={{ width: 1, height: 16, background: '#27384E', margin: '0 2px' }} />
+            <div className="w-px h-4 bg-[var(--border)] mx-0.5" />
             {/* Distance measure tool */}
             <button
               type="button"
-              title={isMeasuring ? "Đang ở chế độ đo khoảng cách (Click 2 điểm)" : "Thước đo khoảng cách (Ruler)"}
+              title={isMeasuring ? 'Đang ở chế độ đo khoảng cách (Click 2 điểm)' : 'Thước đo khoảng cách (Ruler)'}
               onClick={() => {
                 const next = !isMeasuring
                 setIsMeasuring(next)
                 setMeasureStart(null)
                 if (next) toast('Bật chế độ đo: Hãy click 2 điểm trên bản vẽ để đo khoảng cách.', { icon: '📏' })
               }}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition text-[12px] font-semibold"
-              style={{
-                background: isMeasuring ? 'rgba(245,158,11,0.2)' : 'transparent',
-                border: isMeasuring ? '1px solid #F59E0B' : 'none',
-                color: isMeasuring ? '#F59E0B' : '#A9B9CE',
-                cursor: 'pointer',
-              }}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition text-[12px] font-bold cursor-pointer whitespace-nowrap border ${
+                isMeasuring
+                  ? 'rg-badge-warning'
+                  : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--foreground)] hover:bg-[var(--hover-bg)]'
+              }`}
             >
-              <Ruler size={14} />
+              <Ruler size={14} className="shrink-0" />
               <span>{isMeasuring ? 'Đang đo (Chọn 2 điểm)…' : 'Thước đo'}</span>
             </button>
-            <div style={{ width: 1, height: 16, background: '#27384E', margin: '0 2px' }} />
+            <div className="w-px h-4 bg-[var(--border)] mx-0.5" />
             {/* Open another file */}
             <ToolBtn
               title="Mở bản vẽ CAD (.dxf) khác"
@@ -803,15 +757,13 @@ export default function CadViewer({ rawDxfFile, onFileLoaded, onStatsLoaded, isV
               type="button"
               title="Ẩn/Hiện các Layer trong khung nhìn CAD 2D"
               onClick={() => setShowLayerPanel(p => !p)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition text-[12px] font-semibold"
-              style={{
-                background: showLayerPanel ? 'rgba(34,183,201,0.18)' : 'transparent',
-                border: showLayerPanel ? '1px solid #22B7C9' : 'none',
-                cursor: 'pointer',
-                color: showLayerPanel ? '#22B7C9' : '#A9B9CE',
-              }}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition text-[12px] font-bold cursor-pointer whitespace-nowrap border ${
+                showLayerPanel
+                  ? 'rg-badge-accent'
+                  : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--foreground)] hover:bg-[var(--hover-bg)]'
+              }`}
             >
-              <Layers size={14} />
+              <Layers size={14} className="shrink-0" />
               <span>Layers CAD</span>
             </button>
           </div>
@@ -820,72 +772,51 @@ export default function CadViewer({ rawDxfFile, onFileLoaded, onStatsLoaded, isV
 
       {/* ── Layer Manager ────────────────────────────────────────── */}
       {showLayerPanel && layers.length > 0 && (
-        <div className="absolute top-16 right-3 z-20 w-72 rounded-xl overflow-hidden"
-          style={{
-            background: '#111D2E',
-            border: '1px solid #27384E',
-            boxShadow: '0 16px 50px rgba(0,0,0,0.75)',
-          }}>
+        <div className="absolute top-16 right-3 z-20 w-72 rounded-xl overflow-hidden bg-[color-mix(in_oklab,var(--surface-raised)_88%,transparent)] backdrop-blur-md border border-[var(--border)] shadow-[var(--shadow-floating)] text-[var(--foreground)]">
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3"
-            style={{ borderBottom: '1px solid #27384E' }}>
+          <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)]">
             <div className="flex items-center gap-2">
-              <Layers size={14} style={{ color: '#22B7C9' }} />
-              <span style={{ fontSize: '12px', fontWeight: 700, color: '#E8EEF6',
-                letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+              <Layers size={14} className="text-[var(--accent-ink)] shrink-0" />
+              <span className="text-[12px] font-extrabold uppercase tracking-wider text-[var(--foreground)]">
                 Layers Bản Vẽ ({layers.length})
               </span>
             </div>
             <div className="flex gap-1.5">
-              <button type="button" onClick={handleShowAllLayers}
-                style={{ fontSize: '11px', color: '#22B7C9', padding: '2px 8px',
-                  borderRadius: 6, background: '#17263C',
-                  border: '1px solid #27384E', cursor: 'pointer' }}>
+              <button type="button" onClick={handleShowAllLayers} className="rg-btn px-2 py-0.5 text-[11px]">
                 Hiện hết
               </button>
-              <button type="button" onClick={handleHideAllLayers}
-                style={{ fontSize: '11px', color: '#A9B9CE', padding: '2px 8px',
-                  borderRadius: 6, background: '#17263C',
-                  border: '1px solid #27384E', cursor: 'pointer' }}>
+              <button type="button" onClick={handleHideAllLayers} className="rg-btn px-2 py-0.5 text-[11px]">
                 Ẩn hết
               </button>
             </div>
           </div>
 
           {/* Layer list */}
-          <div className="overflow-y-auto p-2 space-y-1" style={{ maxHeight: '55vh' }}>
+          <div className="overflow-y-auto p-2 space-y-1 max-h-[55vh]">
             {layers.map(lyr => (
               <div
                 key={lyr.name}
                 onClick={() => handleToggleLayer(lyr.name)}
-                className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-colors"
-                style={{
-                  background: lyr.visible ? '#17263C' : 'transparent',
-                  border: '1px solid',
-                  borderColor: lyr.visible ? '#27384E' : 'transparent',
-                }}
+                className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-colors border ${
+                  lyr.visible
+                    ? 'bg-[var(--surface-subtle)] border-[var(--border)]'
+                    : 'bg-transparent border-transparent opacity-65 hover:opacity-100'
+                }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className="shrink-0 w-3 h-3 rounded-full"
+                    className="shrink-0 w-3 h-3 rounded-full border border-black/20"
                     style={{
                       background: lyr.color === '#000000' || lyr.color === '#000'
-                        ? '#7E92AA'
+                        ? '#988f88'
                         : lyr.color,
-                      border: '1px solid rgba(255,255,255,0.2)',
                     }}
                   />
-                  <span style={{
-                    fontSize: '12px',
-                    fontWeight: lyr.visible ? 600 : 400,
-                    color: lyr.visible ? '#E8EEF6' : '#7E92AA',
-                    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                    fontFamily: 'monospace',
-                  }}>
-                    {lyr.name || '(default)'}
+                  <span className={`text-[12px] font-mono truncate ${lyr.visible ? 'font-bold text-[var(--foreground)]' : 'text-[var(--text-muted)]'}`}>
+                    {lyr.name || '(mặc định)'}
                   </span>
                 </div>
-                <span style={{ color: lyr.visible ? '#22B7C9' : '#7E92AA', flexShrink: 0 }}>
+                <span className={`shrink-0 ${lyr.visible ? 'text-[var(--accent-ink)]' : 'text-[var(--text-muted)]'}`}>
                   {lyr.visible ? <Eye size={14} /> : <EyeOff size={14} />}
                 </span>
               </div>
@@ -897,70 +828,61 @@ export default function CadViewer({ rawDxfFile, onFileLoaded, onStatsLoaded, isV
       {/* ── Dynamic Floating Coordinate HUD near Cursor ─────────── */}
       {cursorCoords && hasDrawing && (
         <div
-          className="pointer-events-none absolute z-30 px-2.5 py-1 rounded-md bg-[#111D2E]/95 border border-[#22B7C9]/50 text-[11px] font-mono tabular-nums text-[#E8EEF6] backdrop-blur shadow-2xl flex items-center gap-2"
+          className="pointer-events-none absolute z-30 px-2.5 py-1 rounded-lg bg-[color-mix(in_oklab,var(--surface-raised)_82%,transparent)] border border-[var(--accent-border)] text-[11px] font-mono tabular-nums text-[var(--foreground)] backdrop-blur-md shadow-lg flex items-center gap-2"
           style={{
             left: `min(${cursorCoords.px + 14}px, calc(100% - 190px))`,
             top: Math.max(cursorCoords.py - 28, 12),
           }}
         >
-          <span style={{ color: '#F06421', fontWeight: 700 }}>E/X:</span> {cursorCoords.x.toFixed(2)}
-          <span style={{ color: '#27384E' }}>|</span>
-          <span style={{ color: '#39B58A', fontWeight: 700 }}>N/Y:</span> {cursorCoords.y.toFixed(2)}
+          <span className="text-[var(--accent-ink)] font-bold">E/X:</span> {cursorCoords.x.toFixed(2)}
+          <span className="text-[var(--border)]">|</span>
+          <span className="text-[var(--success)] font-bold">N/Y:</span> {cursorCoords.y.toFixed(2)}
         </div>
       )}
 
       {/* ── Bottom status bar with Live AutoCAD XYZ coordinates ──── */}
-      <div className="absolute bottom-0 left-0 right-0 z-10 flex items-center justify-between px-4 py-1.5 flex-wrap gap-2"
-        style={{
-          background: 'rgba(11,18,32,0.95)',
-          borderTop: '1px solid #27384E',
-          backdropFilter: 'blur(10px)',
-          fontFamily: 'monospace',
-          fontSize: '11.5px',
-          color: '#A9B9CE',
-        }}>
-        
+      <div className="absolute bottom-0 left-0 right-0 z-10 flex items-center justify-between px-4 py-1.5 flex-wrap gap-2 bg-[color-mix(in_oklab,var(--surface-raised)_84%,transparent)] backdrop-blur-md border-t border-[var(--border)] font-mono text-[11.5px] text-[var(--text-secondary)]">
         {/* Left: Dynamic Live Coordinates readout */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2.5 px-3 py-1 rounded-lg bg-[#111D2E] border border-[#27384E] font-mono tabular-nums">
-            <span style={{ fontSize: '11px', fontWeight: 700, color: '#22B7C9' }}>
+          <div className="flex items-center gap-2.5 px-3 py-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] font-mono tabular-nums">
+            <span className="text-[11px] font-bold text-[var(--accent-ink)]">
               Tọa độ con trỏ CAD:
             </span>
             {cursorCoords ? (
               <>
                 <div className="flex items-center gap-1">
-                  <span style={{ color: '#F06421', fontWeight: 700 }}>X(CAD)</span>
-                  <span style={{ color: '#E8EEF6', fontWeight: 700, minWidth: 95, display: 'inline-block' }}>
+                  <span className="text-[var(--accent-ink)] font-bold">X(CAD)</span>
+                  <span className="text-[var(--foreground)] font-bold min-w-[95px] inline-block">
                     {cursorCoords.x.toLocaleString(undefined, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}
                   </span>
                 </div>
-                <span style={{ color: '#27384E' }}>|</span>
+                <span className="text-[var(--border)]">|</span>
                 <div className="flex items-center gap-1">
-                  <span style={{ color: '#39B58A', fontWeight: 700 }}>Y(CAD)</span>
-                  <span style={{ color: '#E8EEF6', fontWeight: 700, minWidth: 105, display: 'inline-block' }}>
+                  <span className="text-[var(--success)] font-bold">Y(CAD)</span>
+                  <span className="text-[var(--foreground)] font-bold min-w-[105px] inline-block">
                     {cursorCoords.y.toLocaleString(undefined, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}
                   </span>
                 </div>
-                <span style={{ color: '#27384E' }}>|</span>
+                <span className="text-[var(--border)]">|</span>
                 <div className="flex items-center gap-1">
-                  <span style={{ color: '#F59E0B', fontWeight: 700 }}>Z</span>
-                  <span style={{ color: '#E8EEF6', fontWeight: 700 }}>
+                  <span className="text-[var(--warning)] font-bold">Z</span>
+                  <span className="text-[var(--foreground)] font-bold">
                     {cursorCoords.z.toFixed(3)}
                   </span>
                 </div>
               </>
             ) : (
-              <span style={{ color: '#7E92AA', fontFamily: 'Inter, sans-serif', fontSize: '12px' }}>
+              <span className="text-[var(--text-muted)] font-sans text-[12px]">
                 Di chuột trên bản vẽ để xem tọa độ thực
               </span>
             )}
           </div>
 
           {measureResult && (
-            <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-[#17263C] border border-[#22B7C9] text-xs font-mono tabular-nums text-[#E8EEF6]">
-              <Ruler size={13} className="text-[#22B7C9]" />
-              <span>Khoảng cách: <strong className="text-[#22B7C9] font-bold">{measureResult.dist.toFixed(3)} m</strong> (ΔX: {measureResult.dx.toFixed(2)}m, ΔY: {measureResult.dy.toFixed(2)}m)</span>
-              <button type="button" onClick={() => setMeasureResult(null)} className="ml-1 text-[#A9B9CE] hover:text-white cursor-pointer">×</button>
+            <div className="flex items-center gap-2 px-3 py-1 rounded-lg border rg-badge-info text-xs font-mono tabular-nums">
+              <Ruler size={13} className="shrink-0" />
+              <span>Khoảng cách: <strong className="font-bold">{measureResult.dist.toFixed(3)} m</strong> (ΔX: {measureResult.dx.toFixed(2)}m, ΔY: {measureResult.dy.toFixed(2)}m)</span>
+              <button type="button" onClick={() => setMeasureResult(null)} className="ml-1 hover:opacity-75 cursor-pointer">×</button>
             </div>
           )}
         </div>
@@ -968,9 +890,9 @@ export default function CadViewer({ rawDxfFile, onFileLoaded, onStatsLoaded, isV
         {/* Right: Technical system info */}
         <div className="flex items-center gap-4">
           {hasDrawing && (
-            <span style={{ color: '#39B58A', fontWeight: 600 }}>✓ Tọa độ phẳng gốc bản vẽ CAD (Đơn vị: Mét)</span>
+            <span className="text-[var(--success)] font-semibold">✓ Tọa độ phẳng gốc bản vẽ CAD (Đơn vị: Mét)</span>
           )}
-          <span style={{ color: '#7E92AA', fontWeight: 600 }}>WebGL CAD Engine</span>
+          <span className="text-[var(--text-muted)] font-semibold">WebGL CAD Engine</span>
         </div>
       </div>
     </div>
@@ -984,15 +906,7 @@ function ToolBtn({ title, onClick, Icon }) {
       type="button"
       title={title}
       onClick={onClick}
-      className="p-1.5 rounded-lg transition"
-      style={{
-        background: 'transparent',
-        border: 'none',
-        cursor: 'pointer',
-        color: '#94a3b8',
-      }}
-      onMouseEnter={e => { e.currentTarget.style.color = '#06b6d4'; e.currentTarget.style.background = 'rgba(6,182,212,0.08)' }}
-      onMouseLeave={e => { e.currentTarget.style.color = '#94a3b8'; e.currentTarget.style.background = 'transparent' }}
+      className="p-1.5 rounded-lg transition-colors text-[var(--text-secondary)] hover:text-[var(--accent-ink)] hover:bg-[var(--hover-bg)] cursor-pointer"
     >
       <Icon size={15} />
     </button>

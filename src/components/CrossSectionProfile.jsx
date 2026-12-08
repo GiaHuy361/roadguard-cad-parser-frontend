@@ -34,28 +34,19 @@ function CustomCrossSectionTooltip({ active, payload }) {
   if (active && payload && payload.length) {
     const data = payload[0].payload
     return (
-      <div
-        style={{
-          background: '#111D2E',
-          border: '1px solid #27384E',
-          borderRadius: '10px',
-          padding: '10px 14px',
-          boxShadow: '0 12px 32px rgba(0, 0, 0, 0.75)',
-          fontFamily: 'Inter, sans-serif',
-        }}
-      >
-        <p style={{ fontSize: '12px', fontWeight: 700, color: '#E8EEF6', marginBottom: 4 }}>
+      <div className="rounded-xl bg-[var(--surface-raised)] border border-[var(--border)] px-3.5 py-2.5 shadow-[var(--shadow-floating)] font-sans text-[12px]">
+        <p className="font-bold text-[var(--foreground)] mb-1">
           {data.pointName || (data.x < 0 ? 'Bên trái tim' : data.x > 0 ? 'Bên phải tim' : 'Tim tuyến')}
         </p>
-        <p style={{ fontSize: '12px', color: '#A9B9CE', margin: '2px 0' }}>
+        <p className="text-[var(--text-secondary)]">
           Khoảng cách ngang:{' '}
-          <span style={{ color: '#22B7C9', fontFamily: 'monospace', fontWeight: 700 }}>
+          <span className="text-[var(--accent-ink)] font-mono font-bold">
             {data.x > 0 ? `+${data.x}m` : `${data.x}m`}
           </span>
         </p>
-        <p style={{ fontSize: '12px', color: '#A9B9CE', margin: '2px 0' }}>
+        <p className="text-[var(--text-secondary)]">
           Cao độ Z:{' '}
-          <span style={{ color: '#39B58A', fontFamily: 'monospace', fontWeight: 700 }}>
+          <span className="text-[var(--success)] font-mono font-bold">
             {data.elevation != null && Number.isFinite(Number(data.elevation))
               ? `${Number(data.elevation).toFixed(3)} m`
               : 'Chưa có dữ liệu'}
@@ -205,17 +196,17 @@ export default function CrossSectionProfile({ geoJsonData, roadParams }) {
     return (
       <div
         data-testid="profile-empty-state"
-        className="w-full h-full flex flex-col items-center justify-center gap-3 bg-[#0B1220] p-6 text-center"
+        className="w-full h-full flex flex-col items-center justify-center gap-3 bg-[var(--background)] p-6 text-center"
       >
-        <div className="w-14 h-14 rounded-2xl bg-[#111D2E] border border-[#27384E] flex items-center justify-center text-[#22B7C9]">
-          <ScanLine size={28} />
+        <div className="w-14 h-14 rounded-2xl bg-[var(--surface-raised)] border border-[var(--border)] flex items-center justify-center text-[var(--accent-ink)] shadow-xs">
+          <ScanLine size={26} />
         </div>
-        <p className="text-[15px] font-bold text-[#E8EEF6]">
+        <p className="text-[15px] font-bold text-[var(--foreground)]">
           Chưa có dữ liệu
         </p>
-        <p className="text-[13px] text-[#A9B9CE] max-w-md">
-          Vui lòng nạp bản vẽ CAD (`.dxf`) hoặc tọa độ VN-2000 ở bảng bên trái và bấm{' '}
-          <strong className="text-[#F06421]">Phân Tích &amp; Dựng Tuyến</strong>.
+        <p className="text-[13px] text-[var(--text-secondary)] max-w-md">
+          Vui lòng nạp bản vẽ CAD (<code className="font-mono">.dxf</code>) hoặc tọa độ VN-2000 ở bảng bên trái và bấm{' '}
+          <strong className="text-[var(--accent-ink)]">Phân Tích &amp; Dựng Tuyến</strong>.
         </p>
       </div>
     )
@@ -230,36 +221,38 @@ export default function CrossSectionProfile({ geoJsonData, roadParams }) {
   return (
     <div
       data-testid="cross-section-profile-view"
-      className="w-full h-full flex flex-col overflow-y-auto bg-[#0B1220] p-6 text-[#E8EEF6]"
+      className="w-full h-full flex flex-col overflow-y-auto bg-[var(--background)] p-6 text-[var(--foreground)]"
     >
       {/* ── Header & Point/Station Selector ────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-4 border-b border-[#27384E]">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-4 border-b border-[var(--border)]">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#111D2E] border border-[#27384E] flex items-center justify-center text-[#22B7C9] shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[var(--accent-subtle)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent-ink)] shrink-0">
             <ScanLine size={20} />
           </div>
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-[16px] font-bold text-[#E8EEF6]">
+              <h2 className="text-[16px] font-extrabold text-[var(--foreground)]">
                 Mặt Cắt &amp; Hồ Sơ Kỹ Thuật Tuyến
               </h2>
               {hasAnyLongitudinalZ ? (
                 <span
                   data-testid="profile-elevation-badge"
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold bg-[#39B58A]/15 text-[#39B58A] border border-[#39B58A]/40"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border rg-badge-success whitespace-nowrap shrink-0"
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Có cao độ tim tuyến (Z) có căn cứ
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>Có cao độ tim tuyến (Z) có căn cứ</span>
                 </span>
               ) : (
                 <span
                   data-testid="profile-elevation-badge"
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold bg-[#17263C] text-[#A9B9CE] border border-[#27384E]"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border rg-badge-neutral whitespace-nowrap shrink-0"
                 >
-                  <Info className="w-3.5 h-3.5" /> Bản vẽ 2D — Cao độ Z: Chưa có dữ liệu
+                  <Info className="w-3.5 h-3.5 shrink-0" />
+                  <span>Bản vẽ 2D — Cao độ Z: Chưa có dữ liệu</span>
                 </span>
               )}
             </div>
-            <p className="text-[12.5px] text-[#A9B9CE] mt-0.5">
+            <p className="text-[12.5px] text-[var(--text-secondary)] mt-0.5">
               Chỉ hiển thị cao độ trắc dọc và mặt cắt ngang khi có dữ liệu thực tế từ bản vẽ hoặc tọa độ đầu vào (không dùng cao độ tham chiếu 0 m hay mặt cắt mẫu).
             </p>
           </div>
@@ -267,17 +260,17 @@ export default function CrossSectionProfile({ geoJsonData, roadParams }) {
 
         {/* Station / Vertex Select Dropdown */}
         <div className="flex items-center gap-2.5">
-          <span className="text-[12.5px] font-semibold text-[#A9B9CE]">
+          <span className="text-[12px] font-bold text-[var(--text-secondary)]">
             Điểm lý trình:
           </span>
           <div className="relative">
             <select
               value={selectedStationIndex}
               onChange={(e) => setSelectedStationIndex(Number(e.target.value))}
-              className="appearance-none bg-[#111D2E] border border-[#27384E] hover:border-[#22B7C9] text-[#E8EEF6] text-[13px] font-mono font-bold rounded-lg py-2 pl-3.5 pr-9 focus:outline-none focus:border-[#22B7C9] cursor-pointer tabular-nums"
+              className="rg-field appearance-none text-[12.5px] font-mono font-bold py-2 pl-3.5 pr-9 cursor-pointer tabular-nums"
             >
               {profilePoints.map((s, idx) => (
-                <option key={s.id ?? idx} value={idx} className="bg-[#111D2E] text-[#E8EEF6]">
+                <option key={s.id ?? idx} value={idx}>
                   {s.name} (L = {s.distance}m) — Z:{' '}
                   {s.elevation !== null && Number.isFinite(s.elevation)
                     ? `${Number(s.elevation).toFixed(3)}m`
@@ -287,40 +280,40 @@ export default function CrossSectionProfile({ geoJsonData, roadParams }) {
             </select>
             <ChevronDown
               size={15}
-              className="text-[#22B7C9] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="text-[var(--accent-ink)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
             />
           </div>
         </div>
       </div>
 
-      {/* ── Verified Engineering Stat Cards (No hardcoded template values) ── */}
+      {/* ── Verified Engineering Stat Cards ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
         <div
           data-testid="profile-stat-elevation"
-          className="p-3.5 rounded-xl bg-[#111D2E] border border-[#27384E]"
+          className="rg-holo-card p-3.5"
         >
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[12px] font-semibold text-[#A9B9CE]">
+            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
               Cao độ tim tuyến (Z)
             </span>
-            <Compass size={14} className="text-[#22B7C9]" />
+            <Compass size={14} className="text-[var(--info)] shrink-0" />
           </div>
           {activeHasZ ? (
             <>
-              <p className="text-[18px] font-bold font-mono tabular-nums text-[#22B7C9]">
+              <p className="text-[18px] font-extrabold font-mono tabular-nums text-[var(--info)]">
                 {Number(activePoint.elevation).toFixed(3)}{' '}
                 <span className="text-[12px] font-normal">m</span>
               </p>
-              <p className="text-[11px] text-[#7E92AA] mt-0.5">
+              <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
                 Tại {activePoint.name} (L = {activePoint.distance}m)
               </p>
             </>
           ) : (
             <>
-              <p className="text-[15px] font-semibold text-[#8FA3BA] italic mt-1">
+              <p className="text-[14.5px] font-semibold text-[var(--text-muted)] italic mt-1">
                 Chưa có dữ liệu
               </p>
-              <p className="text-[11px] text-[#7E92AA] mt-0.5">
+              <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
                 Điểm lý trình hiện tại không có Z
               </p>
             </>
@@ -329,21 +322,21 @@ export default function CrossSectionProfile({ geoJsonData, roadParams }) {
 
         <div
           data-testid="profile-stat-road-width"
-          className="p-3.5 rounded-xl bg-[#111D2E] border border-[#27384E]"
+          className="rg-holo-card p-3.5"
         >
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[12px] font-semibold text-[#A9B9CE]">
+            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
               Bề rộng mặt đường (B)
             </span>
-            <Ruler size={14} className="text-[#F06421]" />
+            <Ruler size={14} className="text-[var(--accent-ink)] shrink-0" />
           </div>
           {roadWidth != null ? (
             <>
-              <p className="text-[18px] font-bold font-mono tabular-nums text-[#E8EEF6]">
+              <p className="text-[18px] font-extrabold font-mono tabular-nums text-[var(--foreground)]">
                 {roadWidth.toFixed(2)}{' '}
-                <span className="text-[12px] font-normal text-[#F06421]">m</span>
+                <span className="text-[12px] font-semibold text-[var(--accent-ink)]">m</span>
               </p>
-              <p className="text-[11px] text-[#7E92AA] mt-0.5 tabular-nums">
+              <p className="text-[11px] text-[var(--text-muted)] mt-0.5 tabular-nums">
                 {normalizedParams.laneCount != null && normalizedParams.slabWidth != null
                   ? `${normalizedParams.laneCount} dải × ${normalizedParams.slabWidth.toFixed(2)}m`
                   : 'Số dải tấm: Chưa có dữ liệu'}
@@ -351,10 +344,10 @@ export default function CrossSectionProfile({ geoJsonData, roadParams }) {
             </>
           ) : (
             <>
-              <p className="text-[15px] font-semibold text-[#8FA3BA] italic mt-1">
+              <p className="text-[14.5px] font-semibold text-[var(--text-muted)] italic mt-1">
                 Chưa có dữ liệu
               </p>
-              <p className="text-[11px] text-[#7E92AA] mt-0.5">
+              <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
                 Chưa khai báo bề rộng mặt đường
               </p>
             </>
@@ -363,31 +356,31 @@ export default function CrossSectionProfile({ geoJsonData, roadParams }) {
 
         <div
           data-testid="profile-stat-slab-thickness"
-          className="p-3.5 rounded-xl bg-[#111D2E] border border-[#27384E]"
+          className="rg-holo-card p-3.5"
         >
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[12px] font-semibold text-[#A9B9CE]">
+            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
               Chiều dày tấm BTXM
             </span>
-            <Layers size={14} className="text-[#F59E0B]" />
+            <Layers size={14} className="text-[var(--warning)] shrink-0" />
           </div>
           {slabThickness != null ? (
             <>
-              <p className="text-[18px] font-bold font-mono tabular-nums text-[#E8EEF6]">
+              <p className="text-[18px] font-extrabold font-mono tabular-nums text-[var(--foreground)]">
                 {slabThickness}{' '}
-                <span className="text-[12px] font-normal text-[#F59E0B]">cm</span>
+                <span className="text-[12px] font-semibold text-[var(--warning)]">cm</span>
               </p>
-              <p className="text-[11px] text-[#7E92AA] mt-0.5">
+              <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
                 {normalizedParams.pavementDesign?.fields?.slabThicknessCentimeters?.provenanceLabel ||
                   'Theo hồ sơ thiết kế'}
               </p>
             </>
           ) : (
             <>
-              <p className="text-[15px] font-semibold text-[#8FA3BA] italic mt-1">
+              <p className="text-[14.5px] font-semibold text-[var(--text-muted)] italic mt-1">
                 Chưa có dữ liệu
               </p>
-              <p className="text-[11px] text-[#7E92AA] mt-0.5">
+              <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
                 Chưa có thông số chiều dày BTXM
               </p>
             </>
@@ -396,29 +389,29 @@ export default function CrossSectionProfile({ geoJsonData, roadParams }) {
 
         <div
           data-testid="profile-stat-joint-spacing"
-          className="p-3.5 rounded-xl bg-[#111D2E] border border-[#27384E]"
+          className="rg-holo-card p-3.5"
         >
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[12px] font-semibold text-[#A9B9CE]">
+            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
               Cự ly khe co / Khe giãn
             </span>
-            <ArrowRightLeft size={14} className="text-[#39B58A]" />
+            <ArrowRightLeft size={14} className="text-[var(--success)] shrink-0" />
           </div>
           {effSlabLength != null || expJointSpacing != null ? (
             <>
-              <p className="text-[15px] font-bold font-mono tabular-nums text-[#E8EEF6]">
+              <p className="text-[14.5px] font-bold font-mono tabular-nums text-[var(--foreground)]">
                 Khe co: {effSlabLength != null ? `${effSlabLength} m` : 'Chưa có dữ liệu'}
               </p>
-              <p className="text-[11px] text-[#7E92AA] mt-0.5 font-mono tabular-nums">
+              <p className="text-[11px] text-[var(--text-muted)] mt-0.5 font-mono tabular-nums">
                 Khe giãn: {expJointSpacing != null ? `${expJointSpacing} m` : 'Chưa có dữ liệu'}
               </p>
             </>
           ) : (
             <>
-              <p className="text-[15px] font-semibold text-[#8FA3BA] italic mt-1">
+              <p className="text-[14.5px] font-semibold text-[var(--text-muted)] italic mt-1">
                 Chưa có dữ liệu
               </p>
-              <p className="text-[11px] text-[#7E92AA] mt-0.5">
+              <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
                 Chưa có cự ly khe co / khe giãn
               </p>
             </>
@@ -426,19 +419,19 @@ export default function CrossSectionProfile({ geoJsonData, roadParams }) {
         </div>
       </div>
 
-      {/* ── Longitudinal Profile Section (Trắc dọc cao độ tim tuyến) ── */}
+      {/* ── Longitudinal Profile Section ── */}
       <div
         data-testid="longitudinal-profile-card"
-        className="rounded-xl p-5 mb-5 bg-[#111D2E] border border-[#27384E]"
+        className="rg-holo-card p-5 mb-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
-            <Compass size={15} className="text-[#F06421]" />
-            <h3 className="text-[14px] font-bold text-[#E8EEF6]">
+            <Compass size={15} className="text-[var(--accent-ink)] shrink-0" />
+            <h3 className="text-[14px] font-bold text-[var(--foreground)]">
               Trắc dọc Tim Tuyến ({profilePoints.length} điểm lý trình)
             </h3>
           </div>
-          <span className="text-[12px] text-[#A9B9CE]">
+          <span className="text-[12px] text-[var(--text-secondary)]">
             {hasAnyLongitudinalZ
               ? 'Hiển thị tại các đoạn có dữ liệu cao độ Z có căn cứ'
               : 'Chưa có dữ liệu'}
@@ -457,10 +450,10 @@ export default function CrossSectionProfile({ geoJsonData, roadParams }) {
                 }}
                 margin={{ top: 10, right: 30, left: 10, bottom: 10 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#27384E" />
-                <XAxis dataKey="name" stroke="#A9B9CE" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis dataKey="name" stroke="var(--text-muted)" fontSize={11} />
                 <YAxis
-                  stroke="#A9B9CE"
+                  stroke="var(--text-muted)"
                   tickFormatter={(v) => `${Number(v).toFixed(2)}m`}
                   fontSize={11}
                   domain={['auto', 'auto']}
@@ -470,18 +463,10 @@ export default function CrossSectionProfile({ geoJsonData, roadParams }) {
                     if (active && payload && payload.length) {
                       const d = payload[0].payload
                       return (
-                        <div
-                          style={{
-                            background: '#111D2E',
-                            border: '1px solid #27384E',
-                            borderRadius: '8px',
-                            padding: '8px 12px',
-                            fontSize: '12px',
-                          }}
-                        >
-                          <p style={{ color: '#F06421', fontWeight: 700 }}>{d.name}</p>
-                          <p style={{ color: '#E8EEF6' }}>Lý trình: {d.distance}m</p>
-                          <p style={{ color: '#22B7C9' }}>
+                        <div className="rounded-lg bg-[var(--surface-raised)] border border-[var(--border)] px-3 py-2 shadow-lg text-[12px]">
+                          <p className="text-[var(--accent-ink)] font-bold">{d.name}</p>
+                          <p className="text-[var(--foreground)]">Lý trình: {d.distance}m</p>
+                          <p className="text-[var(--info)] font-mono">
                             Cao độ Z:{' '}
                             {d.elevation !== null && Number.isFinite(d.elevation)
                               ? `${Number(d.elevation).toFixed(3)} m`
@@ -497,10 +482,10 @@ export default function CrossSectionProfile({ geoJsonData, roadParams }) {
                   type="monotone"
                   dataKey="elevation"
                   connectNulls={false}
-                  stroke="#F06421"
+                  stroke="#f97316"
                   strokeWidth={2.5}
-                  dot={{ r: 4, fill: '#F06421', stroke: '#0B1220' }}
-                  activeDot={{ r: 6, fill: '#22B7C9', stroke: '#fff' }}
+                  dot={{ r: 4, fill: '#f97316', stroke: 'var(--surface-raised)' }}
+                  activeDot={{ r: 6, fill: '#ea580c', stroke: '#fff' }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -508,31 +493,31 @@ export default function CrossSectionProfile({ geoJsonData, roadParams }) {
         ) : (
           <div
             data-testid="longitudinal-profile-empty"
-            className="py-10 px-4 rounded-lg bg-[#0B1220]/70 border border-[#27384E] text-center space-y-1"
+            className="py-10 px-4 rounded-xl bg-[var(--surface-subtle)] border border-dashed border-[var(--border)] text-center space-y-1"
           >
-            <div className="text-[14px] font-bold text-[#E8EEF6]">
+            <div className="text-[14px] font-bold text-[var(--foreground)]">
               Chưa có dữ liệu
             </div>
-            <div className="text-[12px] text-[#8FA3BA]">
+            <div className="text-[12px] text-[var(--text-muted)]">
               Tim tuyến hiện tại chỉ có tọa độ phẳng 2D (X, Y), chưa có cao độ Z có căn cứ để dựng trắc dọc.
             </div>
           </div>
         )}
       </div>
 
-      {/* ── Cross-Section Section (Chỉ dựng khi có dữ liệu mặt cắt ngang tương ứng) ── */}
+      {/* ── Cross-Section Section ── */}
       <div
         data-testid="cross-section-card"
-        className="rounded-xl p-5 bg-[#111D2E] border border-[#27384E]"
+        className="rg-holo-card p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
-            <ArrowRightLeft size={15} className="text-[#22B7C9]" />
-            <h3 className="text-[14px] font-bold text-[#E8EEF6]">
+            <ArrowRightLeft size={15} className="text-[var(--accent-ink)] shrink-0" />
+            <h3 className="text-[14px] font-bold text-[var(--foreground)]">
               Mặt cắt ngang tại {activePoint.name} (Lý trình: {activePoint.distance}m)
             </h3>
           </div>
-          <span className="text-[12px] text-[#A9B9CE]">
+          <span className="text-[12px] text-[var(--text-secondary)]">
             {authenticCrossSectionData.length >= 2
               ? `${authenticCrossSectionData.length} điểm mặt cắt ngang thực tế`
               : 'Chưa có dữ liệu'}
@@ -546,28 +531,28 @@ export default function CrossSectionProfile({ geoJsonData, roadParams }) {
                 data={authenticCrossSectionData}
                 margin={{ top: 20, right: 30, left: 10, bottom: 20 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#27384E" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                 <XAxis
                   dataKey="x"
-                  stroke="#A9B9CE"
+                  stroke="var(--text-muted)"
                   tickFormatter={(v) => `${v}m`}
                   fontSize={11.5}
                 />
                 <YAxis
-                  stroke="#A9B9CE"
+                  stroke="var(--text-muted)"
                   domain={['auto', 'auto']}
                   tickFormatter={(v) => `${Number(v).toFixed(2)}m`}
                   fontSize={11.5}
                 />
                 <Tooltip content={<CustomCrossSectionTooltip />} />
-                <ReferenceLine x={0} stroke="#F06421" strokeDasharray="4 4" strokeWidth={1.5} />
+                <ReferenceLine x={0} stroke="#f97316" strokeDasharray="4 4" strokeWidth={1.5} />
                 <Area
                   type="monotone"
                   dataKey="elevation"
-                  stroke="#22B7C9"
+                  stroke="#f97316"
                   strokeWidth={2.5}
-                  fill="#22B7C9"
-                  fillOpacity={0.2}
+                  fill="#f97316"
+                  fillOpacity={0.18}
                   name="Cao độ mặt cắt ngang"
                 />
               </AreaChart>
@@ -576,12 +561,12 @@ export default function CrossSectionProfile({ geoJsonData, roadParams }) {
         ) : (
           <div
             data-testid="cross-section-empty"
-            className="py-10 px-4 rounded-lg bg-[#0B1220]/70 border border-[#27384E] text-center space-y-1"
+            className="py-10 px-4 rounded-xl bg-[var(--surface-subtle)] border border-dashed border-[var(--border)] text-center space-y-1"
           >
-            <div className="text-[14px] font-bold text-[#E8EEF6]">
+            <div className="text-[14px] font-bold text-[var(--foreground)]">
               Chưa có dữ liệu
             </div>
-            <div className="text-[12px] text-[#8FA3BA]">
+            <div className="text-[12px] text-[var(--text-muted)]">
               Chưa có dữ liệu điểm mặt cắt ngang tương ứng tại {activePoint.name}. Hệ thống không tự dựng mặt cắt ngang giả định.
             </div>
           </div>

@@ -369,19 +369,21 @@ export default function RoadGuardDraftExportModal({
   }
 
   return (
-    <div role="dialog" data-testid="roadguard-draft-modal" className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 select-none">
-      <div className="w-full max-w-3xl max-h-[90vh] bg-[#111D2E] border border-[#27384E] rounded-lg shadow-2xl flex flex-col overflow-hidden text-[#E8EEF6]">
+    <div role="dialog" data-testid="roadguard-draft-modal" className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 select-none">
+      <div className="w-full max-w-3xl max-h-[90vh] bg-[var(--surface-raised)] border border-[var(--border)] rounded-2xl shadow-[var(--shadow-floating)] flex flex-col overflow-hidden text-[var(--foreground)]">
         {/* Header */}
-        <div className="px-5 py-3.5 bg-[#0B1220] border-b border-[#27384E] flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <FileJson className="w-5 h-5 text-[#F06421]" />
+        <div className="px-5 py-3.5 bg-[var(--surface-subtle)] border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[var(--accent-subtle)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent-ink)] shrink-0">
+              <FileJson className="w-5 h-5" />
+            </div>
             <div>
-              <h3 className="text-[14px] font-bold tracking-wide uppercase text-[#E8EEF6]">
+              <h3 className="text-[14px] font-extrabold tracking-wide uppercase text-[var(--foreground)]">
                 Xuất JSON Tương Thích RoadGuard (GeometryDraftInput)
               </h3>
-              <p className="text-[11.5px] text-[#8FA3BA]">
+              <p className="text-[11.5px] text-[var(--text-secondary)]">
                 Chuẩn hóa theo hợp đồng đầu vào nhánh{' '}
-                <code className="font-mono text-[#22B7C9]">
+                <code className="font-mono text-[var(--accent-ink)] font-semibold">
                   sourceKind = &quot;COORDINATES&quot;
                 </code>{' '}
                 (UTM EPSG:32648 / EPSG:32649)
@@ -392,7 +394,7 @@ export default function RoadGuardDraftExportModal({
             type="button"
             data-testid="modal-close-btn"
             onClick={onClose}
-            className="p-1.5 rounded text-[#8FA3BA] hover:text-[#E8EEF6] hover:bg-[#17263C] cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--foreground)] hover:bg-[var(--hover-bg)] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -402,19 +404,19 @@ export default function RoadGuardDraftExportModal({
         <div className="flex-1 overflow-y-auto p-5 space-y-4 select-text">
           {/* Synthetic Test Benchmark Notice */}
           {isSyntheticSample && (
-            <div className="p-3 rounded-lg bg-[#F59E0B]/15 border border-[#F59E0B]/60 text-[#F59E0B] space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-[12.5px]">
-                <AlertTriangle className="w-4 h-4 flex-shrink-0 text-[#F59E0B]" />
+            <div className="rg-alert rg-alert-warn flex-col space-y-1">
+              <div className="flex items-center gap-1.5 font-bold text-[12px]">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>DỮ LIỆU MINH HỌA – KHÔNG PHẢI TIM TUYẾN THỰC ĐỊA</span>
               </div>
-              <div className="text-[11.5px] text-[#CBD5E1] leading-relaxed">
+              <div className="text-[11.5px] text-[var(--text-secondary)] leading-relaxed">
                 Tuyến mẫu 3 điểm hình chữ L (204.03 m) chỉ phục vụ kiểm thử tính toán CRS, GeoJSON, dựng hình học và xuất JSON. Tọa độ minh họa không bám theo tim đường giao thông thực tế.
               </div>
             </div>
           )}
           {allLineStringFeatures.length > 1 && (
-            <div className="p-3 rounded-md bg-[#17263C] border border-[#27384E] space-y-1.5">
-              <label className="block text-[12px] font-bold text-[#22B7C9] uppercase">
+            <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] space-y-1.5">
+              <label className="block text-[11.5px] font-bold text-[var(--accent-ink)] uppercase">
                 Chọn LineString làm tim tuyến xuất RoadGuard Draft (
                 {allLineStringFeatures.length} tuyến):
               </label>
@@ -422,7 +424,7 @@ export default function RoadGuardDraftExportModal({
                 value={selectedFeatureIdx}
                 onChange={(e) => setSelectedFeatureIdx(Number(e.target.value))}
                 data-testid="centerline-feature-select"
-                className="w-full px-3 py-2 rounded bg-[#0B1220] border border-[#27384E] text-[12.5px] text-[#E8EEF6]"
+                className="rg-field w-full text-[12.5px] cursor-pointer"
               >
                 {allLineStringFeatures.map((f, idx) => (
                   <option key={idx} value={idx}>
@@ -441,9 +443,9 @@ export default function RoadGuardDraftExportModal({
           {/* Form Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[12.5px] font-semibold text-[#C0CEDF] mb-1">
+              <label className="block text-[12px] font-semibold text-[var(--text-secondary)] mb-1">
                 Mã tuyến đường (<code className="font-mono">roadCode</code>){' '}
-                <span className="text-[#EF4444]">*</span>
+                <span className="text-[var(--danger)]">*</span>
               </label>
               <input
                 type="text"
@@ -456,12 +458,12 @@ export default function RoadGuardDraftExportModal({
                 }}
                 placeholder="Nhập mã tuyến thực tế (tối đa 80 ký tự)..."
                 data-testid="road-code-input"
-                className="w-full px-3 py-2 rounded bg-[#0B1220] border border-[#27384E] focus:border-[#22B7C9] focus:outline-none text-[13px] font-mono text-[#E8EEF6]"
+                className="rg-field w-full font-mono text-[12.5px]"
               />
             </div>
 
             <div>
-              <label className="block text-[12.5px] font-semibold text-[#C0CEDF] mb-1">
+              <label className="block text-[12px] font-semibold text-[var(--text-secondary)] mb-1">
                 Tên tuyến đường (<code className="font-mono">roadName</code>)
               </label>
               <input
@@ -470,18 +472,18 @@ export default function RoadGuardDraftExportModal({
                 value={roadName}
                 onChange={(e) => setRoadName(e.target.value)}
                 placeholder="Tên tuyến đường (tùy chọn, <= 255 ký tự)"
-                className="w-full px-3 py-2 rounded bg-[#0B1220] border border-[#27384E] focus:border-[#22B7C9] focus:outline-none text-[13px] text-[#E8EEF6]"
+                className="rg-field w-full text-[12.5px]"
               />
             </div>
 
             <div>
-              <label className="block text-[12.5px] font-semibold text-[#C0CEDF] mb-1">
+              <label className="block text-[12px] font-semibold text-[var(--text-secondary)] mb-1">
                 Hệ tọa độ phẳng dự án (<code className="font-mono">sourceCrs</code>)
               </label>
               <select
                 value={sourceCrs}
                 onChange={(e) => setSourceCrs(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded bg-[#0B1220] border border-[#27384E] focus:border-[#22B7C9] focus:outline-none text-[12.5px] font-mono text-[#E8EEF6] cursor-pointer"
+                className="rg-field w-full font-mono text-[12px] cursor-pointer"
               >
                 <option value={32648}>
                   32648 — EPSG:32648 (WGS 84 / UTM zone 48N)
@@ -494,7 +496,7 @@ export default function RoadGuardDraftExportModal({
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[12.5px] font-semibold text-[#C0CEDF] mb-1">
+                <label className="block text-[12px] font-semibold text-[var(--text-secondary)] mb-1">
                   Lý trình gốc (m)
                 </label>
                 <input
@@ -502,16 +504,16 @@ export default function RoadGuardDraftExportModal({
                   step="1"
                   value={stationOriginMeters}
                   onChange={(e) => setStationOriginMeters(e.target.value)}
-                  className="w-full px-3 py-2 rounded bg-[#0B1220] border border-[#27384E] text-[13px] font-mono text-[#E8EEF6]"
+                  className="rg-field w-full font-mono text-[12.5px]"
                 />
               </div>
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[12.5px] font-semibold text-[#C0CEDF]">
-                    Bề rộng khảo sát (m) <span className="text-[#EF4444]">*</span>
+                <div className="flex items-center justify-between gap-1 mb-1">
+                  <label className="block text-[12px] font-semibold text-[var(--text-secondary)] truncate">
+                    Bề rộng khảo sát (m) <span className="text-[var(--danger)]">*</span>
                   </label>
                   {!hasValidSurveyWidth && (
-                    <span className="text-[11px] text-[#F59E0B] font-medium">Chưa khai báo</span>
+                    <span className="text-[10.5px] text-[var(--warning)] font-semibold whitespace-nowrap shrink-0">Chưa khai báo</span>
                   )}
                 </div>
                 <input
@@ -524,37 +526,35 @@ export default function RoadGuardDraftExportModal({
                     setSurveyWidthMeters(val)
                     modalUserSurveyWidthsMap.set(compositeKey, val)
                   }}
-                  placeholder="Chưa có dữ liệu (kỹ sư nhập)..."
+                  placeholder="Chưa có dữ liệu..."
                   data-testid="survey-width-input"
-                  className={`w-full px-3 py-2 rounded bg-[#0B1220] border ${
-                    !hasValidSurveyWidth
-                      ? 'border-[#F59E0B]/70 focus:border-[#F59E0B]'
-                      : 'border-[#27384E] focus:border-[#22B7C9]'
-                  } text-[13px] font-mono text-[#E8EEF6]`}
+                  className={`rg-field w-full font-mono text-[12.5px] ${
+                    !hasValidSurveyWidth ? '!border-[var(--warning)]' : ''
+                  }`}
                 />
               </div>
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-[12.5px] font-semibold text-[#C0CEDF] mb-1">
+              <label className="block text-[12px] font-semibold text-[var(--text-secondary)] mb-1">
                 Lý do tạo / cập nhật bản nháp (
                 <code className="font-mono">changeReason</code>){' '}
-                <span className="text-[#EF4444]">*</span>
+                <span className="text-[var(--danger)]">*</span>
               </label>
               <input
                 type="text"
                 value={changeReason}
                 onChange={(e) => setChangeReason(e.target.value)}
                 placeholder="Nhập lý do khởi tạo hình học tuyến..."
-                className="w-full px-3 py-2 rounded bg-[#0B1220] border border-[#27384E] focus:border-[#22B7C9] focus:outline-none text-[13px] text-[#E8EEF6]"
+                className="rg-field w-full text-[12.5px]"
               />
             </div>
           </div>
 
           {/* Stale CRS Warning */}
           {isCrsStale && (
-            <div className="p-3 rounded-md bg-[#EF4444]/15 border border-[#EF4444]/50 text-[#FCA5A5] text-[12px] flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0" />
+            <div className="rg-alert rg-alert-error text-[12px] items-center">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>
                 Cấu hình hệ tọa độ (L₀/k₀) đã thay đổi sau khi bóc tách. Vui lòng bấm <strong>Phân tích lại</strong> trước khi xuất RoadGuard Draft JSON.
               </span>
@@ -565,9 +565,9 @@ export default function RoadGuardDraftExportModal({
           {!hasValidSurveyWidth && (
             <div
               data-testid="missing-survey-width-warning"
-              className="p-3 rounded-md bg-[#EF4444]/15 border border-[#EF4444]/50 text-[#FCA5A5] text-[12px] flex items-center gap-2"
+              className="rg-alert rg-alert-error text-[12px]"
             >
-              <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0" />
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>
                 <strong>Chưa có dữ liệu bề rộng khảo sát:</strong> Bản vẽ chưa khai báo trường <code>surveyWidthMeters</code>. Kỹ sư vui lòng nhập giá trị hợp lệ (&gt; 0m) vào ô bên trên để mở khóa nút <strong>Sao chép JSON</strong> và <strong>Tải RoadGuard Draft</strong>.
               </span>
@@ -575,23 +575,21 @@ export default function RoadGuardDraftExportModal({
           )}
 
           {/* Telemetry & Contract Status */}
-          <div className="p-3.5 rounded-md bg-[#0B1220] border border-[#27384E] space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#27384E] pb-2">
+          <div className="p-3.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
               <div className="flex items-center gap-2">
                 {contractCheck.valid ? (
-                  <CheckCircle2 className="w-4 h-4 text-[#39B58A]" />
+                  <CheckCircle2 className="w-4 h-4 text-[var(--success)] shrink-0" />
                 ) : (
-                  <AlertTriangle className="w-4 h-4 text-[#F59E0B]" />
+                  <AlertTriangle className="w-4 h-4 text-[var(--warning)] shrink-0" />
                 )}
-                <span className="text-[12.5px] font-bold">
+                <span className="text-[12.5px] font-bold text-[var(--foreground)]">
                   Kiểm tra hợp đồng GeometryEngine (14 quy tắc):
                 </span>
               </div>
               <span
-                className={`px-2 py-0.5 rounded text-[11.5px] font-mono font-bold ${
-                  contractCheck.valid
-                    ? 'bg-[#39B58A]/15 text-[#39B58A] border border-[#39B58A]/40'
-                    : 'bg-[#F59E0B]/15 text-[#F59E0B] border border-[#F59E0B]/40'
+                className={`px-2 py-0.5 rounded-md border text-[11px] font-mono font-bold whitespace-nowrap shrink-0 ${
+                  contractCheck.valid ? 'rg-badge-success' : 'rg-badge-warning'
                 }`}
               >
                 {contractCheck.valid
@@ -600,35 +598,35 @@ export default function RoadGuardDraftExportModal({
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-[12px] font-mono">
-              <div className="p-2 rounded bg-[#111D2E] border border-[#27384E]">
-                <span className="text-[#8FA3BA] block text-[11px]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[12px] font-mono">
+              <div className="p-2.5 rounded-lg bg-[var(--surface-raised)] border border-[var(--border)]">
+                <span className="text-[var(--text-muted)] block text-[10.5px] font-sans">
                   Số đỉnh UTM hợp lệ:
                 </span>
-                <strong className="text-[#E8EEF6]">
+                <strong className="text-[var(--foreground)]">
                   {draftBuildResult.pointCount || 0} điểm
                 </strong>
               </div>
-              <div className="p-2 rounded bg-[#111D2E] border border-[#27384E]">
-                <span className="text-[#8FA3BA] block text-[11px]">
+              <div className="p-2.5 rounded-lg bg-[var(--surface-raised)] border border-[var(--border)]">
+                <span className="text-[var(--text-muted)] block text-[10.5px] font-sans">
                   Chiều dài UTM (toOffsetMeters):
                 </span>
-                <strong className="text-[#22B7C9]">
+                <strong className="text-[var(--accent-ink)]">
                   {Number(draftBuildResult.utmLengthMeters || 0).toFixed(6)} m
                 </strong>
               </div>
-              <div className="p-2 rounded bg-[#111D2E] border border-[#27384E]">
-                <span className="text-[#8FA3BA] block text-[11px]">
+              <div className="p-2.5 rounded-lg bg-[var(--surface-raised)] border border-[var(--border)]">
+                <span className="text-[var(--text-muted)] block text-[10.5px] font-sans">
                   widthMeters / surveyWidth:
                 </span>
-                <strong className={hasValidSurveyWidth ? 'text-[#39B58A]' : 'text-[#EF4444]'}>
+                <strong className={hasValidSurveyWidth ? 'text-[var(--success)]' : 'text-[var(--danger)]'}>
                   {effectiveWidth != null ? `${effectiveWidth}m` : 'Chưa có dữ liệu'} / {hasValidSurveyWidth ? `${surveyWidthMeters}m` : 'Chưa có dữ liệu'}
                 </strong>
               </div>
             </div>
 
             {!contractCheck.valid && contractCheck.errors.length > 0 && (
-              <ul className="text-[12px] text-[#F59E0B] space-y-1 list-disc list-inside pt-1">
+              <ul className="text-[12px] text-[var(--warning)] space-y-1 list-disc list-inside pt-1">
                 {contractCheck.errors.map((err, i) => (
                   <li key={i}>{err}</li>
                 ))}
@@ -639,32 +637,32 @@ export default function RoadGuardDraftExportModal({
           {/* Pavement Layout Handoff Reference Box */}
           <div
             data-testid="pavement-layout-handoff-note"
-            className="p-3.5 rounded-md bg-[#17263C]/70 border border-[#27384E] space-y-2 text-[12px]"
+            className="p-3.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] space-y-2 text-[12px]"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-[#22B7C9] uppercase tracking-wider text-[11.5px]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-extrabold text-[var(--accent-ink)] uppercase tracking-wider text-[11px]">
                 Hướng dẫn chuyển thông số sang Pavement Layout (RoadGuard)
               </span>
-              <span className="font-mono text-[11px] text-[#A9B9CE]">
+              <span className="font-mono text-[11px] text-[var(--text-muted)]">
                 POST .../pavement-plans
               </span>
             </div>
-            <p className="text-[#C0CEDF] leading-relaxed">
-              Hợp đồng <code className="font-mono text-[#E8EEF6]">GeometryDraftInput</code> chỉ nhận dữ liệu hình học tim tuyến (<code className="font-mono">coordinates</code>, <code className="font-mono">widthProfile</code>, <code className="font-mono">surveyWidthMeters</code>). Bốn thông số thiết kế BTXM thuộc đối tượng <code className="font-mono text-[#E8EEF6]">layout</code> khi tạo <strong>Pavement Plan</strong> trên hệ thống RoadGuard chính — kỹ sư dùng bảng đối chiếu dưới đây (hoặc từ báo cáo Excel) để nhập lại ở màn hình <strong>Pavement Layout</strong> sau khi đã xác nhận tuyến:
+            <p className="text-[var(--text-secondary)] leading-relaxed">
+              Hợp đồng <code className="font-mono text-[var(--foreground)] font-semibold">GeometryDraftInput</code> chỉ nhận dữ liệu hình học tim tuyến (<code className="font-mono">coordinates</code>, <code className="font-mono">widthProfile</code>, <code className="font-mono">surveyWidthMeters</code>). Bốn thông số thiết kế BTXM thuộc đối tượng <code className="font-mono text-[var(--foreground)] font-semibold">layout</code> khi tạo <strong>Pavement Plan</strong> trên hệ thống RoadGuard chính — kỹ sư dùng bảng đối chiếu dưới đây (hoặc từ báo cáo Excel) để nhập lại ở màn hình <strong>Pavement Layout</strong> sau khi đã xác nhận tuyến:
             </p>
-            <div className="grid grid-cols-2 gap-2 pt-1 font-mono text-[11.5px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 font-mono text-[11.5px]">
               {PAVEMENT_DESIGN_FIELD_SPECS.map((spec) => {
                 const norm = normalizeRoadParams(roadParams)
                 const fState = norm.pavementDesign?.fields?.[spec.key]
                 return (
                   <div
                     key={spec.key}
-                    className="px-2.5 py-1.5 rounded bg-[#0B1220] border border-[#27384E] flex items-center justify-between gap-2"
+                    className="px-2.5 py-1.5 rounded-lg bg-[var(--surface-raised)] border border-[var(--border)] flex items-center justify-between gap-2"
                   >
-                    <span className="text-[#8FA3BA] truncate" title={spec.label}>
+                    <span className="text-[var(--text-muted)] truncate" title={spec.label}>
                       {spec.key}:
                     </span>
-                    <strong className="text-[#E8EEF6] shrink-0">
+                    <strong className="text-[var(--foreground)] shrink-0">
                       {fState?.isProvided && fState?.valid
                         ? `${fState.value} (${spec.unit})`
                         : 'null (Chưa có dữ liệu)'}
@@ -678,10 +676,10 @@ export default function RoadGuardDraftExportModal({
           {/* JSON Preview */}
           {draftBuildResult.draft && (
             <div className="space-y-1.5">
-              <div className="text-[12px] font-bold text-[#A9B9CE] uppercase">
+              <div className="text-[11.5px] font-extrabold text-[var(--text-secondary)] uppercase tracking-wider">
                 Xem trước Payload JSON (GeometryDraftInput):
               </div>
-              <pre className="p-3.5 rounded-md bg-[#0B1220] border border-[#27384E] text-[12px] font-mono text-[#E8EEF6] max-h-[220px] overflow-auto whitespace-pre-wrap">
+              <pre className="p-3.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-[11.5px] font-mono text-[var(--foreground)] max-h-[220px] overflow-auto whitespace-pre-wrap">
                 {JSON.stringify(draftBuildResult.draft, null, 2)}
               </pre>
             </div>
@@ -689,8 +687,8 @@ export default function RoadGuardDraftExportModal({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 bg-[#0B1220] border-t border-[#27384E] flex items-center justify-between gap-3">
-          <span className="text-[11.5px] text-[#8FA3BA]">
+        <div className="px-5 py-3 bg-[var(--surface-subtle)] border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <span className="text-[11.5px] text-[var(--text-muted)]">
             Tệp JSON độc lập dùng để nhập thủ công vào hệ thống RoadGuard chính.
           </span>
           <div className="flex items-center gap-2">
@@ -700,9 +698,9 @@ export default function RoadGuardDraftExportModal({
               onClick={handleCopyDraft}
               disabled={isExportBlocked}
               title={getExportBlockedReason() || undefined}
-              className="px-3.5 py-2 rounded-md bg-[#17263C] hover:bg-[#1E314D] disabled:opacity-50 border border-[#27384E] text-[12.5px] font-semibold text-[#E8EEF6] flex items-center gap-1.5 cursor-pointer"
+              className="rg-btn px-3.5 py-2 text-[12px]"
             >
-              {copied ? <Check className="w-4 h-4 text-[#39B58A]" /> : <Copy className="w-4 h-4 text-[#22B7C9]" />}
+              {copied ? <Check className="w-4 h-4 text-[var(--success)] shrink-0" /> : <Copy className="w-4 h-4 text-[var(--accent-ink)] shrink-0" />}
               <span>{copied ? 'Đã sao chép' : 'Sao chép JSON'}</span>
             </button>
             <button
@@ -711,9 +709,9 @@ export default function RoadGuardDraftExportModal({
               onClick={handleDownloadDraft}
               disabled={isExportBlocked}
               title={getExportBlockedReason() || undefined}
-              className="px-4 py-2 rounded-md bg-[#F06421] hover:bg-[#FF7635] disabled:opacity-50 text-white text-[12.5px] font-bold flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-lg [background:var(--cta-bg)] hover:[background:var(--cta-hover-bg)] disabled:opacity-50 text-[var(--cta-fg)] text-[12px] font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              <Download className="w-4 h-4" />
+              <Download className="w-4 h-4 shrink-0" />
               <span>Tải RoadGuard Draft (.json)</span>
             </button>
           </div>

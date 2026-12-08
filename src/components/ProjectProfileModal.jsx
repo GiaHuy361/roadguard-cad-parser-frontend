@@ -177,19 +177,23 @@ export default function ProjectProfileModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       data-testid="project-profile-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
     >
-      <div className="relative w-full max-w-4xl max-h-[90vh] bg-[#111D2E] border border-[#27384E] rounded-xl shadow-2xl flex flex-col overflow-hidden text-[#E8EEF6]">
+      <div className="relative w-full max-w-4xl max-h-[90vh] bg-[var(--surface-raised)] border border-[var(--border)] rounded-2xl shadow-[var(--shadow-floating)] flex flex-col overflow-hidden text-[var(--foreground)]">
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-[#27384E] bg-[#0B1220] flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5">
-            <Building2 className="w-5 h-5 text-[#F06421]" />
+        <div className="px-6 py-4 border-b border-[var(--border)] bg-[var(--surface-subtle)] flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[var(--accent-subtle)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent-ink)] shrink-0">
+              <Building2 className="w-5 h-5" />
+            </div>
             <div>
-              <h2 className="text-[15px] font-bold text-[#E8EEF6]">
-                Quản Lý Bộ Thông Số Dự Án (Project Profiles)
+              <h2 className="text-[15px] font-extrabold text-[var(--foreground)]">
+                Quản Lý Bộ Thông Số Dự Án
               </h2>
-              <p className="text-[11.5px] text-[#8FA3BA]">
+              <p className="text-[11.5px] text-[var(--text-secondary)]">
                 Khai báo thông số kỹ thuật chuẩn của dự án để tự điền và kiểm chứng bản vẽ DXF
               </p>
             </div>
@@ -197,36 +201,35 @@ export default function ProjectProfileModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-md text-[#8FA3BA] hover:text-[#E8EEF6] hover:bg-[#17263C] transition-colors"
+            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--foreground)] hover:bg-[var(--hover-bg)] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Modal Content: Split Pane */}
-        <div className="flex-1 flex overflow-hidden">
+        <div className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
           {/* Left Column: Project List */}
-          <div className="w-72 border-r border-[#27384E] bg-[#0B1220]/40 flex flex-col shrink-0">
-            <div className="p-3 border-b border-[#27384E] flex items-center justify-between">
-              <span className="text-[11.5px] font-bold uppercase tracking-wider text-[#8FA3BA]">
+          <div className="w-full md:w-72 border-b md:border-b-0 md:border-r border-[var(--border)] bg-[var(--surface-subtle)]/65 flex flex-col shrink-0 max-h-48 md:max-h-none">
+            <div className="p-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
                 Danh sách dự án ({profiles.length})
               </span>
               <button
                 type="button"
                 onClick={handleCreateNew}
-                className="flex items-center gap-1 px-2 py-1 rounded bg-[#F06421] hover:bg-[#FF7635] text-white text-[11px] font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg [background:var(--cta-bg)] hover:[background:var(--cta-hover-bg)] text-[var(--cta-fg)] text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-3.5 h-3.5 shrink-0" />
                 <span>Thêm</span>
               </button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-2 space-y-3">
-              {/* Group 1: Production / Custom Projects */}
               {profiles.filter((p) => !p.isTemplate).length > 0 && (
-                <div className="space-y-1">
-                  <div className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#8FA3BA]">
-                    📁 Hồ sơ dự án dùng thật
+                <div className="space-y-1.5">
+                  <div className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    Hồ sơ dự án dùng thật
                   </div>
                   {profiles
                     .filter((p) => !p.isTemplate)
@@ -237,38 +240,38 @@ export default function ProjectProfileModal({
                         <div
                           key={p.id}
                           onClick={() => handleSelectToEdit(p.id)}
-                          className={`p-2.5 rounded-lg border text-left cursor-pointer transition-all ${
+                          className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
                             isSelected
-                              ? 'bg-[#17263C] border-[#22B7C9] text-[#E8EEF6]'
-                              : 'bg-[#0B1220]/60 border-[#27384E] hover:bg-[#17263C]/50 text-[#C0CEDF]'
+                              ? 'bg-[var(--selected-bg)] border-[var(--selected-border)] text-[var(--foreground)]'
+                              : 'bg-[var(--surface-raised)] border-[var(--border)] hover:border-[var(--border-strong)] text-[var(--text-secondary)]'
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-1 mb-1">
-                            <span className="text-[11px] font-mono font-bold text-[#22B7C9] bg-[#22B7C9]/10 px-1.5 py-0.5 rounded border border-[#22B7C9]/30">
+                          <div className="flex items-center justify-between gap-1 mb-1 flex-wrap">
+                            <span className="text-[10.5px] font-mono font-bold px-1.5 py-0.5 rounded border rg-badge-info whitespace-nowrap shrink-0">
                               {p.code || 'DA'}
                             </span>
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1 flex-wrap">
                               {p.confirmedBy && p.confirmedAt ? (
-                                <span className="text-[9.5px] font-medium text-[#4ADE80] bg-[#22C55E]/10 px-1 py-0.2 rounded border border-[#22C55E]/30">
+                                <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded border rg-badge-success whitespace-nowrap shrink-0">
                                   Đã xác nhận
                                 </span>
                               ) : (
-                                <span className="text-[9.5px] font-medium text-[#8FA3BA] bg-[#111D2E] px-1 py-0.2 rounded border border-[#27384E]">
+                                <span className="text-[9.5px] font-semibold px-1.5 py-0.5 rounded border rg-badge-neutral whitespace-nowrap shrink-0">
                                   Chưa xác nhận
                                 </span>
                               )}
                               {isActive && (
-                                <span className="flex items-center gap-0.5 text-[9.5px] font-semibold text-[#4ADE80] bg-[#22C55E]/15 px-1 py-0.2 rounded border border-[#22C55E]/40">
-                                  <CheckCircle2 className="w-2.5 h-2.5" />
+                                <span className="inline-flex items-center gap-0.5 text-[9.5px] font-bold px-1.5 py-0.5 rounded border rg-badge-accent whitespace-nowrap shrink-0">
+                                  <CheckCircle2 className="w-2.5 h-2.5 shrink-0" />
                                   <span>Chọn</span>
                                 </span>
                               )}
                             </div>
                           </div>
-                          <div className="text-[12px] font-semibold truncate" title={p.name}>
+                          <div className="text-[12px] font-bold text-[var(--foreground)] truncate" title={p.name}>
                             {p.name}
                           </div>
-                          <div className="text-[10.5px] text-[#8FA3BA] truncate mt-0.5">
+                          <div className="text-[10.5px] text-[var(--text-muted)] font-mono truncate mt-0.5">
                             B={p.params?.roadWidth || '-'}m • Cọc={p.params?.segmentLength || '-'}m • Tấm={p.params?.slabLength || '-'}m
                           </div>
                         </div>
@@ -278,19 +281,19 @@ export default function ProjectProfileModal({
               )}
 
               {profiles.filter((p) => !p.isTemplate).length === 0 && (
-                <div className="p-3 text-center text-[11.5px] text-[#8FA3BA] leading-relaxed">
-                  Chưa có hồ sơ dự án nào. Bấm <strong>+ Thêm</strong> ở trên để tạo hồ sơ dự án thật.
+                <div className="p-3 text-center text-[11.5px] text-[var(--text-muted)] leading-relaxed">
+                  Chưa có hồ sơ dự án nào. Bấm <strong className="text-[var(--foreground)]">+ Thêm</strong> ở trên để tạo hồ sơ dự án thật.
                 </div>
               )}
             </div>
 
-            <div className="p-2 border-t border-[#27384E] bg-[#0B1220]/80">
+            <div className="p-2 border-t border-[var(--border)] bg-[var(--surface-subtle)]">
               <button
                 type="button"
                 onClick={handleResetDefaults}
-                className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded text-[11px] text-[#8FA3BA] hover:text-[#E8EEF6] hover:bg-[#17263C] transition-colors"
+                className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--foreground)] hover:bg-[var(--hover-bg)] transition-colors cursor-pointer"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                 <span>Khôi phục mặc định</span>
               </button>
             </div>
@@ -298,50 +301,50 @@ export default function ProjectProfileModal({
 
           {/* Right Column: Project Details & Parameters Editor */}
           {editingProfile ? (
-            <div className="flex-1 overflow-y-auto p-5 space-y-5">
+            <div className="flex-1 overflow-y-auto p-5 space-y-5 min-h-0">
               {/* Top Banner: Activation & Template status */}
-              <div className="flex items-center justify-between p-3 rounded-lg bg-[#0B1220] border border-[#27384E]">
-                <div>
-                  <div className="text-[13px] font-bold text-[#E8EEF6] flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)]">
+                <div className="min-w-0">
+                  <div className="text-[13px] font-bold text-[var(--foreground)] flex items-center gap-2 flex-wrap">
                     <span>{editingProfile.name}</span>
-                    <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#17263C] text-[#22B7C9] border border-[#27384E]">
+                    <span className="text-[11px] font-mono px-2 py-0.5 rounded-md border rg-badge-info whitespace-nowrap shrink-0">
                       {editingProfile.code}
                     </span>
                     {editingProfile.isTemplate ? (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/40">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md border rg-badge-warning whitespace-nowrap shrink-0">
                         Hồ sơ mẫu / kiểm thử
                       </span>
                     ) : editingProfile.confirmedBy && editingProfile.confirmedAt ? (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#22C55E]/15 text-[#4ADE80] border border-[#22C55E]/40">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md border rg-badge-success whitespace-nowrap shrink-0">
                         Đã xác nhận hồ sơ
                       </span>
                     ) : (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#17263C] text-[#8FA3BA] border border-[#27384E]">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md border rg-badge-neutral whitespace-nowrap shrink-0">
                         Chưa xác nhận
                       </span>
                     )}
                   </div>
-                  <div className="text-[11.5px] text-[#8FA3BA] mt-0.5">
+                  <div className="text-[11.5px] text-[var(--text-muted)] mt-1">
                     {editingProfile.confirmedBy && editingProfile.confirmedAt ? (
-                      <>Xác nhận bởi: <strong className="text-[#C0CEDF]">{editingProfile.confirmedBy}</strong> • Ngày: {editingProfile.confirmedAt}</>
+                      <>Xác nhận bởi: <strong className="text-[var(--foreground)]">{editingProfile.confirmedBy}</strong> • Ngày: {editingProfile.confirmedAt}</>
                     ) : (
-                      <span className="italic text-[#8FA3BA]">Chưa có thông tin xác nhận thực tế (Hồ sơ mới khởi tạo để trống)</span>
+                      <span className="italic">Chưa có thông tin xác nhận thực tế (Hồ sơ mới khởi tạo để trống)</span>
                     )}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   {editingProfile.id !== activeProjectId ? (
                     <button
                       type="button"
                       onClick={() => onSelectProject(editingProfile.id)}
-                      className="px-3 py-1.5 rounded-md bg-[#22B7C9] hover:bg-[#20A6B7] text-[#0B1220] font-bold text-[12px] cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg [background:var(--cta-bg)] hover:[background:var(--cta-hover-bg)] text-[var(--cta-fg)] font-bold text-[12px] cursor-pointer whitespace-nowrap"
                     >
                       Đặt làm dự án đang chọn
                     </button>
                   ) : (
-                    <span className="flex items-center gap-1 text-[12px] font-semibold text-[#4ADE80] bg-[#22C55E]/15 px-2.5 py-1 rounded border border-[#22C55E]/40">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span className="inline-flex items-center gap-1 text-[11.5px] font-bold px-2.5 py-1 rounded-lg border rg-badge-success whitespace-nowrap shrink-0">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                       <span>Đang chọn cho Studio</span>
                     </span>
                   )}
@@ -349,7 +352,7 @@ export default function ProjectProfileModal({
                     type="button"
                     onClick={handleDuplicate}
                     title="Nhân bản bộ thông số này để tạo dự án dùng thật"
-                    className="p-1.5 rounded border border-[#27384E] bg-[#17263C] text-[#A9B9CE] hover:text-[#E8EEF6] cursor-pointer"
+                    className="rg-btn p-1.5"
                   >
                     <Copy className="w-4 h-4" />
                   </button>
@@ -359,10 +362,10 @@ export default function ProjectProfileModal({
                       disabled={Boolean(editingProfile.isTemplate)}
                       onClick={() => handleDelete(editingProfile.id)}
                       title={editingProfile.isTemplate ? 'Không thể xóa hồ sơ mẫu hệ thống' : 'Xóa dự án này'}
-                      className={`p-1.5 rounded border ${
+                      className={`p-1.5 rounded-lg border transition-colors ${
                         editingProfile.isTemplate
-                          ? 'opacity-30 border-[#27384E] bg-[#17263C] text-[#7E92AA] cursor-not-allowed'
-                          : 'border-[#EF4444]/40 bg-[#EF4444]/10 text-[#FCA5A5] hover:bg-[#EF4444]/20 cursor-pointer'
+                          ? 'opacity-30 border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)] cursor-not-allowed'
+                          : 'rg-badge-danger hover:opacity-85 cursor-pointer'
                       }`}
                     >
                       <Trash2 className="w-4 h-4" />
@@ -372,23 +375,25 @@ export default function ProjectProfileModal({
               </div>
 
               {/* Dedicated Dossier Confirmation Section */}
-              <div className="p-3.5 rounded-lg bg-[#0B1220] border border-[#27384E] space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="text-[12px] font-bold text-[#A9B9CE] uppercase tracking-wider flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#22B7C9]" />
+              <div className="p-3.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-[11.5px] font-extrabold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-[var(--accent-ink)] shrink-0" />
                     <span>Xác nhận hồ sơ kỹ thuật dự án</span>
                   </div>
-                  <span className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${
-                    editingProfile.confirmedBy && editingProfile.confirmedAt
-                      ? 'bg-[#22C55E]/15 text-[#4ADE80] border-[#22C55E]/40'
-                      : 'bg-[#F59E0B]/15 text-[#FBBF24] border-[#F59E0B]/40'
-                  }`}>
+                  <span
+                    className={`text-[11px] font-bold px-2 py-0.5 rounded-md border whitespace-nowrap shrink-0 ${
+                      editingProfile.confirmedBy && editingProfile.confirmedAt
+                        ? 'rg-badge-success'
+                        : 'rg-badge-warning'
+                    }`}
+                  >
                     {editingProfile.confirmedBy && editingProfile.confirmedAt
                       ? `Đã xác nhận: ${editingProfile.confirmedBy} (${editingProfile.confirmedAt})`
                       : 'Chưa có xác nhận thực tế'}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#8FA3BA]">
+                <p className="text-[11px] text-[var(--text-muted)]">
                   Chỉ ghi người xác nhận và ngày xác nhận khi có thao tác xác nhận thực tế từ kỹ sư dự án.
                 </p>
                 <div className="flex items-center gap-2 pt-1">
@@ -398,7 +403,7 @@ export default function ProjectProfileModal({
                     placeholder="Họ tên kỹ sư / người xác nhận (ví dụ: KS. Nguyễn Văn A)"
                     value={engineerNameInput}
                     onChange={(e) => setEngineerNameInput(e.target.value)}
-                    className="flex-1 px-3 py-1.5 rounded-md bg-[#111D2E] border border-[#27384E] text-[12.5px] text-[#E8EEF6] focus:border-[#22B7C9] focus:outline-none"
+                    className="rg-field flex-1 text-[12.5px]"
                   />
                   <button
                     type="button"
@@ -417,10 +422,10 @@ export default function ProjectProfileModal({
                       onSaveProfiles(updatedList)
                       setHasChanges(false)
                     }}
-                    className={`px-3.5 py-1.5 rounded-md font-bold text-[12px] whitespace-nowrap transition-colors ${
+                    className={`px-3.5 py-2 rounded-lg font-bold text-[12px] whitespace-nowrap transition-all border ${
                       engineerNameInput.trim()
-                        ? 'bg-[#39B58A] hover:bg-[#2EA37A] text-[#0B1220] cursor-pointer'
-                        : 'bg-[#1E2E42] text-[#8FA3BA] cursor-not-allowed border border-[#27384E]'
+                        ? 'rg-badge-success hover:opacity-90 cursor-pointer'
+                        : 'bg-[var(--disabled-bg)] text-[var(--disabled-fg)] border-[var(--border)] cursor-not-allowed'
                     }`}
                   >
                     Xác nhận hồ sơ
@@ -430,35 +435,35 @@ export default function ProjectProfileModal({
 
               {/* General Project Metadata */}
               <div className="space-y-3">
-                <div className="text-[12px] font-bold text-[#A9B9CE] uppercase tracking-wider">
+                <div className="text-[11.5px] font-extrabold text-[var(--text-secondary)] uppercase tracking-wider">
                   Thông tin hồ sơ dự án
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[12px] font-medium text-[#C0CEDF]">Tên dự án</label>
+                    <label className="text-[12px] font-semibold text-[var(--text-secondary)]">Tên dự án</label>
                     <input
                       type="text"
                       value={editingProfile.name || ''}
                       onChange={(e) => handleMetaChange('name', e.target.value)}
-                      className="w-full px-3 py-1.5 rounded bg-[#0B1220] border border-[#27384E] text-[12.5px] text-[#E8EEF6] focus:border-[#22B7C9] focus:outline-none"
+                      className="rg-field w-full text-[12.5px]"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[12px] font-medium text-[#C0CEDF]">Mã dự án (Code)</label>
+                    <label className="text-[12px] font-semibold text-[var(--text-secondary)]">Mã dự án (Code)</label>
                     <input
                       type="text"
                       value={editingProfile.code || ''}
                       onChange={(e) => handleMetaChange('code', e.target.value)}
-                      className="w-full px-3 py-1.5 rounded bg-[#0B1220] border border-[#27384E] text-[12.5px] font-mono text-[#E8EEF6] focus:border-[#22B7C9] focus:outline-none"
+                      className="rg-field w-full font-mono text-[12.5px]"
                     />
                   </div>
-                  <div className="col-span-2 space-y-1">
-                    <label className="text-[12px] font-medium text-[#C0CEDF]">Mô tả phạm vi / Ghi chú</label>
+                  <div className="sm:col-span-2 space-y-1">
+                    <label className="text-[12px] font-semibold text-[var(--text-secondary)]">Mô tả phạm vi / Ghi chú</label>
                     <input
                       type="text"
                       value={editingProfile.description || ''}
                       onChange={(e) => handleMetaChange('description', e.target.value)}
-                      className="w-full px-3 py-1.5 rounded bg-[#0B1220] border border-[#27384E] text-[12.5px] text-[#E8EEF6] focus:border-[#22B7C9] focus:outline-none"
+                      className="rg-field w-full text-[12.5px]"
                     />
                   </div>
                 </div>
@@ -466,20 +471,20 @@ export default function ProjectProfileModal({
 
               {/* Section 3 Parameters */}
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="text-[12px] font-bold text-[#A9B9CE] uppercase tracking-wider">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-[11.5px] font-extrabold text-[var(--text-secondary)] uppercase tracking-wider">
                     Mục 3: Thông số hình học &amp; Tấm BTXM
                   </div>
-                  <span className="text-[11px] text-[#22B7C9] font-medium">
+                  <span className="text-[11px] text-[var(--accent-ink)] font-semibold">
                     Tự điền khi nạp DXF (nếu DXF thiếu)
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {SECTION_3_SPECS.map((spec) => (
                     <div key={spec.key} className="space-y-1">
-                      <label className="text-[12px] font-medium text-[#C0CEDF] flex items-center justify-between">
+                      <label className="text-[12px] font-semibold text-[var(--text-secondary)] flex items-center justify-between">
                         <span>{spec.label}</span>
-                        <span className="text-[#8FA3BA] font-mono text-[11px]">[{spec.unit}]</span>
+                        <span className="text-[var(--text-muted)] font-mono text-[11px]">[{spec.unit}]</span>
                       </label>
                       <input
                         type="number"
@@ -489,7 +494,7 @@ export default function ProjectProfileModal({
                         value={editingProfile.params?.[spec.key] ?? ''}
                         placeholder="Để trống nếu chưa xác nhận"
                         onChange={(e) => handleParamChange(spec.key, e.target.value)}
-                        className="w-full px-3 py-1.5 rounded bg-[#0B1220] border border-[#27384E] font-mono font-bold text-[13px] text-[#E8EEF6] focus:border-[#F06421] focus:outline-none"
+                        className="rg-field w-full font-mono font-bold text-[12.5px]"
                       />
                     </div>
                   ))}
@@ -498,12 +503,12 @@ export default function ProjectProfileModal({
 
               {/* Corridor Survey Width & CRS */}
               <div className="space-y-3">
-                <div className="text-[12px] font-bold text-[#A9B9CE] uppercase tracking-wider">
+                <div className="text-[11.5px] font-extrabold text-[var(--text-secondary)] uppercase tracking-wider">
                   Khảo sát &amp; Hệ quy chiếu VN-2000
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[12px] font-medium text-[#C0CEDF]">
+                    <label className="text-[12px] font-semibold text-[var(--text-secondary)]">
                       Bề rộng khảo sát mặc định (m)
                     </label>
                     <input
@@ -512,11 +517,11 @@ export default function ProjectProfileModal({
                       value={editingProfile.params?.surveyWidthMeters ?? ''}
                       placeholder="VD: 14.0"
                       onChange={(e) => handleParamChange('surveyWidthMeters', e.target.value)}
-                      className="w-full px-3 py-1.5 rounded bg-[#0B1220] border border-[#27384E] font-mono font-bold text-[13px] text-[#E8EEF6] focus:border-[#22B7C9] focus:outline-none"
+                      className="rg-field w-full font-mono font-bold text-[12.5px]"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[12px] font-medium text-[#C0CEDF]">
+                    <label className="text-[12px] font-semibold text-[var(--text-secondary)]">
                       Kinh tuyến trục L₀ (Độ)
                     </label>
                     <input
@@ -524,33 +529,35 @@ export default function ProjectProfileModal({
                       value={editingProfile.crs?.centralMeridian ?? '107.75'}
                       placeholder="VD: 107.75"
                       onChange={(e) => handleCrsChange('centralMeridian', e.target.value)}
-                      className="w-full px-3 py-1.5 rounded bg-[#0B1220] border border-[#27384E] font-mono text-[13px] text-[#E8EEF6] focus:border-[#22B7C9] focus:outline-none"
+                      className="rg-field w-full font-mono text-[12.5px]"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Information Note */}
-              <div className="p-3 rounded-lg bg-[#22B7C9]/10 border border-[#22B7C9]/30 flex items-start gap-2.5 text-[12px] text-[#A9B9CE]">
-                <Info className="w-4 h-4 text-[#22B7C9] shrink-0 mt-0.5" />
+              <div className="rg-alert rg-alert-info text-[12px]">
+                <Info className="w-4 h-4 shrink-0 mt-0.5" />
                 <div className="leading-relaxed">
-                  <strong className="text-[#E8EEF6] block">Quy tắc ưu tiên tự động điền:</strong>
-                  Khi nạp file DXF, hệ thống ưu tiên số đọc được có căn cứ rõ từ bản vẽ. Nếu DXF thiếu, các ô sẽ nhận giá trị của bộ thông số dự án này. Kỹ sư có thể chỉnh sửa cho từng bản vẽ cụ thể mà không làm thay đổi hồ sơ dự án gốc.
+                  <strong className="block">Quy tắc ưu tiên tự động điền:</strong>
+                  <span className="text-[var(--foreground)]">
+                    Khi nạp file DXF, hệ thống ưu tiên số đọc được có căn cứ rõ từ bản vẽ. Nếu DXF thiếu, các ô sẽ nhận giá trị của bộ thông số dự án này. Kỹ sư có thể chỉnh sửa cho từng bản vẽ cụ thể mà không làm thay đổi hồ sơ dự án gốc.
+                  </span>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-[#8FA3BA]">
+            <div className="flex-1 flex items-center justify-center p-6 text-[var(--text-muted)]">
               Chọn hoặc tạo dự án để chỉnh sửa thông số
             </div>
           )}
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-3 border-t border-[#27384E] bg-[#0B1220] flex items-center justify-between shrink-0">
-          <div className="text-[11.5px] text-[#8FA3BA]">
+        <div className="px-6 py-3 border-t border-[var(--border)] bg-[var(--surface-subtle)] flex items-center justify-between gap-3 shrink-0">
+          <div className="text-[11.5px] text-[var(--text-muted)]">
             {hasChanges ? (
-              <span className="text-[#FBBF24]">Có thay đổi chưa lưu</span>
+              <span className="text-[var(--warning)] font-semibold">Có thay đổi chưa lưu</span>
             ) : (
               <span>Dữ liệu đã được lưu trữ</span>
             )}
@@ -559,7 +566,7 @@ export default function ProjectProfileModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-1.5 rounded-md border border-[#27384E] bg-[#17263C] text-[#E8EEF6] text-[12.5px] font-semibold hover:bg-[#20324D] cursor-pointer"
+              className="rg-btn px-4 py-1.5 text-[12.5px]"
             >
               Đóng
             </button>
@@ -567,9 +574,9 @@ export default function ProjectProfileModal({
               type="button"
               onClick={handleSaveCurrent}
               disabled={!hasChanges}
-              className="px-4 py-1.5 rounded-md bg-[#F06421] hover:bg-[#FF7635] disabled:opacity-50 text-white text-[12.5px] font-semibold flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-1.5 rounded-lg [background:var(--cta-bg)] hover:[background:var(--cta-hover-bg)] disabled:opacity-50 text-[var(--cta-fg)] text-[12.5px] font-bold flex items-center gap-1.5 cursor-pointer"
             >
-              <Save className="w-4 h-4" />
+              <Save className="w-4 h-4 shrink-0" />
               <span>Lưu thay đổi</span>
             </button>
           </div>

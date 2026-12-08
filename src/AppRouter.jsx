@@ -6,17 +6,18 @@ import LandingPage from './landing/LandingPage'
 const StudioApp = lazy(() => import('./App.jsx'))
 
 const TITLES = {
-  landing: 'CAD & GIS STUDIO — Từ bản vẽ kỹ thuật đến dữ liệu không gian',
-  studio: 'CAD & GIS STUDIO — Không gian làm việc',
+  landing: 'HOÀNG HẢI — CAD & GIS STUDIO',
+  studio: 'CAD & GIS STUDIO — Không gian làm việc kỹ thuật',
 }
 
 function StudioFallback() {
   return (
     <div
       role="status"
-      className="w-full h-full flex items-center justify-center bg-[#0B1220] text-[#A9B9CE] text-[13px]"
+      className="w-full h-full flex flex-col items-center justify-center gap-3 bg-[var(--background)] text-[var(--text-secondary)] text-[13px]"
     >
-      Đang tải không gian làm việc…
+      <span className="w-5 h-5 rounded-full border-2 border-[var(--accent)] border-t-transparent animate-spin" />
+      <span>Đang tải không gian làm việc…</span>
     </div>
   )
 }

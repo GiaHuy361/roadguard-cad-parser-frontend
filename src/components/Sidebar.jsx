@@ -213,6 +213,7 @@ export default function Sidebar({
   const [projectProfiles, setProjectProfiles] = useState(() => loadProjectProfiles())
   const [activeProjectId, setActiveProjectId] = useState(() => getActiveProjectId())
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false)
+  const [showAdvancedCrs, setShowAdvancedCrs] = useState(false)
 
   const activeProject = useMemo(() => {
     if (!activeProjectId) return null
@@ -1285,78 +1286,78 @@ export default function Sidebar({
   if (collapsed) return null
 
   return (
-    <aside className="w-[340px] max-w-full h-full bg-[#111D2E] border-r border-[#27384E] flex flex-col select-none text-[#E8EEF6] shrink-0 z-20">
+    <aside className="w-[336px] max-w-full h-full bg-[var(--surface-raised)] border-r border-[var(--border)] flex flex-col select-none text-[var(--foreground)] shrink-0 z-20">
       {/* ── Panel Header ── */}
-      <div className="h-[42px] px-4 border-b border-[#27384E] bg-[#0B1220]/50 flex items-center justify-between shrink-0">
-        <h2 className="text-[12.5px] font-bold tracking-wider uppercase text-[#E8EEF6]">
-          Cấu Hình Dữ Liệu &amp; Tuyến
+      <div className="h-[40px] px-3.5 border-b border-[var(--border)] bg-[var(--surface-subtle)] flex items-center justify-between shrink-0">
+        <h2 className="text-[11.5px] font-extrabold tracking-wider uppercase text-[var(--foreground)]">
+          Thiết lập tuyến
         </h2>
         {setCollapsed && (
           <button
             type="button"
             onClick={() => setCollapsed(true)}
-            title="Thu gọn bảng Cấu hình dữ liệu & tuyến (Bên trái)"
-            aria-label="Thu gọn bảng Cấu hình dữ liệu & tuyến (Bên trái)"
-            className="flex items-center gap-1.5 px-2 py-1 rounded border border-[#27384E] bg-[#111D2E] text-[#A9B9CE] hover:text-[#E8EEF6] hover:bg-[#17263C] text-[11.5px] font-medium transition-colors cursor-pointer"
+            title="Thu gọn bảng thiết lập (Bên trái)"
+            aria-label="Thu gọn bảng thiết lập (Bên trái)"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--foreground)] hover:bg-[var(--hover-bg)] text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            <PanelLeftClose className="w-3.5 h-3.5 text-[#F06421]" />
+            <PanelLeftClose className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" />
             <span>Thu gọn</span>
           </button>
         )}
       </div>
 
-      {/* ── Scrollable Configuration Body ── */}
-      <div className="flex-1 overflow-y-auto divide-y divide-[#27384E]">
+      {/* ── Compact Zero-Scroll Friendly Body ── */}
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable] divide-y divide-[var(--border-subtle)]">
         {/* ── SECTION 1: DATA INPUT SOURCE ── */}
-        <section className="px-4 py-4 space-y-3">
-          <div className="text-[12px] font-bold text-[#A9B9CE] uppercase tracking-wider">
-            1. Nguồn dữ liệu đầu vào
+        <section className="px-3.5 py-3 space-y-2">
+          <div className="text-[11px] font-extrabold text-[var(--text-secondary)] uppercase tracking-wider">
+            1. Nguồn dữ liệu
           </div>
 
-          {/* Input Mode Segmented Switcher (CAD / VN-2000 / WGS-84 GeoJSON) */}
-          <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#0B1220] border border-[#27384E]">
+          {/* Input Mode Segmented Switcher */}
+          <div className="grid grid-cols-3 gap-1 p-0.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)]">
             <button
               type="button"
               onClick={() => handleSwitchInputMode('cad')}
               title="Nhập bản vẽ kỹ thuật AutoCAD (.DXF, .DWG)"
-              className={`w-full min-w-0 py-2 px-1 rounded-md text-[11.5px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              className={`w-full min-w-0 py-1.5 px-1 rounded-lg text-[11.5px] font-bold flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap ${
                 inputMode === 'cad'
-                  ? 'bg-[#17263C] text-[#E8EEF6] shadow-sm border border-[#2E435E]'
-                  : 'text-[#8FA3BA] hover:text-[#E8EEF6] hover:bg-[#111D2E]'
+                  ? '[background:var(--cta-bg)] text-[var(--cta-fg)] shadow-2xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--foreground)] hover:bg-[var(--hover-bg)]'
               }`}
             >
-              <FileCode2 className="w-3.5 h-3.5 text-[#F06421] shrink-0" />
+              <FileCode2 className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">CAD (.DXF)</span>
             </button>
             <button
               type="button"
               onClick={() => handleSwitchInputMode('coords')}
               title="Nhập danh sách tọa độ phẳng VN-2000 (X Bắc, Y Đông)"
-              className={`w-full min-w-0 py-2 px-1 rounded-md text-[11.5px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              className={`w-full min-w-0 py-1.5 px-1 rounded-lg text-[11.5px] font-bold flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap ${
                 inputMode === 'coords'
-                  ? 'bg-[#17263C] text-[#E8EEF6] shadow-sm border border-[#2E435E]'
-                  : 'text-[#8FA3BA] hover:text-[#E8EEF6] hover:bg-[#111D2E]'
+                  ? '[background:var(--cta-bg)] text-[var(--cta-fg)] shadow-2xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--foreground)] hover:bg-[var(--hover-bg)]'
               }`}
             >
-              <Navigation className="w-3.5 h-3.5 text-[#22B7C9] shrink-0" />
+              <Navigation className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">VN-2000</span>
             </button>
             <button
               type="button"
               onClick={() => handleSwitchInputMode('wgs84')}
-              title="Nhập GeoJSON RFC 7946 hoặc bảng tọa độ WGS-84 (Longitude, Latitude)"
-              className={`w-full min-w-0 py-2 px-1 rounded-md text-[11.5px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              title="Nhập GeoJSON hoặc bảng tọa độ WGS-84 (Lon, Lat)"
+              className={`w-full min-w-0 py-1.5 px-1 rounded-lg text-[11.5px] font-bold flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap ${
                 inputMode === 'wgs84'
-                  ? 'bg-[#17263C] text-[#E8EEF6] shadow-sm border border-[#2E435E]'
-                  : 'text-[#8FA3BA] hover:text-[#E8EEF6] hover:bg-[#111D2E]'
+                  ? '[background:var(--cta-bg)] text-[var(--cta-fg)] shadow-2xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--foreground)] hover:bg-[var(--hover-bg)]'
               }`}
             >
-              <Compass className="w-3.5 h-3.5 text-[#39B58A] shrink-0" />
+              <Compass className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">WGS-84</span>
             </button>
           </div>
 
-          {/* Mode A: CAD File Dropzone */}
+          {/* Mode A: Compact Horizontal CAD File Dropzone */}
           {inputMode === 'cad' ? (
             <div>
               <input
@@ -1372,30 +1373,34 @@ export default function Sidebar({
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`p-4 rounded-md border border-dashed text-center cursor-pointer transition-colors ${
+                  className={`px-3 py-2.5 rounded-xl border border-dashed flex items-center gap-3 cursor-pointer transition-colors ${
                     dragging
-                      ? 'border-[#F06421] bg-[#F06421]/10'
-                      : 'border-[#27384E] hover:border-[#22B7C9] bg-[#0B1220]/70 hover:bg-[#0B1220]'
+                      ? 'border-[var(--accent)] bg-[var(--accent-subtle)]'
+                      : 'border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface-subtle)] hover:bg-[var(--hover-bg)]'
                   }`}
                 >
-                  <Upload className="w-5 h-5 text-[#F06421] mx-auto mb-1.5" />
-                  <div className="text-[13px] font-semibold text-[#E8EEF6]">
-                    Chọn hoặc kéo thả tệp <span className="text-[#F06421]">.DXF</span>
+                  <div className="w-8 h-8 rounded-lg bg-[var(--accent-subtle)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent-ink)] shrink-0">
+                    <Upload className="w-4 h-4" />
                   </div>
-                  <div className="mt-1 text-[12px] text-[#8FA3BA]">
-                    Hỗ trợ LWPOLYLINE, POLYLINE, LINE, ARC, SPLINE
+                  <div className="min-w-0">
+                    <div className="text-[12px] font-bold text-[var(--foreground)]">
+                      Chọn hoặc kéo thả tệp <span className="text-[var(--accent-ink)]">.DXF</span>
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)] truncate">
+                      AutoCAD DXF / DWG
+                    </div>
                   </div>
                 </div>
               ) : (
-                <div className="px-3 py-2.5 rounded-md bg-[#0B1220] border border-[#27384E] flex items-center justify-between gap-2.5">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <FileCode2 className="w-4 h-4 text-[#39B58A] shrink-0" />
+                <div className="px-3 py-2 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <FileCode2 className="w-4 h-4 text-[var(--success)] shrink-0" />
                     <div className="min-w-0">
-                      <div className="text-[13px] font-bold font-mono text-[#E8EEF6] truncate">
+                      <div className="text-[12px] font-bold font-mono text-[var(--foreground)] truncate">
                         {file.name}
                       </div>
-                      <div className="text-[12px] text-[#8FA3BA] font-mono tabular-nums">
-                        {(file.size / (1024 * 1024)).toFixed(2)} MB • AutoCAD DXF
+                      <div className="text-[11px] text-[var(--text-muted)] font-mono tabular-nums">
+                        {(file.size / (1024 * 1024)).toFixed(2)} MB
                       </div>
                     </div>
                   </div>
@@ -1403,16 +1408,15 @@ export default function Sidebar({
                     type="button"
                     onClick={handleRemoveFile}
                     title="Gỡ bản vẽ"
-                    className="p-1.5 rounded text-[#8FA3BA] hover:text-[#EF4444] hover:bg-[#17263C] transition-colors cursor-pointer"
+                    className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger-subtle)] transition-colors cursor-pointer shrink-0"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
               )}
 
-              {/* Candidate Centerline Layer Selector Popover */}
               {candidateLayers.length > 0 && (
-                <div className="mt-2.5">
+                <div className="mt-2">
                   <CandidateLayerSelect
                     candidateLayers={candidateLayers}
                     activeCenterlineLayer={activeCenterlineLayer}
@@ -1426,59 +1430,52 @@ export default function Sidebar({
               )}
             </div>
           ) : inputMode === 'coords' ? (
-            /* Mode B: Manual VN-2000 Coordinates Input */
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-[12.5px] text-[#A9B9CE]">
-                <span>Danh sách tọa độ (mỗi điểm 1 dòng):</span>
-                <span className="font-mono text-[#22B7C9] tabular-nums font-semibold">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[11.5px] text-[var(--text-secondary)]">
+                <span>Tọa độ (X Bắc, Y Đông):</span>
+                <span className="font-mono text-[var(--accent-ink)] tabular-nums font-bold">
                   {parsedCoordCount} điểm
                 </span>
               </div>
               <textarea
-                rows={4}
+                rows={3}
                 value={coordsText}
                 onChange={(e) => setCoordsText(e.target.value)}
-                placeholder={
-                  'Ví dụ (X Bắc, Y Đông):\n1203568.50, 597842.10\n1203615.20, 597890.40\n1203680.00, 597955.80'
-                }
-                className="w-full p-2.5 rounded-md bg-[#0B1220] border border-[#27384E] focus:border-[#22B7C9] focus:outline-none text-[13px] font-mono tabular-nums text-[#E8EEF6] placeholder-[#7E92AA]/70 resize-y leading-relaxed select-text"
+                placeholder={'1203568.50, 597842.10\n1203615.20, 597890.40'}
+                className="rg-field w-full font-mono tabular-nums text-[12px] resize-y leading-relaxed select-text"
               />
-              <div className="flex items-center justify-between gap-2 text-[12px] text-[#8FA3BA]">
-                <span>Phân tách bằng dấu phẩy, tab hoặc khoảng trắng (hỗ trợ X Y hoặc X Y Z).</span>
-              </div>
             </div>
           ) : null}
 
           {inputMode === 'wgs84' && (
-            <div className="space-y-2.5">
-              {/* Sub-mode switcher: GeoJSON vs Lon/Lat Table */}
-              <div className="grid grid-cols-2 gap-1 p-0.5 rounded bg-[#0B1220] border border-[#27384E] text-[11.5px]">
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] text-[11px]">
                 <button
                   type="button"
                   onClick={() => setWgs84SubMode('geojson')}
-                  className={`py-1 px-2 rounded font-semibold cursor-pointer ${
+                  className={`py-1 px-2 rounded-md font-bold cursor-pointer transition-colors ${
                     wgs84SubMode === 'geojson'
-                      ? 'bg-[#17263C] text-[#39B58A]'
-                      : 'text-[#8FA3BA] hover:text-[#E8EEF6]'
+                      ? 'bg-[var(--surface-raised)] text-[var(--accent-ink)] shadow-2xs border border-[var(--border)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--foreground)] border border-transparent'
                   }`}
                 >
-                  Tệp / Chuỗi GeoJSON
+                  GeoJSON
                 </button>
                 <button
                   type="button"
                   onClick={() => setWgs84SubMode('coords')}
-                  className={`py-1 px-2 rounded font-semibold cursor-pointer ${
+                  className={`py-1 px-2 rounded-md font-bold cursor-pointer transition-colors ${
                     wgs84SubMode === 'coords'
-                      ? 'bg-[#17263C] text-[#22B7C9]'
-                      : 'text-[#8FA3BA] hover:text-[#E8EEF6]'
+                      ? 'bg-[var(--surface-raised)] text-[var(--accent-ink)] shadow-2xs border border-[var(--border)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--foreground)] border border-transparent'
                   }`}
                 >
-                  Bảng Tọa Độ (Lon, Lat)
+                  Lon, Lat
                 </button>
               </div>
 
               {wgs84SubMode === 'geojson' ? (
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <input
                     ref={geoJsonFileInputRef}
                     type="file"
@@ -1486,76 +1483,59 @@ export default function Sidebar({
                     onChange={handleGeoJsonFileSelect}
                     className="hidden"
                   />
-                  <div className="flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => geoJsonFileInputRef.current?.click()}
-                      className="px-2.5 py-1.5 rounded bg-[#17263C] hover:bg-[#1E314D] border border-[#27384E] text-[12px] font-semibold text-[#E8EEF6] flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Upload className="w-3.5 h-3.5 text-[#39B58A]" />
-                      <span>
-                        {wgs84FileName
-                          ? `Tệp: ${wgs84FileName}`
-                          : 'Chọn tệp .geojson / .json'}
-                      </span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => geoJsonFileInputRef.current?.click()}
+                    className="rg-btn w-full justify-start text-[11.5px]"
+                  >
+                    <Upload className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" />
+                    <span className="truncate">
+                      {wgs84FileName ? `Tệp: ${wgs84FileName}` : 'Chọn tệp .geojson / .json'}
+                    </span>
+                  </button>
                   <textarea
-                    rows={4}
+                    rows={3}
                     value={wgs84Text}
                     onChange={(e) => setWgs84Text(e.target.value)}
-                    placeholder='Dán nội dung GeoJSON (FeatureCollection / Feature / LineString chuẩn WGS-84 [lon, lat])...'
-                    className="w-full p-2.5 rounded-md bg-[#0B1220] border border-[#27384E] focus:border-[#39B58A] focus:outline-none text-[12px] font-mono text-[#E8EEF6] resize-y select-text"
+                    placeholder="Dán nội dung GeoJSON (WGS-84)..."
+                    className="rg-field w-full font-mono text-[11.5px] resize-y select-text"
                   />
                 </div>
               ) : (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <select
-                      value={wgs84AxisOrder}
-                      onChange={(e) => setWgs84AxisOrder(e.target.value)}
-                      className="px-2 py-1 rounded bg-[#0B1220] border border-[#27384E] text-[12px] text-[#E8EEF6]"
-                    >
-                      <option value="LON_LAT">Thứ tự: Kinh độ (Lon), Vĩ độ (Lat)</option>
-                      <option value="LAT_LON">Thứ tự: Vĩ độ (Lat), Kinh độ (Lon)</option>
-                    </select>
-                  </div>
+                <div className="space-y-1.5">
+                  <select
+                    value={wgs84AxisOrder}
+                    onChange={(e) => setWgs84AxisOrder(e.target.value)}
+                    className="rg-field w-full text-[11.5px] cursor-pointer"
+                  >
+                    <option value="LON_LAT">Thứ tự: Kinh độ (Lon), Vĩ độ (Lat)</option>
+                    <option value="LAT_LON">Thứ tự: Vĩ độ (Lat), Kinh độ (Lon)</option>
+                  </select>
                   <textarea
-                    rows={4}
+                    rows={3}
                     value={wgs84Text}
                     onChange={(e) => setWgs84Text(e.target.value)}
-                    placeholder={
-                      'Ví dụ (Longitude, Latitude):\n106.660172, 10.762622\n106.661200, 10.762622\n106.661200, 10.763450'
-                    }
-                    className="w-full p-2.5 rounded-md bg-[#0B1220] border border-[#27384E] focus:border-[#22B7C9] focus:outline-none text-[12.5px] font-mono text-[#E8EEF6] resize-y select-text"
+                    placeholder={'106.660172, 10.762622\n106.661200, 10.762622'}
+                    className="rg-field w-full font-mono text-[12px] resize-y select-text"
                   />
                 </div>
               )}
 
-              {/* Geometry Inspection & Multiple LineString Selector */}
               {wgs84ImportInspection && (
-                <div className="p-2.5 rounded-md bg-[#0B1220] border border-[#27384E] space-y-2 text-[12px]">
+                <div className="p-2 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] space-y-1.5 text-[11.5px]">
                   {!wgs84ImportInspection.valid ? (
                     <div className="space-y-2">
-                      <div className="flex items-start gap-2 text-[#EF4444]">
-                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                      <div className="flex items-start gap-2 text-[var(--danger)]">
+                        <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                         <span>{wgs84ImportInspection.error}</span>
                       </div>
                       {singleGpsPointCandidate && (
                         <div
                           data-testid="single-gps-lookup-callout"
-                          className="p-2 rounded bg-[#17263C]/80 border border-[#22B7C9]/40 space-y-1.5 text-[11.5px] text-[#C0CEDF]"
+                          className="p-2 rounded-lg bg-[var(--surface-raised)] border border-[var(--info-border)] space-y-1.5 text-[11px] text-[var(--text-secondary)]"
                         >
-                          <div className="font-semibold text-[#22B7C9]">
-                            Chỉ muốn đối chiếu 1 điểm GPS?
-                          </div>
-                          <div className="leading-snug text-[#A9B9CE]">
-                            Dựng tuyến cần tối thiểu 2 điểm. Để xem vị trí tham khảo của điểm{' '}
-                            <span className="font-mono text-[#E8EEF6]">
-                              Lon {singleGpsPointCandidate.lon.toFixed(7)}°, Lat{' '}
-                              {singleGpsPointCandidate.lat.toFixed(7)}°
-                            </span>{' '}
-                            (không tạo tuyến mới, không đổi CRS):
+                          <div className="font-bold text-[var(--info)]">
+                            Đối chiếu 1 điểm GPS ({singleGpsPointCandidate.lon.toFixed(6)}°, {singleGpsPointCandidate.lat.toFixed(6)}°)
                           </div>
                           <button
                             type="button"
@@ -1568,9 +1548,9 @@ export default function Sidebar({
                                 })
                               )
                             }}
-                            className="w-full py-1.5 px-2.5 rounded bg-[#22B7C9]/20 hover:bg-[#22B7C9]/30 border border-[#22B7C9]/50 text-[#22B7C9] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                            className="w-full py-1.5 px-2 rounded-lg border rg-badge-info font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                           >
-                            <Compass className="w-3.5 h-3.5" />
+                            <Compass className="w-3.5 h-3.5 shrink-0" />
                             <span>Xem điểm GPS trên bản đồ</span>
                           </button>
                         </div>
@@ -1578,47 +1558,30 @@ export default function Sidebar({
                     </div>
                   ) : (
                     <>
-                      <div className="flex items-center justify-between text-[#A9B9CE]">
-                        <span>Hình học nhận diện:</span>
-                        <span className="font-mono text-[#39B58A] font-semibold">
-                          LineString: {wgs84ImportInspection.summary.lineStringCount} | Polygon:{' '}
-                          {wgs84ImportInspection.summary.polygonCount} | Point:{' '}
-                          {wgs84ImportInspection.summary.pointCount}
+                      <div className="flex items-center justify-between gap-2 text-[var(--text-secondary)]">
+                        <span>Nhận diện:</span>
+                        <span className="font-mono text-[var(--success)] font-bold">
+                          Line: {wgs84ImportInspection.summary.lineStringCount} · Poly: {wgs84ImportInspection.summary.polygonCount} · Pt: {wgs84ImportInspection.summary.pointCount}
                         </span>
                       </div>
-
                       {wgs84ImportInspection.lineStringCandidates?.length > 1 && (
-                        <div className="space-y-1 pt-1 border-t border-[#27384E]">
-                          <label className="block text-[11.5px] font-semibold text-[#22B7C9]">
-                            Chọn LineString làm tim tuyến chính:
-                          </label>
-                          <select
-                            value={
-                              selectedWgs84CandidateId ||
-                              wgs84ImportInspection.lineStringCandidates[0]?.id
-                            }
-                            onChange={(e) => {
-                              setSelectedWgs84CandidateId(e.target.value)
-                              handleSubmitWgs84(e.target.value)
-                            }}
-                            className="w-full px-2.5 py-1.5 rounded bg-[#111D2E] border border-[#27384E] text-[12px] text-[#E8EEF6]"
-                          >
-                            {wgs84ImportInspection.lineStringCandidates.map(
-                              (cand) => (
-                                <option key={cand.id} value={cand.id}>
-                                  {cand.name} ({cand.vertexCount} đỉnh •{' '}
-                                  {cand.lengthMeters} m)
-                                </option>
-                              )
-                            )}
-                          </select>
-                        </div>
-                      )}
-
-                      {wgs84ImportInspection.summary.lineStringCount === 0 && (
-                        <div className="p-2 rounded bg-[#F59E0B]/15 border border-[#F59E0B]/50 text-[#F59E0B] text-[11.5px] leading-snug">
-                          Tệp GeoJSON chỉ chứa Polygon/Point, không có LineString tim tuyến. Hệ thống giữ nguyên Polygon/Point trên bản đồ và không tự động biến Polygon thành tim tuyến.
-                        </div>
+                        <select
+                          value={
+                            selectedWgs84CandidateId ||
+                            wgs84ImportInspection.lineStringCandidates[0]?.id
+                          }
+                          onChange={(e) => {
+                            setSelectedWgs84CandidateId(e.target.value)
+                            handleSubmitWgs84(e.target.value)
+                          }}
+                          className="rg-field w-full text-[11.5px] cursor-pointer"
+                        >
+                          {wgs84ImportInspection.lineStringCandidates.map((cand) => (
+                            <option key={cand.id} value={cand.id}>
+                              {cand.name} ({cand.vertexCount} đỉnh · {cand.lengthMeters}m)
+                            </option>
+                          ))}
+                        </select>
                       )}
                     </>
                   )}
@@ -1628,99 +1591,62 @@ export default function Sidebar({
           )}
         </section>
 
-        {/* ── SECTION 2: VN-2000 GEODETIC CRS CONFIGURATION ── */}
-        <section className="px-4 py-4 space-y-3">
-          <div className="text-[12px] font-bold text-[#A9B9CE] uppercase tracking-wider">
-            2. Hệ quy chiếu VN-2000
+        {/* ── SECTION 2: VN-2000 GEODETIC CRS CONFIGURATION (COMPACT) ── */}
+        <section className="px-3.5 py-3 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-extrabold text-[var(--text-secondary)] uppercase tracking-wider">
+              2. Hệ tọa độ VN-2000
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowAdvancedCrs((v) => !v)}
+              className="text-[11px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer whitespace-nowrap"
+            >
+              {showAdvancedCrs || axisAmbiguityAlert ? 'Ẩn nâng cao' : 'Trục X/Y'}
+            </button>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-[12.5px] font-medium text-[#C0CEDF]">
-              Tra cứu nhanh theo khu vực (Tham khảo):
-            </label>
-            {/* CRS Lifecycle Status Banner */}
-            {crsLifecycleState === 'UNCONFIGURED' ? (
-              <div className="p-2.5 rounded-lg border border-[#F59E0B]/50 bg-[#F59E0B]/10 flex items-start gap-2 text-[12px] text-[#FDE68A] leading-snug">
-                <AlertTriangle className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
-                <div>
-                  <strong className="text-[#F59E0B] block">Chưa xác định hệ tọa độ VN-2000 (L₀)</strong>
-                  Vui lòng chọn khu vực hoặc nhập kinh tuyến trục L₀ để định vị bản vẽ và kích hoạt xuất dữ liệu.
-                </div>
-              </div>
-            ) : crsLifecycleState === 'INVALID_CONFIG' ? (
-              <div className="p-2.5 rounded-lg border border-[#EF4444]/50 bg-[#EF4444]/10 flex items-start gap-2 text-[12px] text-[#FCA5A5] leading-snug">
-                <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0 mt-0.5" />
-                <div>
-                  <strong className="text-[#EF4444] block">Tham số CRS không hợp lệ</strong>
-                  Kinh tuyến trục L₀ phải từ 100° đến 112°. Hệ số tỉ lệ k₀ phải là số dương hợp lệ.
-                </div>
-              </div>
-            ) : crsLifecycleState === 'STALE' ? (
-              <div
-                data-crs-status="STALE"
-                className="p-2.5 rounded-lg border border-[#F59E0B]/50 bg-[#F59E0B]/10 flex items-start gap-2 text-[12px] text-[#FDE68A] leading-snug"
-              >
-                <AlertTriangle className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
-                <div className="space-y-0.5">
-                  <strong className="text-[#F59E0B] block">CRS chưa áp dụng (STALE)</strong>
-                  <div>
-                    Đang áp dụng trên bản đồ:{' '}
-                    <span className="font-mono font-semibold">
-                      L₀ = {Number(appliedCrsConfig?.cm).toFixed(2)}°, k₀ = {Number(appliedCrsConfig?.k0).toFixed(4)}
-                    </span>
-                    .
-                  </div>
-                  <div>
-                    Đã chọn{' '}
-                    <span className="font-mono font-semibold">
-                      L₀ = {selectedCm}°, k₀ = {scaleFactor}
-                    </span>{' '}
-                    — bấm <strong>Phân tích lại</strong> để dựng lại tuyến theo CRS mới.
-                  </div>
-                </div>
-              </div>
-            ) : crsLifecycleState === 'ANALYZING' ? (
-              <div
-                data-crs-status="ANALYZING"
-                className="p-2.5 rounded-lg border border-[#3B82F6]/50 bg-[#3B82F6]/10 flex items-center gap-2 text-[12px] text-[#93C5FD]"
-              >
-                <Loader2 className="w-4 h-4 animate-spin text-[#3B82F6] shrink-0" />
-                <span>
-                  {isCrsStale
-                    ? `CRS chưa áp dụng — Đang dựng lại tuyến theo L₀ = ${selectedCm}°, k₀ = ${scaleFactor}…`
-                    : 'Đang phân tích hình học & chiếu tọa độ VN-2000…'}
-                </span>
-              </div>
-            ) : (
-              <div
-                data-crs-status="VALID_APPLIED"
-                className="p-2.5 rounded-lg border border-[#39B58A]/40 bg-[#39B58A]/10 flex items-center justify-between text-[12px] text-[#A7F3D0]"
-              >
-                <span className="flex items-center gap-1.5 font-medium">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#39B58A]" />
-                  <span>VN-2000: L₀ = {selectedCm}°, k₀ = {scaleFactor}</span>
-                </span>
-                <span className="text-[10.5px] font-mono text-[#39B58A] bg-[#39B58A]/20 px-2 py-0.5 rounded font-bold uppercase tracking-wider whitespace-nowrap shrink-0">
-                  {appliedCrsConfig ? 'ĐÃ ÁP DỤNG' : 'MẶC ĐỊNH'}
-                </span>
-              </div>
-            )}
-            <CrsPresetSelect
-              selectedPresetId={selectedPresetId}
-              selectedCm={selectedCm}
-              scaleFactor={scaleFactor}
-              onSelectPreset={handlePresetChange}
-              disabled={loading}
-            />
-            <p className="text-[11.5px] text-[#A9B9CE] leading-snug bg-[#0B1220]/70 border border-[#27384E]/80 rounded-md px-2.5 py-1.5">
-              {VN2000_SURVEY_PRIORITY_GUIDANCE}
-            </p>
-          </div>
+          {/* Only show alert banner when CRS needs attention (keep status attr in DOM when valid) */}
+          {crsLifecycleState === 'UNCONFIGURED' ? (
+            <div className="rg-alert rg-alert-warn text-[11px] py-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <span>Chưa chọn kinh tuyến trục L₀.</span>
+            </div>
+          ) : crsLifecycleState === 'INVALID_CONFIG' ? (
+            <div className="rg-alert rg-alert-error text-[11px] py-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <span>L₀ phải từ 100° đến 112° và k₀ &gt; 0.</span>
+            </div>
+          ) : crsLifecycleState === 'STALE' ? (
+            <div data-crs-status="STALE" className="rg-alert rg-alert-warn text-[11px] py-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <span>
+                CRS đã đổi (L₀={selectedCm}°, k₀={scaleFactor}) — bấm <strong>Phân tích lại</strong> để cập nhật.
+              </span>
+            </div>
+          ) : crsLifecycleState === 'ANALYZING' ? (
+            <div data-crs-status="ANALYZING" className="rg-alert rg-alert-info text-[11px] py-1.5 items-center">
+              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+              <span>Đang phân tích &amp; chuyển đổi VN-2000…</span>
+            </div>
+          ) : (
+            <span data-crs-status="VALID_APPLIED" className="sr-only">
+              VN-2000: L₀ = {selectedCm}°, k₀ = {scaleFactor}
+            </span>
+          )}
 
-          <div className="grid grid-cols-2 gap-3">
+          <CrsPresetSelect
+            selectedPresetId={selectedPresetId}
+            selectedCm={selectedCm}
+            scaleFactor={scaleFactor}
+            onSelectPreset={handlePresetChange}
+            disabled={loading}
+          />
+
+          <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-[12.5px] font-medium text-[#C0CEDF] mb-1">
-                Kinh tuyến trục L₀ (°)
+              <label className="block text-[11px] font-semibold text-[var(--text-muted)] mb-0.5">
+                Kinh tuyến L₀ (°)
               </label>
               <input
                 id="input-central-meridian"
@@ -1735,13 +1661,13 @@ export default function Sidebar({
                   setSelectedCm(e.target.value)
                   setSelectedPresetId('custom')
                 }}
-                className="w-full px-3 py-2 rounded-md bg-[#0B1220] border border-[#27384E] text-[13px] font-mono font-bold tabular-nums text-[#E8EEF6] focus:outline-none focus:border-[#22B7C9]"
+                className="rg-field w-full py-1.5 font-mono font-bold tabular-nums text-[12px]"
               />
             </div>
 
             <div>
-              <label className="block text-[12.5px] font-medium text-[#C0CEDF] mb-1">
-                Múi chiếu (Scale k₀)
+              <label className="block text-[11px] font-semibold text-[var(--text-muted)] mb-0.5">
+                Múi chiếu (k₀)
               </label>
               <select
                 value={scaleFactor}
@@ -1750,7 +1676,7 @@ export default function Sidebar({
                   setScaleFactor(e.target.value)
                   setSelectedPresetId('custom')
                 }}
-                className="w-full px-2.5 py-2 rounded-md bg-[#0B1220] border border-[#27384E] text-[12.5px] font-medium text-[#E8EEF6] focus:outline-none focus:border-[#22B7C9] cursor-pointer"
+                className="rg-field w-full py-1.5 text-[11.5px] font-medium cursor-pointer"
               >
                 <option value="0.9999">Múi 3° (0.9999)</option>
                 <option value="0.9996">Múi 6° (0.9996)</option>
@@ -1758,58 +1684,57 @@ export default function Sidebar({
             </div>
           </div>
 
-          {/* Axis Order Selector */}
-          <div>
-            <label className="block text-[12.5px] font-medium text-[#C0CEDF] mb-1">
-              Quy ước thứ tự trục tọa độ:
-            </label>
-            <select
-              value={axisOrder}
-              onChange={(e) => {
-                handleCrsParamChange()
-                setAxisOrder(e.target.value)
-                setAxisAmbiguityAlert(null)
-              }}
-              className="w-full px-3 py-2 rounded-md bg-[#0B1220] border border-[#27384E] text-[12.5px] text-[#E8EEF6] focus:outline-none focus:border-[#22B7C9] cursor-pointer"
-            >
-              <option value="AUTO">
-                Tự động (AUTO – Kiểm tra độ tin cậy)
-              </option>
-              <option value="VN2000_XY">
-                Chuẩn Trắc địa VN: X = Bắc, Y = Đông
-              </option>
-              <option value="CAD_EN">
-                Chuẩn Bản vẽ CAD: E = Đông, N = Bắc
-              </option>
-            </select>
-          </div>
+          {/* Collapsible Axis Order & Guidance (keeps main view clutter-free) */}
+          {(showAdvancedCrs || axisAmbiguityAlert || axisOrder !== 'AUTO') && (
+            <div className="pt-1 space-y-2">
+              <div>
+                <label className="block text-[11px] font-semibold text-[var(--text-muted)] mb-0.5">
+                  Thứ tự trục tọa độ
+                </label>
+                <select
+                  value={axisOrder}
+                  onChange={(e) => {
+                    handleCrsParamChange()
+                    setAxisOrder(e.target.value)
+                    setAxisAmbiguityAlert(null)
+                  }}
+                  className="rg-field w-full py-1.5 text-[11.5px] cursor-pointer"
+                >
+                  <option value="AUTO">Tự động (AUTO)</option>
+                  <option value="VN2000_XY">Trắc địa VN: X = Bắc, Y = Đông</option>
+                  <option value="CAD_EN">Bản vẽ CAD: E = Đông, N = Bắc</option>
+                </select>
+              </div>
+              <p className="text-[10.5px] text-[var(--text-muted)] leading-snug">
+                {VN2000_SURVEY_PRIORITY_GUIDANCE}
+              </p>
+            </div>
+          )}
 
           {/* Axis Ambiguity Confirmation Box */}
           {axisAmbiguityAlert && (
-            <div className="p-3 rounded-md bg-[#F59E0B]/15 border border-[#F59E0B]/60 space-y-2">
+            <div className="rg-alert rg-alert-warn flex-col space-y-2">
               <div className="flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
-                <div className="text-[12.5px] text-[#E8EEF6] leading-snug">
-                  <strong className="text-[#F59E0B] block mb-0.5">
-                    Cần xác nhận quy ước trục X/Y:
-                  </strong>
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="text-[11.5px] text-[var(--foreground)] leading-snug">
+                  <strong className="text-[var(--warning)] block mb-0.5">Xác nhận trục X/Y:</strong>
                   {axisAmbiguityAlert}
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-1.5 w-full">
                 <button
                   type="button"
                   onClick={() => handleSubmitCoords('VN2000_XY')}
-                  className="py-1.5 px-2 rounded bg-[#22B7C9] text-[#0B1220] font-bold text-[12px] cursor-pointer"
+                  className="py-1.5 px-2 rounded-lg [background:var(--cta-bg)] text-[var(--cta-fg)] font-bold text-[11px] cursor-pointer"
                 >
-                  Dùng X=Bắc, Y=Đông
+                  X=Bắc, Y=Đông
                 </button>
                 <button
                   type="button"
                   onClick={() => handleSubmitCoords('CAD_EN')}
-                  className="py-1.5 px-2 rounded bg-[#17263C] text-[#E8EEF6] border border-[#27384E] font-semibold text-[12px] cursor-pointer"
+                  className="rg-btn py-1.5 px-2 text-[11px]"
                 >
-                  Dùng E=Đông, N=Bắc
+                  E=Đông, N=Bắc
                 </button>
               </div>
             </div>
@@ -1819,59 +1744,53 @@ export default function Sidebar({
         {/* ── SECTION 3: ROAD GEOMETRY & CONCRETE PAVEMENT PARAMETERS ── */}
         <section
           data-testid="road-geometry-section"
-          className="px-4 py-4 space-y-3"
+          className="px-3.5 py-3 space-y-2"
         >
           <div className="flex items-center justify-between gap-2">
-            <div className="text-[12px] font-bold text-[#A9B9CE] uppercase tracking-wider">
-              3. Thông số hình học &amp; Tấm BTXM
-            </div>
-            <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded bg-[#17263C] border border-[#27384E] text-[#22B7C9]">
-              Hình học tuyến
+            <span className="text-[11px] font-extrabold text-[var(--text-secondary)] uppercase tracking-wider">
+              3. Thông số mặt đường
             </span>
+            {normalizedParams.effectiveSlabLength != null && normalizedParams.slabWidth != null && (
+              <span className="text-[10.5px] font-mono font-semibold text-[var(--accent-ink)] tabular-nums whitespace-nowrap">
+                Tấm {normalizedParams.effectiveSlabLength.toFixed(1)}×{normalizedParams.slabWidth.toFixed(2)}m
+              </span>
+            )}
           </div>
 
-          {/* Missing Fields Indicator / Complete Banner for Section 3 */}
-          {missingSec3Fields.length > 0 ? (
+          {missingSec3Fields.length > 0 && (
             <div
               data-testid="missing-geometry-alert"
-              className="p-2.5 rounded-md bg-[#EF4444]/10 border border-[#EF4444]/40 text-[11.5px] text-[#FCA5A5] flex items-center gap-2"
+              className="rg-alert rg-alert-error text-[11px] py-1.5"
             >
-              <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0" />
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <div className="leading-snug">
-                Chưa có dữ liệu ở cả 2 nguồn, cần bổ sung:{' '}
-                <strong>{missingSec3Fields.map((s) => s.label).join(', ')}</strong>
+                Cần bổ sung: <strong>{missingSec3Fields.map((s) => s.label).join(', ')}</strong>
               </div>
-            </div>
-          ) : (
-            <div
-              data-testid="complete-geometry-banner"
-              className="p-2 rounded-md bg-[#22C55E]/10 border border-[#22C55E]/30 text-[11px] text-[#4ADE80] flex items-center gap-1.5"
-            >
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#4ADE80] shrink-0" />
-              <span>Đã đủ thông số hình học (Sẵn sàng dựng tuyến)</span>
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             {SECTION_3_SPECS.map((spec) => {
               const fState = sec3FieldStates[spec.key] || {}
               return (
-                <div key={spec.key} className="space-y-1">
+                <div key={spec.key} className="space-y-0.5">
                   <div className="flex items-center justify-between gap-1">
                     <label
                       htmlFor={`input-${spec.key}`}
-                      className="block text-[12px] font-medium text-[#C0CEDF] leading-snug truncate"
+                      className="block text-[11px] font-semibold text-[var(--text-muted)] truncate"
                       title={spec.label}
                     >
-                      {spec.label}
+                      {spec.shortLabel || spec.label}
                     </label>
-                    <span
-                      data-testid={`source-badge-${spec.key}`}
-                      className={`text-[9.5px] font-semibold px-1 py-0.5 rounded border shrink-0 ${fState.sourceBadgeClass || 'bg-[#17263C] text-[#8FA3BA] border-[#27384E]'}`}
-                      title={fState.sourceLabel}
-                    >
-                      {fState.sourceLabel || 'Chưa có dữ liệu'}
-                    </span>
+                    {fState.source !== 'DEFAULT' && (
+                      <span
+                        data-testid={`source-badge-${spec.key}`}
+                        className={`text-[9px] font-bold px-1 py-0 rounded border whitespace-nowrap shrink-0 ${fState.sourceBadgeClass || 'rg-badge-neutral'}`}
+                        title={fState.sourceLabel}
+                      >
+                        {fState.sourceLabel || 'Thiếu'}
+                      </span>
+                    )}
                   </div>
 
                   <div className="relative">
@@ -1883,37 +1802,34 @@ export default function Sidebar({
                       min={spec.min}
                       max={spec.max}
                       value={roadParams?.[spec.key] ?? ''}
-                      placeholder="Chưa có dữ liệu"
+                      placeholder="--"
                       onChange={(e) => updateParam(spec.key, e.target.value)}
-                      className={`w-full pl-3 pr-8 py-2 rounded-md bg-[#0B1220] border focus:outline-none text-[13px] font-mono font-bold tabular-nums text-[#E8EEF6] placeholder-[#7E92AA]/60 ${
-                        fState.isMissing
-                          ? 'border-[#27384E] focus:border-[#22B7C9]'
-                          : fState.hasConflict
-                          ? 'border-[#F59E0B]/60 focus:border-[#F59E0B]'
+                      className={`rg-field w-full py-1.5 pl-2.5 pr-8 font-mono font-bold tabular-nums text-[12px] ${
+                        fState.hasConflict
+                          ? '!border-[var(--warning)]'
                           : fState.source === 'FROM_DXF'
-                          ? 'border-[#22C55E]/60 focus:border-[#22B7C9]'
+                          ? '!border-[var(--success)]'
                           : fState.source === 'FROM_PROJECT'
-                          ? 'border-[#22B7C9]/60 focus:border-[#22B7C9]'
-                          : 'border-[#27384E] focus:border-[#F06421]'
+                          ? '!border-[var(--info)]'
+                          : ''
                       }`}
                     />
-                    <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[12px] font-mono text-[#8FA3BA]">
+                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-mono text-[var(--text-muted)]">
                       {spec.unit}
                     </span>
                   </div>
 
-                  {/* Conflict Box if DXF and Project differ or DXF has multiple values */}
                   {(fState.hasConflict || fState.hasMultipleDxf) && (
                     <div
                       data-testid={`conflict-alert-${spec.key}`}
-                      className="p-1.5 rounded bg-[#F59E0B]/10 border border-[#F59E0B]/40 space-y-1.5 text-[10.5px]"
+                      className="p-1.5 rounded-lg bg-[var(--warning-subtle)] border border-[var(--warning-border)] space-y-1 text-[10px]"
                     >
-                      <div className="flex items-center gap-1 text-[#FBBF24] font-medium leading-tight">
+                      <div className="flex items-center gap-1 text-[var(--warning)] font-semibold leading-tight">
                         <AlertTriangle className="w-3 h-3 shrink-0" />
                         <span>
                           {fState.hasMultipleDxf
-                            ? `DXF có ${fState.dxfCandidates?.length || 2} giá trị mâu thuẫn: ${fState.dxfCandidates?.map((c) => `${c.normalizedValue} ${spec.unit}`).join(', ')}`
-                            : `DXF (${fState.dxfValue} ${spec.unit}) ≠ Dự án (${fState.projectValue} ${spec.unit})`}
+                            ? `DXF có ${fState.dxfCandidates?.length || 2} giá trị`
+                            : `DXF (${fState.dxfValue}) ≠ Dự án (${fState.projectValue})`}
                         </span>
                       </div>
                       <div className="flex items-center flex-wrap gap-1">
@@ -1924,13 +1840,13 @@ export default function Sidebar({
                               type="button"
                               data-testid={`use-dxf-cand-btn-${spec.key}-${cand.normalizedValue}`}
                               onClick={() => updateParam(spec.key, String(cand.normalizedValue))}
-                              className={`px-1.5 py-0.5 rounded text-[10px] font-semibold cursor-pointer border ${
+                              className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold cursor-pointer border whitespace-nowrap ${
                                 String(roadParams?.[spec.key]) === String(cand.normalizedValue)
-                                  ? 'bg-[#22C55E]/20 text-[#4ADE80] border-[#22C55E]/50'
-                                  : 'bg-[#17263C] text-[#C0CEDF] border-[#27384E] hover:bg-[#20324D]'
+                                  ? 'rg-badge-success'
+                                  : 'bg-[var(--surface-raised)] text-[var(--text-secondary)] border-[var(--border)]'
                               }`}
                             >
-                              Dùng DXF: {cand.normalizedValue}
+                              DXF: {cand.normalizedValue}
                             </button>
                           ))}
                         {!fState.hasMultipleDxf && fState.dxfValue && (
@@ -1938,13 +1854,13 @@ export default function Sidebar({
                             type="button"
                             data-testid={`use-dxf-btn-${spec.key}`}
                             onClick={() => updateParam(spec.key, fState.dxfValue)}
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold cursor-pointer border ${
+                            className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold cursor-pointer border whitespace-nowrap ${
                               String(roadParams?.[spec.key]) === String(fState.dxfValue)
-                                ? 'bg-[#22C55E]/20 text-[#4ADE80] border-[#22C55E]/50'
-                                : 'bg-[#17263C] text-[#C0CEDF] border-[#27384E] hover:bg-[#20324D]'
+                                ? 'rg-badge-success'
+                                : 'bg-[var(--surface-raised)] text-[var(--text-secondary)] border-[var(--border)]'
                             }`}
                           >
-                            Dùng DXF: {fState.dxfValue}
+                            DXF: {fState.dxfValue}
                           </button>
                         )}
                         {fState.projectValue && (
@@ -1952,13 +1868,13 @@ export default function Sidebar({
                             type="button"
                             data-testid={`use-proj-btn-${spec.key}`}
                             onClick={() => updateParam(spec.key, fState.projectValue)}
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold cursor-pointer border ${
+                            className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold cursor-pointer border whitespace-nowrap ${
                               String(roadParams?.[spec.key]) === String(fState.projectValue)
-                                ? 'bg-[#22B7C9]/20 text-[#22B7C9] border-[#22B7C9]/50'
-                                : 'bg-[#17263C] text-[#C0CEDF] border-[#27384E] hover:bg-[#20324D]'
+                                ? 'rg-badge-info'
+                                : 'bg-[var(--surface-raised)] text-[var(--text-secondary)] border-[var(--border)]'
                             }`}
                           >
-                            Dùng Dự án: {fState.projectValue}
+                            Dự án: {fState.projectValue}
                           </button>
                         )}
                       </div>
@@ -1969,74 +1885,44 @@ export default function Sidebar({
             })}
           </div>
 
-          {/* Computed Slab Dimension Preview Strip */}
-          <div className="px-3 py-2 rounded-md bg-[#0B1220] border border-[#27384E] flex items-center justify-between text-[12.5px]">
-            <span className="text-[#A9B9CE]">Kích thước 1 tấm BTXM:</span>
-            {normalizedParams.effectiveSlabLength != null &&
-            normalizedParams.slabWidth != null ? (
-              <span className="font-mono font-semibold text-[#22B7C9] tabular-nums">
-                {normalizedParams.effectiveSlabLength.toFixed(1)}m ×{' '}
-                {normalizedParams.slabWidth.toFixed(2)}m (
-                {(
-                  normalizedParams.effectiveSlabLength *
-                  normalizedParams.slabWidth
-                ).toFixed(2)}{' '}
-                m²)
-              </span>
-            ) : (
-              <span className="text-[#8FA3BA] italic text-[12px]">
-                Chưa có dữ liệu
-              </span>
-            )}
-          </div>
-
-          {/* Provisional Polygon Width Alert */}
           {isSurfaceAreaProvisional && (
-            <div className="p-3 rounded-md bg-[#F59E0B]/15 border border-[#F59E0B]/60 space-y-1.5">
-              <div className="flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
-                <div className="text-[12.5px] text-[#E8EEF6] leading-relaxed">
-                  <strong className="text-[#F59E0B] block">
-                    Đã đổi bề rộng B ({analyzedRoadWidth != null ? `${analyzedRoadWidth}m` : 'Chưa dựng'} → {normalizedParams.roadWidth}m)
-                  </strong>
-                  Hãy bấm nút bên dưới để dựng lại đa giác mặt đường chính xác trước khi xuất hồ sơ.
-                </div>
-              </div>
+            <div className="rg-alert rg-alert-warn text-[11px] py-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <span>
+                Bề rộng đã đổi ({analyzedRoadWidth ?? '--'}m → {normalizedParams.roadWidth}m). Bấm nút dưới để dựng lại.
+              </span>
             </div>
           )}
         </section>
-
       </div>
 
       {/* ── Sticky Primary Action Footer ── */}
-      <div className="p-3.5 border-t border-[#27384E] bg-[#0B1220]">
+      <div className="p-3 border-t border-[var(--border)] bg-[var(--surface-subtle)] shrink-0">
         {inputMode === 'wgs84' ? (
           <button
             type="button"
             disabled={loading}
             onClick={() => handleSubmitWgs84()}
-            className="w-full py-2.5 px-4 rounded-md bg-[#F06421] hover:bg-[#FF7635] disabled:opacity-60 text-white font-semibold text-[13.5px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-xl [background:var(--cta-bg)] hover:[background:var(--cta-hover-bg)] disabled:opacity-60 text-[var(--cta-fg)] font-bold text-[13px] flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
           >
-            <span>Xử Lý WGS-84 / GeoJSON &amp; Dựng Tuyến</span>
+            <span>Xử Lý WGS-84 &amp; Dựng Tuyến</span>
           </button>
         ) : inputMode === 'coords' ? (
           <button
             type="button"
             disabled={loading}
             onClick={() => handleSubmitCoords()}
-            className="w-full py-2.5 px-4 rounded-md bg-[#F06421] hover:bg-[#FF7635] disabled:opacity-60 text-white font-semibold text-[13.5px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-xl [background:var(--cta-bg)] hover:[background:var(--cta-hover-bg)] disabled:opacity-60 text-[var(--cta-fg)] font-bold text-[13px] flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
           >
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Đang xử lý tọa độ VN-2000…</span>
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                <span>Đang xử lý tọa độ…</span>
               </>
             ) : isSurfaceAreaProvisional && lastAnalyzedSource === 'coords' ? (
               <>
-                <RefreshCw className="w-4 h-4" />
-                <span>
-                  Cập Nhật Mặt Đường (B = {normalizedParams.roadWidth}m)
-                </span>
+                <RefreshCw className="w-4 h-4 shrink-0" />
+                <span>Cập Nhật Mặt Đường (B = {normalizedParams.roadWidth}m)</span>
               </>
             ) : (
               <span>Xử Lý Tọa Độ &amp; Dựng Tuyến</span>
@@ -2048,32 +1934,30 @@ export default function Sidebar({
             data-testid="analyze-route-btn"
             disabled={loading || scanningDxf}
             onClick={() => handleSubmit()}
-            className="w-full py-2.5 px-4 rounded-md bg-[#F06421] hover:bg-[#FF7635] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-[13.5px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-xl [background:var(--cta-bg)] hover:[background:var(--cta-hover-bg)] disabled:opacity-60 disabled:cursor-not-allowed text-[var(--cta-fg)] font-bold text-[13px] flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
           >
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Đang bóc tách CAD &amp; dựng tuyến…</span>
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                <span>Đang bóc tách &amp; dựng tuyến…</span>
               </>
             ) : scanningDxf ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Đang quét thông số DXF…</span>
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                <span>Đang quét DXF…</span>
               </>
             ) : isCrsStale && file ? (
               <>
-                <RefreshCw className="w-4 h-4" />
-                <span>Phân Tích Lại &amp; Áp Dụng CRS Mới (L₀ = {selectedCm}°)</span>
+                <RefreshCw className="w-4 h-4 shrink-0" />
+                <span>Áp Dụng CRS Mới (L₀ = {selectedCm}°)</span>
               </>
             ) : isSurfaceAreaProvisional ? (
               <>
-                <RefreshCw className="w-4 h-4" />
-                <span>
-                  Cập Nhật &amp; Dựng Lại Mặt Đường (B = {normalizedParams.roadWidth}m)
-                </span>
+                <RefreshCw className="w-4 h-4 shrink-0" />
+                <span>Dựng Lại Mặt Đường (B = {normalizedParams.roadWidth}m)</span>
               </>
             ) : (
-              <span>Phân Tích &amp; Dựng Tuyến Kỹ Thuật</span>
+              <span>Phân Tích &amp; Dựng Tuyến</span>
             )}
           </button>
         )}

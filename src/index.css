@@ -1,30 +1,51 @@
 @import "tailwindcss";
+@import "./styles/foundation.css";
 
-/* ─── RoadGuard CAD & GIS Studio Design Tokens ──────────────── */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
+
+/* ─── RoadGuard / Hoàng Hải Typography & Semantic Theme Mapping ── */
 @theme {
-  --color-studio-canvas:   #0B1220;
-  --color-studio-panel:    #111D2E;
-  --color-studio-card:     #17263C;
-  --color-studio-hover:    #1E314D;
-  --color-studio-border:   #27384E;
-
-  --color-studio-text:     #E8EEF6;
-  --color-studio-subtext:  #A9B9CE;
-  --color-studio-muted:    #7E92AA;
-
-  --color-brand-orange:    #F06421;
-  --color-brand-orange-hv: #FF7635;
-  --color-gis-cyan:        #22B7C9;
-  --color-gis-cyan-hv:     #35CBE0;
-  --color-status-ok:       #39B58A;
-  --color-status-warn:     #F59E0B;
-  --color-status-err:      #EF4444;
-
-  --font-family-sans: 'Inter', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-family-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: 'Be Vietnam Pro', 'Roboto', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
+  :root,
+  :root[data-theme='light'],
+  :root[data-theme='dark'] {
+    --rg-font-sans: var(--font-body);
+    --rg-font-mono: var(--font-mono);
+    --rg-canvas: var(--background);
+    --rg-orb-1: var(--orb-1);
+    --rg-orb-2: var(--orb-2);
+    --rg-orb-3: var(--orb-3);
+    --rg-grid-line: var(--canvas-grid);
+
+    --rg-surface: var(--surface);
+    --rg-surface-strong: var(--surface-raised);
+    --rg-surface-subtle: var(--surface-subtle);
+    --rg-surface-muted: var(--surface-muted);
+    --rg-border: var(--border);
+    --rg-border-strong: var(--border-strong);
+    --rg-shadow: var(--shadow-raised);
+
+    --rg-text: var(--foreground);
+    --rg-text-secondary: var(--text-secondary);
+    --rg-text-muted: var(--text-muted);
+    --rg-brand: var(--accent);
+    --rg-brand-hover: var(--accent-strong);
+    --rg-brand-soft: var(--accent-subtle);
+    --rg-brand-text: var(--accent-ink);
+
+    --rg-table-head: var(--table-head);
+    --rg-table-head-text: var(--table-head-text);
+    --rg-row-hover: var(--row-hover);
+    --rg-row-border: var(--row-border);
+    --rg-skel-base: var(--skeleton-base);
+    --rg-skel-hi: var(--skeleton-highlight);
+    --rg-holo-opacity: var(--holo-opacity);
+  }
+
   *, *::before, *::after {
     box-sizing: border-box;
   }
@@ -32,60 +53,413 @@
   html, body, #root {
     height: 100%;
     width: 100%;
+    margin: 0;
+    padding: 0;
     overflow: hidden;
-    background-color: #0B1220;
-    color: #E8EEF6;
-    font-family: var(--font-family-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 200ms cubic-bezier(0.2, 0, 0, 1), color 200ms cubic-bezier(0.2, 0, 0, 1);
   }
 }
 
-/* ─── Engineering Studio Scrollbars ─────────────────────────── */
+/* ─── RoadGuard Custom Scrollbars (Light + Dark) ─────────────── */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0B1220;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #27384E;
-  border-radius: 9999px;
+  background: rgba(148, 134, 124, 0.42);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3B5270;
+  background: rgba(249, 115, 22, 0.65);
 }
 
-/* ─── Map & Leaflet Overrides ────────────────────────────────── */
+/* ─── Ambient Stage ──────────────────────────────────────────── */
+.rg-ambient-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.rg-orb {
+  position: absolute;
+  border-radius: 999px;
+}
+.rg-orb-1 {
+  width: 720px;
+  height: 720px;
+  top: -220px;
+  left: -12%;
+  background: radial-gradient(circle, var(--rg-orb-1) 0%, transparent 68%);
+}
+.rg-orb-2 {
+  width: 780px;
+  height: 780px;
+  top: 4%;
+  right: -14%;
+  background: radial-gradient(circle, var(--rg-orb-2) 0%, transparent 68%);
+}
+.rg-orb-3 {
+  width: 580px;
+  height: 580px;
+  bottom: -200px;
+  left: 30%;
+  background: radial-gradient(circle, var(--rg-orb-3) 0%, transparent 68%);
+}
+.rg-ambient-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(960px 440px at 88% -8%, rgba(249, 115, 22, 0.16), transparent 66%),
+    linear-gradient(to right, var(--canvas-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--canvas-grid) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 24%, rgba(0, 0, 0, 0.76), transparent 84%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 24%, rgba(0, 0, 0, 0.76), transparent 84%);
+}
+
+/* ─── Topbar & Holographic Cards ─────────────────────────────── */
+.rg-topbar-holo {
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.rg-holo-card,
+.rg-holo-surface {
+  position: relative;
+  background: var(--rg-surface-strong, var(--glass-bg));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel, 14px);
+  box-shadow: var(--shadow-raised), var(--glass-specular);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.rg-holo-card:hover,
+.rg-holo-surface:hover {
+  border-color: var(--rg-border-strong);
+}
+
+.rg-solar-focal {
+  position: relative;
+  border-radius: var(--radius-surface);
+  background:
+    radial-gradient(380px circle at 86% 16%, rgba(249, 115, 22, 0.28), transparent 62%),
+    linear-gradient(135deg, #1b1410 0%, #2a1a12 52%, #16110f 100%);
+  color: #faf6f0;
+  border: 1px solid rgba(249, 115, 22, 0.46);
+  box-shadow: 0 18px 40px -16px rgba(24, 15, 10, 0.45), inset 0 1px 0 rgba(255, 196, 148, 0.22);
+}
+
+/* ─── RoadGuard Form Fields, Buttons & Tables ────────────────── */
+@layer components {
+  .rg-field,
+  .rg-input {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.78rem;
+    border-radius: 0.5rem;
+    background: var(--surface-raised);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+  }
+  .rg-field::placeholder,
+  .rg-input::placeholder {
+    color: var(--text-muted);
+  }
+  .rg-field:focus,
+  .rg-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18);
+  }
+  .rg-field:disabled,
+  .rg-input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .rg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 0.625rem;
+    color: var(--foreground);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .rg-btn:hover:not(:disabled) {
+    background: var(--surface-muted);
+    border-color: var(--border-strong);
+  }
+  .rg-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .rg-btn-primary {
+    background: var(--cta-bg);
+    color: var(--cta-fg);
+    border: 1px solid rgba(249, 115, 22, 0.48);
+  }
+  .rg-btn-primary:hover:not(:disabled) {
+    background: var(--cta-hover-bg);
+  }
+
+  /* Unified Table System */
+  .rg-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-resting);
+  }
+  .rg-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+    font-size: 12.5px;
+  }
+  .rg-table thead tr {
+    background: var(--table-head);
+  }
+  .rg-table thead th {
+    padding: 10px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--table-head-text);
+    border-bottom: 2px solid var(--accent-border);
+    white-space: nowrap;
+  }
+  .rg-table tbody tr {
+    transition: background-color 140ms ease;
+  }
+  .rg-table tbody tr:nth-child(even) {
+    background-color: color-mix(in oklab, var(--surface-subtle) 55%, transparent);
+  }
+  .rg-table tbody tr:hover {
+    background-color: var(--row-hover);
+  }
+  .rg-table tbody td {
+    padding: 10px 12px;
+    color: var(--foreground);
+    border-bottom: 1px solid var(--row-border);
+    vertical-align: middle;
+  }
+  .rg-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Semantic Alerts */
+  .rg-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    padding: 0.625rem 0.75rem;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .rg-alert-error {
+    background: var(--danger-subtle);
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
+  .rg-alert-ok {
+    background: var(--success-subtle);
+    border-color: var(--success-border);
+    color: var(--success);
+  }
+  .rg-alert-warn {
+    background: var(--warning-subtle);
+    border-color: var(--warning-border);
+    color: var(--warning);
+  }
+  .rg-alert-info {
+    background: var(--info-subtle);
+    border-color: var(--info-border);
+    color: var(--info);
+  }
+}
+
+/* ─── Semantic Status Badges (Light + Dark WCAG AA Verified) ─── */
+.rg-badge-neutral {
+  background-color: #f1ede7;
+  color: #4d453e;
+  border-color: rgba(23, 19, 16, 0.14);
+}
+.rg-badge-info {
+  background-color: #eef8ff;
+  color: #075985;
+  border-color: rgba(7, 89, 133, 0.28);
+}
+.rg-badge-accent {
+  background-color: var(--accent-subtle, #fff7ed);
+  color: var(--accent-ink, #b53808);
+  border-color: var(--accent-border, rgba(249, 115, 22, 0.40));
+}
+.rg-badge-success {
+  background-color: #ecfdf3;
+  color: #146c35;
+  border-color: rgba(20, 108, 53, 0.28);
+}
+.rg-badge-warning {
+  background-color: #fff6e8;
+  color: #9a4106;
+  border-color: rgba(154, 65, 6, 0.30);
+}
+.rg-badge-danger {
+  background-color: #fff0f3;
+  color: #b41538;
+  border-color: rgba(180, 21, 56, 0.30);
+}
+
+:root[data-theme='dark'] .rg-badge-neutral {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #d6ccc2;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+:root[data-theme='dark'] .rg-badge-info {
+  background-color: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.34);
+}
+:root[data-theme='dark'] .rg-badge-accent {
+  background-color: rgba(249, 115, 22, 0.18);
+  color: #ffb074;
+  border-color: rgba(249, 115, 22, 0.42);
+}
+:root[data-theme='dark'] .rg-badge-success {
+  background-color: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.36);
+}
+:root[data-theme='dark'] .rg-badge-warning {
+  background-color: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.36);
+}
+:root[data-theme='dark'] .rg-badge-danger {
+  background-color: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.38);
+}
+
+/* Native select/option legibility in Dark & Light */
+:root[data-theme='dark'] option {
+  background-color: #1c1819;
+  color: #f5f2ee;
+}
+:root[data-theme='light'] option {
+  background-color: #ffffff;
+  color: #171310;
+}
+
+/* ─── Map & Leaflet / MapLibre Overrides (Light + Dark) ──────── */
 .leaflet-pane { z-index: 1; }
 .leaflet-top, .leaflet-bottom { z-index: 10; }
 .leaflet-control { z-index: 10; }
+
+.maplibre-cad-popup .maplibregl-popup-content,
 .maplibregl-popup-content {
-  background: #111D2E !important;
-  color: #E8EEF6 !important;
-  border: 1px solid #27384E !important;
-  border-radius: 10px !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+  background: var(--surface-raised) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--accent-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-floating) !important;
   padding: 12px 14px !important;
 }
+.maplibre-cad-popup .maplibregl-popup-tip,
 .maplibregl-popup-tip {
-  border-top-color: #111D2E !important;
-  border-bottom-color: #111D2E !important;
+  border-top-color: var(--surface-raised) !important;
+  border-bottom-color: var(--surface-raised) !important;
+}
+.maplibre-cad-popup .maplibregl-popup-close-button,
+.maplibregl-popup-close-button {
+  color: var(--text-muted) !important;
+  font-size: 16px !important;
+  top: 6px !important;
+  right: 8px !important;
+}
+.maplibre-cad-popup .maplibregl-popup-close-button:hover,
+.maplibregl-popup-close-button:hover {
+  color: var(--foreground) !important;
 }
 
+.maplibregl-ctrl-group {
+  background: color-mix(in oklab, var(--surface-raised) 82%, transparent) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--shadow-resting) !important;
+  overflow: hidden;
+}
+.maplibregl-ctrl-group button {
+  border-color: var(--border) !important;
+}
+.maplibregl-ctrl-group button:hover {
+  background: var(--hover-bg) !important;
+}
+:root[data-theme='dark'] .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1) hue-rotate(180deg);
+}
+.maplibregl-ctrl-scale {
+  background: color-mix(in oklab, var(--surface-raised) 74%, transparent) !important;
+  backdrop-filter: blur(8px);
+  color: var(--foreground) !important;
+  border-color: var(--border-strong) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  padding: 2px 7px !important;
+  border-radius: 4px;
+}
 
-/* ─── Landing Page (Phase 3) ─────────────────────────────────── */
+/* ─── Landing Page & View Transition Radial Theme Reveal ─────── */
 .landing .text-balance { text-wrap: balance; }
 .landing .landing-fade { animation: landing-fade 180ms ease-out; }
 @keyframes landing-fade {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
+
+html.rg-theme-transitioning::view-transition-old(root),
+html.rg-theme-transitioning::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.rg-theme-transitioning::view-transition-old(root) {
+  z-index: 1;
+}
+html.rg-theme-transitioning::view-transition-new(root) {
+  z-index: 9999;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .landing, .landing * {
+  .landing, .landing *,
+  html.rg-theme-transitioning::view-transition-old(root),
+  html.rg-theme-transitioning::view-transition-new(root) {
     animation: none !important;
-    transition: none !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }

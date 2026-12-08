@@ -152,6 +152,7 @@ export default function CadMap({
   },
   coordDisplayMode = 'DUAL',
   onCoordDisplayModeChange = null,
+  isVisible = true,
 }) {
   const mapContainerRef = useRef(null)
   const mapRef = useRef(null)
@@ -205,12 +206,12 @@ export default function CadMap({
     let wgsHtml = ''
     if (showWgs) {
       wgsHtml = `
-        <div style="margin-top:6px;padding-top:5px;border-top:1px solid #27384e">
-          <div style="font-size:10.5px;font-weight:700;color:#22b7c9;text-transform:uppercase;margin-bottom:2px">
+        <div style="margin-top:6px;padding-top:5px;border-top:1px solid var(--border)">
+          <div style="font-size:10.5px;font-weight:700;color:var(--info);text-transform:uppercase;margin-bottom:2px">
             Tọa độ WGS-84 (EPSG:4326)
           </div>
-          <div style="font-family:monospace;font-size:11.5px;color:#e8eef6">
-            Lon: <strong style="color:#38bdf8">${Number(lng).toFixed(8)}°</strong> | Lat: <strong style="color:#38bdf8">${Number(lat).toFixed(8)}°</strong>
+          <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--foreground)">
+            Lon: <strong style="color:var(--info)">${Number(lng).toFixed(8)}°</strong> | Lat: <strong style="color:var(--info)">${Number(lat).toFixed(8)}°</strong>
           </div>
         </div>
       `
@@ -220,24 +221,24 @@ export default function CadMap({
     if (showVn) {
       if (vnRes.valid) {
         vnHtml = `
-          <div style="margin-top:6px;padding-top:5px;border-top:1px solid #27384e">
-            <div style="font-size:10.5px;font-weight:700;color:#39b58a;text-transform:uppercase;margin-bottom:2px">
+          <div style="margin-top:6px;padding-top:5px;border-top:1px solid var(--border)">
+            <div style="font-size:10.5px;font-weight:700;color:var(--success);text-transform:uppercase;margin-bottom:2px">
               Tọa độ VN-2000 (L₀=${vnRes.centralMeridian}°, Múi ${vnRes.zoneType})
             </div>
-            <div style="font-family:monospace;font-size:11.5px;color:#e8eef6">
-              X Bắc: <strong style="color:#fbbf24">${vnRes.xNorth.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} m</strong><br/>
-              Y Đông: <strong style="color:#34d399">${vnRes.yEast.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} m</strong>
+            <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--foreground)">
+              X Bắc: <strong style="color:var(--accent-ink)">${vnRes.xNorth.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} m</strong><br/>
+              Y Đông: <strong style="color:var(--success)">${vnRes.yEast.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} m</strong>
             </div>
-            <div style="font-size:10px;color:#94a3b8;margin-top:2px">
+            <div style="font-size:10px;color:var(--text-muted);margin-top:2px">
               Datum: MONRE 7-param Helmert (k₀=${vnRes.scaleFactor})
             </div>
           </div>
         `
       } else {
         vnHtml = `
-          <div style="margin-top:6px;padding-top:5px;border-top:1px solid #27384e">
-            <div style="font-size:11px;color:#f59e0b;font-weight:600">
-              ⚠️ Chưa cấu hình hệ quy chiếu VN-2000 (cần kinh tuyến trục L₀ &amp; múi chiếu) — Không thể quy đổi sang VN-2000.
+          <div style="margin-top:6px;padding-top:5px;border-top:1px solid var(--border)">
+            <div style="font-size:11px;color:var(--warning);font-weight:600">
+              Chưa cấu hình hệ quy chiếu VN-2000 (cần kinh tuyến trục L₀ &amp; múi chiếu) — Không thể quy đổi sang VN-2000.
             </div>
           </div>
         `
@@ -323,6 +324,29 @@ export default function CadMap({
       setMapLoaded(false)
     }
   }, [])
+
+  /* ── 2B. Đảm bảo MapLibre resize ngay khi tab bản đồ hiện lại ─── */
+  useEffect(() => {
+    if (!isVisible) return
+    const raf = requestAnimationFrame(() => {
+      try {
+        mapRef.current?.resize?.()
+      } catch {
+        // ignore if map is disposing
+      }
+    })
+    const timer = setTimeout(() => {
+      try {
+        mapRef.current?.resize?.()
+      } catch {
+        // ignore
+      }
+    }, 80)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearTimeout(timer)
+    }
+  }, [isVisible])
 
   /* ── 3. Chuyển đổi Style Bản đồ (Vệ tinh / OSM / Dark) ────────── */
   useEffect(() => {
@@ -1044,15 +1068,15 @@ export default function CadMap({
 
     if (isSlab) {
       html = `
-        <div style="font-family:Inter,sans-serif;min-width:220px;color:#f1f5f9">
-          <div style="font-size:13px;font-weight:700;color:#38bdf8;margin-bottom:6px;border-bottom:1px solid #27384e;padding-bottom:4px;display:flex;align-items:center;justify-content:space-between">
+        <div style="font-family:var(--font-body);min-width:220px;color:var(--foreground)">
+          <div style="font-size:13px;font-weight:700;color:var(--accent-ink);margin-bottom:6px;border-bottom:1px solid var(--border);padding-bottom:4px;display:flex;align-items:center;justify-content:space-between">
             <span>TẤM BÊ TÔNG ${p.code}</span>
-            <span style="font-size:11px;color:#39b58a;font-weight:600">BTXM</span>
+            <span style="font-size:11px;color:var(--success);font-weight:700">BTXM</span>
           </div>
           <table style="width:100%;font-size:12px;border-collapse:collapse">
-            <tr><td style="color:#94a3b8;padding:2px 0">Lý trình:</td><td style="color:#fbbf24;font-weight:700">${p.chainage}</td></tr>
-            ${p.segment ? `<tr><td style="color:#94a3b8;padding:2px 0">Phân đoạn:</td><td style="color:#38bdf8;font-weight:700">${p.segment}</td></tr>` : ''}
-            <tr><td style="color:#94a3b8;padding:2px 0">Kích thước tấm:</td><td style="color:#e2e8f0;font-weight:600">${p.dimensions}</td></tr>
+            <tr><td style="color:var(--text-muted);padding:2px 0">Lý trình:</td><td style="color:var(--accent-ink);font-weight:700;font-family:var(--font-mono)">${p.chainage}</td></tr>
+            ${p.segment ? `<tr><td style="color:var(--text-muted);padding:2px 0">Phân đoạn:</td><td style="color:var(--info);font-weight:700;font-family:var(--font-mono)">${p.segment}</td></tr>` : ''}
+            <tr><td style="color:var(--text-muted);padding:2px 0">Kích thước tấm:</td><td style="color:var(--foreground);font-weight:600;font-family:var(--font-mono)">${p.dimensions}</td></tr>
           </table>
         </div>
       `
@@ -1067,60 +1091,59 @@ export default function CadMap({
           ? `Cự ly ${p.spacingMeters} m`
           : 'Theo thông số thiết kế'
       html = `
-        <div style="font-family:Inter,sans-serif;min-width:210px;color:#f1f5f9">
-          <div style="font-size:12.5px;font-weight:700;color:${isExp ? '#f97316' : '#67e8f9'};margin-bottom:6px;border-bottom:1px solid #27384e;padding-bottom:4px">
+        <div style="font-family:var(--font-body);min-width:210px;color:var(--foreground)">
+          <div style="font-size:12.5px;font-weight:700;color:${isExp ? 'var(--accent-ink)' : 'var(--info)'};margin-bottom:6px;border-bottom:1px solid var(--border);padding-bottom:4px">
             ${isExp ? 'KHE GIÃN BTXM (EXPANSION)' : 'KHE CO BTXM (CONTRACTION)'}
           </div>
           <table style="width:100%;font-size:12px;border-collapse:collapse">
-            <tr><td style="color:#94a3b8;padding:2px 0">Lý trình:</td><td style="color:#fbbf24;font-weight:700">${p.chainage}</td></tr>
-            ${isExp ? `<tr><td style="color:#94a3b8;padding:2px 0">Độ hở khe giãn:</td><td style="color:#e2e8f0;font-weight:600">${gapStr}</td></tr>` : ''}
-            <tr><td style="color:#94a3b8;padding:2px 0">Cự ly bố trí:</td><td style="color:#34d399;font-weight:600">${spacingStr}</td></tr>
+            <tr><td style="color:var(--text-muted);padding:2px 0">Lý trình:</td><td style="color:var(--accent-ink);font-weight:700;font-family:var(--font-mono)">${p.chainage}</td></tr>
+            ${isExp ? `<tr><td style="color:var(--text-muted);padding:2px 0">Độ hở khe giãn:</td><td style="color:var(--foreground);font-weight:600">${gapStr}</td></tr>` : ''}
+            <tr><td style="color:var(--text-muted);padding:2px 0">Cự ly bố trí:</td><td style="color:var(--success);font-weight:600">${spacingStr}</td></tr>
           </table>
         </div>
       `
     } else if (isStation) {
       html = `
-        <div style="font-family:Inter,sans-serif;min-width:200px;color:#f1f5f9">
-          <div style="font-size:12.5px;font-weight:700;color:#06b6d4;margin-bottom:6px;border-bottom:1px solid #27384e;padding-bottom:4px">
+        <div style="font-family:var(--font-body);min-width:200px;color:var(--foreground)">
+          <div style="font-size:12.5px;font-weight:700;color:var(--accent-ink);margin-bottom:6px;border-bottom:1px solid var(--border);padding-bottom:4px">
             CỌC LÝ TRÌNH CÔNG TRÌNH
           </div>
           <table style="width:100%;font-size:12px;border-collapse:collapse">
-            <tr><td style="color:#94a3b8;padding:2px 0">Ký hiệu mốc:</td><td style="color:#38bdf8;font-weight:700;font-size:13px">${p.name}</td></tr>
-            <tr><td style="color:#94a3b8;padding:2px 0">Khoảng cách từ gốc:</td><td style="color:#fbbf24;font-weight:700">${p.distMeters} m</td></tr>
+            <tr><td style="color:var(--text-muted);padding:2px 0">Ký hiệu mốc:</td><td style="color:var(--info);font-weight:700;font-size:13px;font-family:var(--font-mono)">${p.name}</td></tr>
+            <tr><td style="color:var(--text-muted);padding:2px 0">Khoảng cách từ gốc:</td><td style="color:var(--accent-ink);font-weight:700;font-family:var(--font-mono)">${p.distMeters} m</td></tr>
           </table>
         </div>
       `
     } else if (p.isCustomCadLayer || (p.layer && !p.type)) {
       const cat = p.category || 'CAD Layer'
-      const catColor = cat === 'Building' ? '#c084fc' : cat === 'Drainage' ? '#06b6d4' : cat === 'RoadNetwork' ? '#f59e0b' : '#38bdf8'
       html = `
-        <div style="font-family:Inter,sans-serif;min-width:220px;color:#f1f5f9">
-          <div style="font-size:12.5px;font-weight:700;color:${catColor};margin-bottom:6px;border-bottom:1px solid #27384e;padding-bottom:4px;display:flex;align-items:center;justify-content:space-between">
+        <div style="font-family:var(--font-body);min-width:220px;color:var(--foreground)">
+          <div style="font-size:12.5px;font-weight:700;color:var(--accent-ink);margin-bottom:6px;border-bottom:1px solid var(--border);padding-bottom:4px;display:flex;align-items:center;justify-content:space-between">
             <span>LAYER: ${p.layer}</span>
-            <span style="font-size:11px;color:#cbd5e1;font-weight:600">${cat}</span>
+            <span style="font-size:11px;color:var(--text-secondary);font-weight:600">${cat}</span>
           </div>
           <table style="width:100%;font-size:12px;border-collapse:collapse">
-            <tr><td style="color:#94a3b8;padding:2px 0">Đối tượng:</td><td style="color:#f8fafc;font-weight:600">${p.name || p.layer}</td></tr>
-            <tr><td style="color:#94a3b8;padding:2px 0">Hình học:</td><td style="color:#38bdf8;font-weight:600">${feature.geometry?.type}</td></tr>
-            ${p.cadEntity ? `<tr><td style="color:#94a3b8;padding:2px 0">Thực thể CAD:</td><td style="color:#e2e8f0;font-family:monospace;font-size:11.5px">${p.cadEntity}</td></tr>` : ''}
-            ${p.elevation !== null && p.elevation !== undefined && p.elevation !== '' ? `<tr><td style="color:#94a3b8;padding:2px 0">Cao độ (Z):</td><td style="color:#fbbf24;font-weight:600">${p.elevation} m</td></tr>` : ''}
-            <tr><td style="color:#94a3b8;padding:2px 0">Tọa độ GPS:</td><td style="color:#fbbf24;font-family:monospace;font-size:11.5px">${e.lngLat.lng.toFixed(6)}, ${e.lngLat.lat.toFixed(6)}</td></tr>
+            <tr><td style="color:var(--text-muted);padding:2px 0">Đối tượng:</td><td style="color:var(--foreground);font-weight:600">${p.name || p.layer}</td></tr>
+            <tr><td style="color:var(--text-muted);padding:2px 0">Hình học:</td><td style="color:var(--info);font-weight:600">${feature.geometry?.type}</td></tr>
+            ${p.cadEntity ? `<tr><td style="color:var(--text-muted);padding:2px 0">Thực thể CAD:</td><td style="color:var(--foreground);font-family:var(--font-mono);font-size:11.5px">${p.cadEntity}</td></tr>` : ''}
+            ${p.elevation !== null && p.elevation !== undefined && p.elevation !== '' ? `<tr><td style="color:var(--text-muted);padding:2px 0">Cao độ (Z):</td><td style="color:var(--accent-ink);font-weight:600;font-family:var(--font-mono)">${p.elevation} m</td></tr>` : ''}
+            <tr><td style="color:var(--text-muted);padding:2px 0">Tọa độ GPS:</td><td style="color:var(--accent-ink);font-family:var(--font-mono);font-size:11.5px">${e.lngLat.lng.toFixed(6)}, ${e.lngLat.lat.toFixed(6)}</td></tr>
           </table>
         </div>
       `
     } else {
       html = `
-        <div style="font-family:Inter,sans-serif;min-width:200px;color:#f1f5f9">
-          <div style="font-size:12.5px;font-weight:700;color:${isIsland ? '#f59e0b' : '#22d3ee'};margin-bottom:6px;border-bottom:1px solid #27384e;padding-bottom:4px">
+        <div style="font-family:var(--font-body);min-width:200px;color:var(--foreground)">
+          <div style="font-size:12.5px;font-weight:700;color:${isIsland ? 'var(--warning)' : 'var(--accent-ink)'};margin-bottom:6px;border-bottom:1px solid var(--border);padding-bottom:4px">
             ${name}
           </div>
           <table style="width:100%;font-size:12px;border-collapse:collapse">
-            <tr><td style="color:#94a3b8;padding:2px 0">Phân loại:</td><td style="color:#e2e8f0;font-weight:600">${type}</td></tr>
-            ${type === 'Vertex' ? `<tr><td style="color:#94a3b8;padding:2px 0">Tọa độ WGS84:</td><td style="color:#fbbf24;font-family:monospace;font-size:11.5px">${Number(p.lat).toFixed(6)}, ${Number(p.lng).toFixed(6)}</td></tr>` : ''}
-            ${type !== 'Vertex' && !isIsland ? `<tr><td style="color:#94a3b8;padding:2px 0">Bề rộng dải:</td><td style="color:#38bdf8;font-weight:700">${widthText}</td></tr>` : ''}
-            ${isIsland ? `<tr><td style="color:#94a3b8;padding:2px 0">Kết cấu:</td><td style="color:#fbbf24;font-weight:600">Đảo tam giác / Bó vỉa hè</td></tr>` : ''}
-            ${type !== 'Vertex' && !isIsland ? `<tr><td style="color:#94a3b8;padding:2px 0">Vật liệu:</td><td style="color:#34d399;font-weight:600">Bê tông xi măng</td></tr>` : ''}
-            ${len ? `<tr><td style="color:#94a3b8;padding:2px 0">Chiều dài:</td><td style="color:#fbbf24;font-weight:700">${len}</td></tr>` : ''}
+            <tr><td style="color:var(--text-muted);padding:2px 0">Phân loại:</td><td style="color:var(--foreground);font-weight:600">${type}</td></tr>
+            ${type === 'Vertex' ? `<tr><td style="color:var(--text-muted);padding:2px 0">Tọa độ WGS84:</td><td style="color:var(--accent-ink);font-family:var(--font-mono);font-size:11.5px">${Number(p.lat).toFixed(6)}, ${Number(p.lng).toFixed(6)}</td></tr>` : ''}
+            ${type !== 'Vertex' && !isIsland ? `<tr><td style="color:var(--text-muted);padding:2px 0">Bề rộng dải:</td><td style="color:var(--info);font-weight:700;font-family:var(--font-mono)">${widthText}</td></tr>` : ''}
+            ${isIsland ? `<tr><td style="color:var(--text-muted);padding:2px 0">Kết cấu:</td><td style="color:var(--warning);font-weight:600">Đảo tam giác / Bó vỉa hè</td></tr>` : ''}
+            ${type !== 'Vertex' && !isIsland ? `<tr><td style="color:var(--text-muted);padding:2px 0">Vật liệu:</td><td style="color:var(--success);font-weight:600">Bê tông xi măng</td></tr>` : ''}
+            ${len ? `<tr><td style="color:var(--text-muted);padding:2px 0">Chiều dài:</td><td style="color:var(--accent-ink);font-weight:700;font-family:var(--font-mono)">${len}</td></tr>` : ''}
           </table>
         </div>
       `
@@ -1171,15 +1194,15 @@ export default function CadMap({
       if (locatorMarkerRef.current) {
         locatorMarkerRef.current.remove()
       }
-      locatorMarkerRef.current = new maplibregl.Marker({ color: '#F06421' })
+      locatorMarkerRef.current = new maplibregl.Marker({ color: '#f97316' })
         .setLngLat([targetLon, targetLat])
         .addTo(map)
       setHasLocatorMarker(true)
 
       const dualSection = buildDualCrsPopupSection(targetLon, targetLat)
       const popupHtml = `
-        <div style="font-family:Inter,sans-serif;min-width:240px;color:#f1f5f9">
-          <div style="font-size:12.5px;font-weight:700;color:#f06421;margin-bottom:4px">
+        <div style="font-family:var(--font-body);min-width:240px;color:var(--foreground)">
+          <div style="font-size:12.5px;font-weight:700;color:var(--accent-ink);margin-bottom:4px">
             ${titleLabel}
           </div>
           ${dualSection}
@@ -1368,13 +1391,12 @@ export default function CadMap({
   }
 
   return (
-    <div className="relative w-full h-full overflow-hidden bg-[#0B1220]">
+    <div className="relative w-full h-full overflow-hidden bg-[var(--background)]">
       {/* ── MapLibre WebGL Canvas Container ─────────────────────── */}
       <div ref={mapContainerRef} className="w-full h-full" />
 
-      {/* ── 3D View, Coordinate Display Mode & VN-2000 Locator Toolbar ── */}
-      <div className="absolute top-3 right-14 z-10 flex flex-wrap items-center gap-2">
-        {/* Chế độ hiển thị hệ tọa độ trên MapLibre */}
+      {/* ── Compact Translucent Floating Map Toolbar ── */}
+      <div className="absolute top-3 right-14 z-10 flex flex-wrap items-center gap-1.5">
         <select
           value={coordDisplayMode}
           onChange={(e) =>
@@ -1382,79 +1404,76 @@ export default function CadMap({
           }
           title="Chế độ hiển thị tọa độ khi tra cứu điểm trên bản đồ"
           aria-label="Chế độ hiển thị tọa độ khi tra cứu điểm trên bản đồ"
-          className="px-2.5 py-1.5 rounded-md bg-[#111D2E] border border-[#27384E] text-[12px] font-semibold text-[#E8EEF6] shadow-md cursor-pointer focus:outline-none focus:border-[#22B7C9]"
+          className="h-8 px-2.5 rounded-lg bg-[color-mix(in_oklab,var(--surface-raised)_72%,transparent)] backdrop-blur-md border border-[color-mix(in_oklab,var(--border)_76%,transparent)] text-[11.5px] font-semibold text-[var(--foreground)] shadow-sm cursor-pointer focus:outline-none focus:border-[var(--accent)]"
         >
-          <option value="DUAL">Tọa độ: Song song WGS-84 &amp; VN-2000</option>
-          <option value="VN2000">Tọa độ: Chỉ VN-2000 (X Bắc, Y Đông)</option>
-          <option value="WGS84">Tọa độ: Chỉ WGS-84 (Lon, Lat)</option>
+          <option value="DUAL">WGS-84 + VN-2000</option>
+          <option value="VN2000">Chỉ VN-2000</option>
+          <option value="WGS84">Chỉ WGS-84</option>
         </select>
 
-        {/* Nút mở hộp thoại Định vị tọa độ VN-2000 / WGS-84 */}
         <button
           type="button"
           onClick={() => setShowLocator((v) => !v)}
-          title="Tìm kiếm và định vị điểm theo tọa độ VN-2000 hoặc WGS-84 trên bản đồ"
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[12.5px] font-semibold transition-colors cursor-pointer select-none border shadow-md ${
+          title="Tra cứu và định vị điểm theo tọa độ VN-2000 hoặc WGS-84"
+          className={`h-8 flex items-center gap-1.5 px-2.5 rounded-lg text-[11.5px] font-bold transition-colors cursor-pointer select-none border backdrop-blur-md shadow-sm whitespace-nowrap ${
             showLocator
-              ? 'bg-[#17263C] border-[#22B7C9] text-[#22B7C9]'
-              : 'bg-[#111D2E] border-[#27384E] text-[#E8EEF6] hover:bg-[#17263C]'
+              ? 'bg-[var(--selected-bg)] border-[var(--selected-border)] text-[var(--accent-ink)]'
+              : 'bg-[color-mix(in_oklab,var(--surface-raised)_72%,transparent)] border-[color-mix(in_oklab,var(--border)_76%,transparent)] text-[var(--foreground)] hover:border-[var(--border-strong)]'
           }`}
         >
-          <Compass size={15} className="text-[#22B7C9]" />
-          <span>Tra cứu tọa độ</span>
+          <Compass size={13.5} className="text-[var(--accent-ink)] shrink-0" />
+          <span>Tra cứu</span>
         </button>
 
-        {/* Nút Định vị về toàn tuyến (Focus Road Extent) */}
         <button
           type="button"
           onClick={handleFitRoad}
-          title="Định vị camera về trung tâm toàn bộ tuyến đường"
-          className="flex items-center gap-2 px-3 py-1.5 rounded-md text-[12.5px] font-semibold transition-colors cursor-pointer select-none bg-[#F06421] hover:bg-[#FF7635] text-white border border-[#F06421] shadow-md"
+          title="Định vị camera về toàn bộ tuyến đường"
+          className="h-8 flex items-center gap-1.5 px-2.5 rounded-lg text-[11.5px] font-bold transition-colors cursor-pointer select-none [background:var(--cta-bg)] hover:[background:var(--cta-hover-bg)] text-[var(--cta-fg)] border border-[var(--accent-border)] shadow-sm whitespace-nowrap"
         >
-          <LocateFixed size={15} className="text-white" />
-          <span>Định vị tuyến</span>
+          <LocateFixed size={13.5} className="shrink-0" />
+          <span>Toàn tuyến</span>
         </button>
 
-        {/* Chuyển đổi góc nhìn 3D / 2D */}
         <button
           type="button"
           onClick={toggle3DView}
-          title={is3D ? 'Chuyển sang góc nhìn phẳng 2D (Top-down)' : 'Chuyển sang góc nhìn nghiêng 3D (WebGL Pitch)'}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-[12.5px] font-semibold transition-colors cursor-pointer select-none border shadow-md ${
+          title={is3D ? 'Chuyển sang góc nhìn phẳng 2D' : 'Chuyển sang góc nhìn nghiêng 3D'}
+          className={`h-8 flex items-center gap-1 px-2.5 rounded-lg text-[11.5px] font-bold transition-colors cursor-pointer select-none border backdrop-blur-md shadow-sm whitespace-nowrap ${
             is3D
-              ? 'bg-[#17263C] border-[#22B7C9] text-[#E8EEF6]'
-              : 'bg-[#111D2E] border-[#27384E] text-[#E8EEF6] hover:bg-[#17263C]'
+              ? 'bg-[var(--selected-bg)] border-[var(--selected-border)] text-[var(--accent-ink)]'
+              : 'bg-[color-mix(in_oklab,var(--surface-raised)_72%,transparent)] border-[color-mix(in_oklab,var(--border)_76%,transparent)] text-[var(--foreground)] hover:border-[var(--border-strong)]'
           }`}
         >
-          <Rotate3d size={15} className={is3D ? 'text-[#22B7C9]' : 'text-[#A9B9CE]'} />
-          <span>{is3D ? 'Chế độ 3D' : 'Chế độ 2D'}</span>
+          <Rotate3d size={13.5} className={is3D ? 'text-[var(--accent-ink)] shrink-0' : 'text-[var(--text-secondary)] shrink-0'} />
+          <span>{is3D ? '3D' : '2D'}</span>
         </button>
       </div>
 
       {/* ── Popover Định vị điểm theo tọa độ VN-2000 / WGS-84 ──────── */}
       {showLocator && (
-        <div className="absolute top-14 right-14 z-20 w-[330px] p-3.5 rounded-lg bg-[#111D2E] border border-[#27384E] shadow-2xl space-y-3 text-[#E8EEF6] select-none">
-          <div className="flex items-center justify-between border-b border-[#27384E] pb-2">
-            <span className="text-[12.5px] font-bold uppercase tracking-wide text-[#22B7C9]">
+        <div className="absolute top-14 right-14 z-20 w-[336px] max-w-[calc(100%-2rem)] p-3.5 rounded-xl bg-[color-mix(in_oklab,var(--surface-raised)_86%,transparent)] backdrop-blur-md border border-[var(--border)] shadow-[var(--shadow-floating)] space-y-3 text-[var(--foreground)] select-none">
+          <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
+            <span className="text-[12px] font-extrabold uppercase tracking-wide text-[var(--accent-ink)]">
               Định Vị Điểm Theo Tọa Độ
             </span>
             <button
               type="button"
               onClick={() => setShowLocator(false)}
-              className="text-[12px] text-[#8FA3BA] hover:text-[#E8EEF6] cursor-pointer"
+              className="text-[12px] font-semibold text-[var(--text-muted)] hover:text-[var(--foreground)] cursor-pointer"
             >
               Đóng
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-1 p-0.5 rounded bg-[#0B1220] border border-[#27384E] text-[11.5px]">
+          <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] text-[11.5px]">
             <button
               type="button"
               onClick={() => setLocatorSystem('VN2000')}
-              className={`py-1 px-2 rounded font-semibold cursor-pointer ${
+              className={`py-1 px-2 rounded-md font-bold cursor-pointer transition-colors ${
                 locatorSystem === 'VN2000'
-                  ? 'bg-[#17263C] text-[#39B58A]'
-                  : 'text-[#8FA3BA] hover:text-[#E8EEF6]'
+                  ? '[background:var(--cta-bg)] text-[var(--cta-fg)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--foreground)]'
               }`}
             >
               Hệ VN-2000 (m)
@@ -1462,10 +1481,10 @@ export default function CadMap({
             <button
               type="button"
               onClick={() => setLocatorSystem('WGS84')}
-              className={`py-1 px-2 rounded font-semibold cursor-pointer ${
+              className={`py-1 px-2 rounded-md font-bold cursor-pointer transition-colors ${
                 locatorSystem === 'WGS84'
-                  ? 'bg-[#17263C] text-[#22B7C9]'
-                  : 'text-[#8FA3BA] hover:text-[#E8EEF6]'
+                  ? '[background:var(--cta-bg)] text-[var(--cta-fg)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--foreground)]'
               }`}
             >
               Hệ WGS-84 (°)
@@ -1476,7 +1495,7 @@ export default function CadMap({
             <div className="space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11.5px] text-[#A9B9CE] mb-1">
+                  <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
                     X Bắc (Northing - m)
                   </label>
                   <input
@@ -1484,11 +1503,11 @@ export default function CadMap({
                     step="0.01"
                     value={locatorXNorth}
                     onChange={(e) => setLocatorXNorth(e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded bg-[#0B1220] border border-[#27384E] text-[12.5px] font-mono text-[#E8EEF6]"
+                    className="rg-field w-full font-mono text-[12px]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11.5px] text-[#A9B9CE] mb-1">
+                  <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
                     Y Đông (Easting - m)
                   </label>
                   <input
@@ -1496,21 +1515,21 @@ export default function CadMap({
                     step="0.01"
                     value={locatorYEast}
                     onChange={(e) => setLocatorYEast(e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded bg-[#0B1220] border border-[#27384E] text-[12.5px] font-mono text-[#E8EEF6]"
+                    className="rg-field w-full font-mono text-[12px]"
                   />
                 </div>
               </div>
-              <div className="text-[11px] text-[#8FA3BA] font-mono">
+              <div className="text-[11px] text-[var(--text-muted)] font-mono">
                 {crsConfig?.crsConfigured !== false && crsConfig?.centralMeridian
                   ? `Áp dụng VN-2000: L₀=${crsConfig.centralMeridian}°, k₀=${crsConfig.scaleFactor}`
-                  : '⚠️ Chưa cấu hình hệ quy chiếu VN-2000'}
+                  : 'Chưa cấu hình hệ quy chiếu VN-2000'}
               </div>
             </div>
           ) : (
             <div className="space-y-2.5">
               <div className="space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-[11px] font-semibold text-[#A9B9CE]">
+                  <label className="text-[11px] font-semibold text-[var(--text-secondary)]">
                     Dán nhanh cặp tọa độ:
                   </label>
                   <select
@@ -1523,7 +1542,7 @@ export default function CadMap({
                         applyQuickPasteText(locatorPasteText, nextOrder)
                       }
                     }}
-                    className="px-1.5 py-0.5 rounded bg-[#0B1220] border border-[#27384E] text-[10.5px] text-[#E8EEF6] cursor-pointer"
+                    className="rg-field py-0.5 px-1.5 text-[10.5px] cursor-pointer"
                   >
                     <option value="LAT_LON">Thứ tự dán: Lat, Lon (như ảnh GPS)</option>
                     <option value="LON_LAT">Thứ tự dán: Lon, Lat (chuẩn GeoJSON)</option>
@@ -1539,10 +1558,10 @@ export default function CadMap({
                       ? 'VD: 10.8435586, 106.8364098'
                       : 'VD: 106.8364098, 10.8435586'
                   }
-                  className="w-full px-2.5 py-1.5 rounded bg-[#0B1220] border border-[#27384E] focus:border-[#22B7C9] focus:outline-none text-[12px] font-mono text-[#E8EEF6] select-text"
+                  className="rg-field w-full font-mono text-[12px] select-text"
                 />
                 {locatorPasteWarning && (
-                  <div className="text-[11px] text-[#F59E0B] leading-snug">
+                  <div className="text-[11px] text-[var(--warning)] leading-snug font-medium">
                     {locatorPasteWarning}
                   </div>
                 )}
@@ -1550,7 +1569,7 @@ export default function CadMap({
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11.5px] text-[#A9B9CE] mb-1">
+                  <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
                     Longitude (Kinh độ °)
                   </label>
                   <input
@@ -1562,11 +1581,11 @@ export default function CadMap({
                       setLocatorLon(e.target.value)
                       setLocatorPasteWarning('')
                     }}
-                    className="w-full px-2.5 py-1.5 rounded bg-[#0B1220] border border-[#27384E] text-[12.5px] font-mono text-[#E8EEF6]"
+                    className="rg-field w-full font-mono text-[12px]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11.5px] text-[#A9B9CE] mb-1">
+                  <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
                     Latitude (Vĩ độ °)
                   </label>
                   <input
@@ -1578,11 +1597,11 @@ export default function CadMap({
                       setLocatorLat(e.target.value)
                       setLocatorPasteWarning('')
                     }}
-                    className="w-full px-2.5 py-1.5 rounded bg-[#0B1220] border border-[#27384E] text-[12.5px] font-mono text-[#E8EEF6]"
+                    className="rg-field w-full font-mono text-[12px]"
                   />
                 </div>
               </div>
-              <div className="text-[10.5px] text-[#8FA3BA] leading-snug">
+              <div className="text-[10.5px] text-[var(--text-muted)] leading-snug">
                 Chỉ đánh dấu tham khảo trên bản đồ — không tạo tuyến mới và không tự đổi CRS.
               </div>
             </div>
@@ -1593,7 +1612,7 @@ export default function CadMap({
               type="button"
               data-testid="locator-fly-btn"
               onClick={handleLocateCoordinate}
-              className="flex-1 py-2 px-3 rounded bg-[#F06421] hover:bg-[#FF7635] text-white font-bold text-[12.5px] cursor-pointer"
+              className="flex-1 py-2 px-3 rounded-lg [background:var(--cta-bg)] hover:[background:var(--cta-hover-bg)] text-[var(--cta-fg)] font-bold text-[12px] cursor-pointer"
             >
               Bay Tới &amp; Hiển Thị Tọa Độ
             </button>
@@ -1602,7 +1621,7 @@ export default function CadMap({
                 type="button"
                 data-testid="locator-clear-btn"
                 onClick={handleClearLocatedPoint}
-                className="py-2 px-2.5 rounded bg-[#17263C] hover:bg-[#1E314D] border border-[#27384E] text-[11.5px] font-semibold text-[#C0CEDF] cursor-pointer whitespace-nowrap"
+                className="rg-btn py-2 px-2.5 text-[11.5px] whitespace-nowrap"
               >
                 Xóa điểm
               </button>
@@ -1613,35 +1632,35 @@ export default function CadMap({
 
       {/* ── Synthetic Test Benchmark Notice Bar ── */}
       {isSyntheticSample && (
-        <div className="absolute top-14 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#111D2E]/95 border border-[#F59E0B] text-[#F59E0B] text-[12px] font-bold shadow-xl backdrop-blur-md">
-          <AlertTriangle className="w-4 h-4 text-[#F59E0B] flex-shrink-0" />
+        <div className="absolute top-14 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-center gap-2 px-4 py-1.5 rounded-full border rg-badge-warning backdrop-blur-md text-[11.5px] font-bold shadow-lg whitespace-nowrap">
+          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
           <span>DỮ LIỆU MINH HỌA – KHÔNG PHẢI TIM TUYẾN THỰC ĐỊA</span>
         </div>
       )}
 
       {/* ── Live Inspected Point Dual-CRS Telemetry Card (Bottom-Left above Scale) ── */}
       {lastInspectedPoint && (
-        <div className="absolute bottom-10 left-3 z-10 max-w-[380px] p-3 rounded-lg bg-[#111D2E]/95 border border-[#27384E] shadow-xl text-[12px] text-[#E8EEF6] select-text">
-          <div className="flex items-center justify-between gap-3 border-b border-[#27384E] pb-1.5 mb-1.5">
-            <span className="font-bold text-[#22B7C9] truncate">
+        <div className="absolute bottom-11 left-3 z-10 max-w-[380px] p-3 rounded-xl bg-[color-mix(in_oklab,var(--surface-raised)_68%,transparent)] backdrop-blur-md border border-[color-mix(in_oklab,var(--border)_76%,transparent)] shadow-lg text-[12px] text-[var(--foreground)] select-text">
+          <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] pb-1.5 mb-1.5">
+            <span className="font-bold text-[var(--accent-ink)] truncate">
               {lastInspectedPoint.label}
             </span>
             <button
               type="button"
               onClick={() => setLastInspectedPoint(null)}
-              className="text-[11px] text-[#8FA3BA] hover:text-[#E8EEF6] cursor-pointer"
+              className="text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--foreground)] cursor-pointer shrink-0"
             >
               Ẩn
             </button>
           </div>
           {(coordDisplayMode === 'DUAL' || coordDisplayMode === 'WGS84') && (
-            <div className="font-mono text-[11.5px] text-[#C0CEDF]">
-              <span className="text-[#8FA3BA]">WGS-84:</span> Lon{' '}
-              <strong className="text-[#38BDF8]">
+            <div className="font-mono text-[11.5px] text-[var(--text-secondary)]">
+              <span className="text-[var(--text-muted)]">WGS-84:</span> Lon{' '}
+              <strong className="text-[var(--info)]">
                 {lastInspectedPoint.lon.toFixed(8)}°
               </strong>{' '}
               | Lat{' '}
-              <strong className="text-[#38BDF8]">
+              <strong className="text-[var(--info)]">
                 {lastInspectedPoint.lat.toFixed(8)}°
               </strong>
             </div>
@@ -1650,12 +1669,12 @@ export default function CadMap({
             <div className="font-mono text-[11.5px] mt-1">
               {lastInspectedPoint.vn2000 ? (
                 <>
-                  <span className="text-[#8FA3BA]">
+                  <span className="text-[var(--text-muted)]">
                     VN-2000 (L₀={lastInspectedPoint.vn2000.centralMeridian}°, Múi{' '}
                     {lastInspectedPoint.vn2000.zoneType}):
                   </span>{' '}
                   X Bắc{' '}
-                  <strong className="text-[#F59E0B]">
+                  <strong className="text-[var(--accent-ink)]">
                     {lastInspectedPoint.vn2000.xNorth.toLocaleString('en-US', {
                       minimumFractionDigits: 3,
                       maximumFractionDigits: 3,
@@ -1663,7 +1682,7 @@ export default function CadMap({
                     m
                   </strong>{' '}
                   | Y Đông{' '}
-                  <strong className="text-[#39B58A]">
+                  <strong className="text-[var(--success)]">
                     {lastInspectedPoint.vn2000.yEast.toLocaleString('en-US', {
                       minimumFractionDigits: 3,
                       maximumFractionDigits: 3,
@@ -1672,8 +1691,8 @@ export default function CadMap({
                   </strong>
                 </>
               ) : (
-                <span className="text-[#F59E0B]">
-                  ⚠️ Chưa cấu hình CRS VN-2000 — Chưa thể quy đổi sang VN-2000
+                <span className="text-[var(--warning)] font-sans">
+                  Chưa cấu hình CRS VN-2000 — Chưa thể quy đổi sang VN-2000
                 </span>
               )}
             </div>
@@ -1681,59 +1700,15 @@ export default function CadMap({
         </div>
       )}
 
-      {/* ── Hint when no data loaded yet ─────────────────────────── */}
+      {/* ── Subtle Hint when no data loaded yet ── */}
       {!cleanGeoJson && (
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex items-center gap-2.5 px-4 py-2 rounded-md bg-[#111D2E] border border-[#27384E] text-[13px] font-medium text-[#A9B9CE] shadow-lg">
-          <span className="w-2 h-2 rounded-full bg-[#F06421]" />
-          <span>Nạp bản vẽ CAD hoặc tọa độ VN-2000 và bấm <strong className="text-[#E8EEF6]">Phân Tích &amp; Dựng Tuyến</strong> để hiển thị hành lang tuyến</span>
+        <div className="absolute bottom-20 lg:bottom-9 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[color-mix(in_oklab,var(--surface-raised)_72%,transparent)] backdrop-blur-md border border-[color-mix(in_oklab,var(--border)_76%,transparent)] text-[12px] font-medium text-[var(--text-secondary)] shadow-sm max-w-[90%]">
+          <span className="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0" />
+          <span className="truncate">
+            Chọn tệp <strong className="text-[var(--foreground)]">.DXF</strong> hoặc nhập tọa độ bên trái để dựng tuyến
+          </span>
         </div>
       )}
-
-      {/* ── MapLibre Popup Commercial CAD/GIS Styling ─────────────── */}
-      <style>{`
-        .maplibre-cad-popup .maplibregl-popup-content {
-          background: #111D2E !important;
-          border: 1px solid #27384E !important;
-          border-radius: 8px !important;
-          box-shadow: 0 12px 32px rgba(0,0,0,0.75) !important;
-          padding: 12px 14px !important;
-        }
-        .maplibre-cad-popup .maplibregl-popup-tip {
-          border-top-color: #111D2E !important;
-        }
-        .maplibre-cad-popup .maplibregl-popup-close-button {
-          color: #94a3b8 !important;
-          font-size: 16px !important;
-          top: 6px !important;
-          right: 8px !important;
-        }
-        .maplibre-cad-popup .maplibregl-popup-close-button:hover {
-          color: #e8eef6 !important;
-        }
-        .maplibregl-ctrl-group {
-          background: #111D2E !important;
-          border: 1px solid #27384E !important;
-          border-radius: 6px !important;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
-        }
-        .maplibregl-ctrl-group button {
-          border-color: #27384E !important;
-        }
-        .maplibregl-ctrl-group button:hover {
-          background: #17263C !important;
-        }
-        .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
-          filter: invert(1) hue-rotate(180deg);
-        }
-        .maplibregl-ctrl-scale {
-          background: #111D2E !important;
-          color: #e8eef6 !important;
-          border-color: #27384E !important;
-          font-family: monospace !important;
-          font-size: 11px !important;
-          padding: 1px 6px !important;
-        }
-      `}</style>
     </div>
   )
 }

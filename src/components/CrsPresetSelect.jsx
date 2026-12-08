@@ -174,7 +174,7 @@ export default function CrsPresetSelect({
         primary: 'Chưa cấu hình VN-2000',
         secondary: 'Chỉ hiển thị WGS-84 RFC 7946',
         badge: 'Chưa cấu hình',
-        badgeClass: 'bg-[#F59E0B]/20 text-[#F59E0B]',
+        badgeClass: 'rg-badge-warning',
       }
     }
     if (selectedPresetId === 'custom') {
@@ -182,7 +182,7 @@ export default function CrsPresetSelect({
         primary: 'Tùy chỉnh L₀ & múi chiếu riêng',
         secondary: `L₀ = ${selectedCm || '--'}° · k₀ = ${scaleFactor || '--'}`,
         badge: 'Tùy chỉnh',
-        badgeClass: 'bg-[#F06421]/20 text-[#F06421]',
+        badgeClass: 'rg-badge-accent',
       }
     }
     if (activePreset) {
@@ -194,15 +194,15 @@ export default function CrsPresetSelect({
         badge: activePreset.tableShortLabel,
         badgeClass:
           activePreset.tableType === 'cadastral'
-            ? 'bg-[#39B58A]/15 text-[#39B58A]'
-            : 'bg-[#22B7C9]/15 text-[#22B7C9]',
+            ? 'rg-badge-success'
+            : 'rg-badge-info',
       }
     }
     return {
       primary: `VN-2000 · L₀ = ${selectedCm || '--'}°`,
       secondary: `k₀ = ${scaleFactor || '--'}`,
       badge: selectedCm ? `L₀ = ${selectedCm}°` : 'VN-2000',
-      badgeClass: 'bg-[#22B7C9]/15 text-[#22B7C9]',
+      badgeClass: 'rg-badge-info',
     }
   }, [selectedPresetId, activePreset, selectedCm, scaleFactor])
 
@@ -221,32 +221,32 @@ export default function CrsPresetSelect({
         aria-expanded={isOpen}
         aria-label="Chọn hệ quy chiếu VN-2000 kinh tuyến trục và múi chiếu"
         title={triggerDisplay.primary}
-        className={`w-full p-2.5 rounded-lg bg-[#0B1220] border text-left flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
+        className={`w-full p-2.5 rounded-xl bg-[var(--surface-raised)] border text-left flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
           isOpen
-            ? 'border-[#22B7C9] ring-1 ring-[#22B7C9]/30 bg-[#0E1726]'
-            : 'border-[#27384E] hover:border-[#3E5677] hover:bg-[#111D2E]'
+            ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/20'
+            : 'border-[var(--border)] hover:border-[var(--border-strong)] hover:bg-[var(--hover-bg)]'
         } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
       >
         <div className="flex-1 min-w-0 pr-1">
           <div className="flex items-center gap-2">
-            <span className="text-[12px] font-bold text-[#E8EEF6] leading-snug break-words">
+            <span className="text-[12px] font-bold text-[var(--foreground)] leading-snug break-words">
               {triggerDisplay.primary}
             </span>
           </div>
-          <div className="text-[10.5px] font-mono text-[#8FA3BA] truncate mt-0.5">
+          <div className="text-[10.5px] font-mono text-[var(--text-muted)] truncate mt-0.5">
             {triggerDisplay.secondary}
           </div>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
           <span
-            className={`text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap ${triggerDisplay.badgeClass}`}
+            className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border whitespace-nowrap shrink-0 ${triggerDisplay.badgeClass}`}
           >
             {triggerDisplay.badge}
           </span>
           <ChevronDown
-            className={`w-4 h-4 text-[#8FA3BA] transition-transform duration-200 ${
-              isOpen ? 'rotate-180 text-[#22B7C9]' : ''
+            className={`w-4 h-4 text-[var(--text-muted)] transition-transform duration-200 shrink-0 ${
+              isOpen ? 'rotate-180 text-[var(--accent-ink)]' : ''
             }`}
           />
         </div>
@@ -268,52 +268,52 @@ export default function CrsPresetSelect({
               maxHeight: `${coords.maxHeight}px`,
               zIndex: 9999,
             }}
-            className="rounded-xl bg-[#0E1726] border border-[#27384E] shadow-2xl shadow-black/90 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-100"
+            className="rounded-xl bg-[var(--surface-raised)] border border-[var(--border)] shadow-[var(--shadow-floating)] overflow-hidden flex flex-col text-[var(--foreground)]"
           >
             {/* Header: Table Switcher (Hành chính / Địa chính) + Search Input */}
-            <div className="p-2 border-b border-[#27384E] bg-[#111D2E]/95 shrink-0 space-y-1.5">
-              <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[#0B1220] border border-[#27384E]">
+            <div className="p-2.5 border-b border-[var(--border)] bg-[var(--surface-subtle)] shrink-0 space-y-2">
+              <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--surface-raised)] border border-[var(--border)]">
                 <button
                   type="button"
                   data-table-tab="administrative"
                   aria-pressed={lookupTable === 'administrative'}
                   onClick={(e) => handleSwitchLookupTable('administrative', e)}
-                  className={`py-1 px-2 rounded-md text-[11px] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1 ${
+                  className={`py-1 px-2 rounded-md text-[11px] font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
                     lookupTable === 'administrative'
-                      ? 'bg-[#17263C] text-[#22B7C9] border border-[#22B7C9]/40'
-                      : 'text-[#8FA3BA] hover:text-[#E8EEF6]'
+                      ? '[background:var(--cta-bg)] text-[var(--cta-fg)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--foreground)]'
                   }`}
                 >
                   <span>Hành chính</span>
-                  <span className="text-[10px] font-mono opacity-80">(34)</span>
+                  <span className="text-[10px] font-mono opacity-85">(34)</span>
                 </button>
                 <button
                   type="button"
                   data-table-tab="cadastral"
                   aria-pressed={lookupTable === 'cadastral'}
                   onClick={(e) => handleSwitchLookupTable('cadastral', e)}
-                  className={`py-1 px-2 rounded-md text-[11px] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1 ${
+                  className={`py-1 px-2 rounded-md text-[11px] font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
                     lookupTable === 'cadastral'
-                      ? 'bg-[#17263C] text-[#39B58A] border border-[#39B58A]/40'
-                      : 'text-[#8FA3BA] hover:text-[#E8EEF6]'
+                      ? '[background:var(--cta-bg)] text-[var(--cta-fg)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--foreground)]'
                   }`}
                 >
                   <span>Địa chính</span>
-                  <span className="text-[10px] font-mono opacity-80">(34)</span>
+                  <span className="text-[10px] font-mono opacity-85">(34)</span>
                 </button>
               </div>
 
-              <div className="flex items-center justify-between px-0.5 text-[10px] text-[#8FA3BA]">
+              <div className="flex items-center justify-between px-0.5 text-[10px] text-[var(--text-muted)]">
                 <span className="truncate font-medium">
                   Nguồn: {activeTableMeta.documentNumber} (HL {activeTableMeta.effectiveDate})
                 </span>
-                <span className="font-mono shrink-0 text-[#A9B9CE]">
+                <span className="font-mono shrink-0 text-[var(--text-secondary)]">
                   v{VN2000_CATALOG_METADATA.catalogVersion}
                 </span>
               </div>
 
               <div className="relative flex items-center">
-                <Search className="w-3.5 h-3.5 text-[#8FA3BA] absolute left-2.5 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-2.5 pointer-events-none" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -322,8 +322,8 @@ export default function CrsPresetSelect({
                     setSearchQuery(e.target.value)
                     setHighlightedIndex(-1)
                   }}
-                  placeholder="Tìm tỉnh/thành hoặc kinh tuyến (VD: Lâm Đồng, lam dong, 107,75, 107°45′)..."
-                  className="w-full pl-8 pr-7 py-1.5 rounded-md bg-[#0B1220] border border-[#27384E] text-[12px] text-[#E8EEF6] placeholder-[#7E92AA] focus:outline-none focus:border-[#22B7C9]"
+                  placeholder="Tìm tỉnh/thành hoặc kinh tuyến (VD: Lâm Đồng, 107,75)..."
+                  className="rg-field w-full pl-8 pr-7 py-1.5 text-[12px]"
                 />
                 {searchQuery && (
                   <button
@@ -333,7 +333,7 @@ export default function CrsPresetSelect({
                       setHighlightedIndex(-1)
                       searchInputRef.current?.focus()
                     }}
-                    className="absolute right-2 p-0.5 text-[#8FA3BA] hover:text-[#E8EEF6] cursor-pointer"
+                    className="absolute right-2 p-0.5 text-[var(--text-muted)] hover:text-[var(--foreground)] cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -344,7 +344,7 @@ export default function CrsPresetSelect({
             {/* Preset Options List */}
             <div
               ref={listRef}
-              className="flex-1 overflow-y-auto divide-y divide-[#17263C] overscroll-contain"
+              className="flex-1 overflow-y-auto divide-y divide-[var(--border-subtle)] overscroll-contain"
             >
               {visiblePresets.map((preset, idx) => {
                 const isSelected = activePreset?.id === preset.id
@@ -352,10 +352,10 @@ export default function CrsPresetSelect({
                 const isMultiMeridian = preset.meridianCountInTable > 1
                 const badgeTone =
                   preset.tableType === 'cadastral'
-                    ? 'bg-[#39B58A]/15 text-[#39B58A] border-[#39B58A]/30'
+                    ? 'rg-badge-success'
                     : preset.tableType === 'zone6'
-                    ? 'bg-[#A855F7]/15 text-[#C084FC] border-[#A855F7]/30'
-                    : 'bg-[#22B7C9]/15 text-[#22B7C9] border-[#22B7C9]/30'
+                    ? 'rg-badge-accent'
+                    : 'rg-badge-info'
 
                 return (
                   <div
@@ -372,24 +372,24 @@ export default function CrsPresetSelect({
                     }}
                     className={`p-2.5 flex items-center justify-between gap-2.5 cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-[#17263C] border-l-2 border-l-[#22B7C9]'
+                        ? 'bg-[var(--selected-bg)] border-l-2 border-l-[var(--accent)]'
                         : isHighlighted
-                        ? 'bg-[#142033]'
-                        : 'hover:bg-[#111D2E]'
+                        ? 'bg-[var(--hover-bg)]'
+                        : 'hover:bg-[var(--row-hover)]'
                     }`}
                   >
                     <div className="flex-1 min-w-0">
-                      <div className="text-[12px] font-bold text-[#E8EEF6] leading-snug break-words">
+                      <div className="text-[12px] font-bold text-[var(--foreground)] leading-snug break-words">
                         {preset.primaryTitle}
                       </div>
-                      <div className="text-[10.5px] font-mono text-[#8FA3BA] mt-1 flex flex-wrap items-center gap-1.5">
+                      <div className="text-[10.5px] font-mono text-[var(--text-muted)] mt-1 flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`px-1.5 py-0.2 rounded border text-[10px] font-sans font-semibold ${badgeTone}`}
+                          className={`px-1.5 py-0.5 rounded border text-[10px] font-sans font-bold whitespace-nowrap shrink-0 ${badgeTone}`}
                         >
                           {preset.tableShortLabel}
                         </span>
                         {isMultiMeridian && (
-                          <span className="px-1.5 py-0.2 rounded border border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#FBBF24] text-[10px] font-sans font-semibold">
+                          <span className="px-1.5 py-0.5 rounded border rg-badge-warning text-[10px] font-sans font-bold whitespace-nowrap shrink-0">
                             Mức {preset.meridianIndexInTable}/{preset.meridianCountInTable} · Chọn rõ L₀
                           </span>
                         )}
@@ -402,15 +402,15 @@ export default function CrsPresetSelect({
                     </div>
 
                     {isSelected && (
-                      <Check className="w-4 h-4 text-[#22B7C9] shrink-0" />
+                      <Check className="w-4 h-4 text-[var(--accent-ink)] shrink-0" />
                     )}
                   </div>
                 )
               })}
 
               {visiblePresets.length === 0 && (
-                <div className="p-3.5 text-center space-y-1 text-[11.5px] text-[#8FA3BA]">
-                  <div className="font-semibold text-[#C0CEDF]">
+                <div className="p-3.5 text-center space-y-1 text-[11.5px] text-[var(--text-muted)]">
+                  <div className="font-bold text-[var(--foreground)]">
                     Không tìm thấy trong danh mục 34 tỉnh, thành ({activeTableMeta.shortLabel}).
                   </div>
                   <div className="text-[11px] leading-relaxed">
@@ -430,25 +430,25 @@ export default function CrsPresetSelect({
                   setIsOpen(false)
                   triggerRef.current?.focus()
                 }}
-                className={`p-2.5 flex items-center justify-between gap-2.5 cursor-pointer transition-colors bg-[#111D2E]/40 ${
+                className={`p-2.5 flex items-center justify-between gap-2.5 cursor-pointer transition-colors ${
                   selectedPresetId === 'custom'
-                    ? 'bg-[#17263C] border-l-2 border-l-[#F06421]'
+                    ? 'bg-[var(--selected-bg)] border-l-2 border-l-[var(--accent)]'
                     : highlightedIndex === visiblePresets.length
-                    ? 'bg-[#142033]'
-                    : 'hover:bg-[#142033]'
+                    ? 'bg-[var(--hover-bg)]'
+                    : 'hover:bg-[var(--row-hover)]'
                 }`}
               >
                 <div className="flex-1 min-w-0">
-                  <div className="text-[12px] font-bold text-[#F06421] truncate flex items-center gap-1.5">
+                  <div className="text-[12px] font-bold text-[var(--accent-ink)] truncate flex items-center gap-1.5">
                     <Compass className="w-3.5 h-3.5 shrink-0" />
                     <span>Tùy chỉnh L₀ &amp; múi chiếu (Hồ sơ thiết kế riêng)</span>
                   </div>
-                  <div className="text-[10.5px] text-[#8FA3BA] mt-0.5">
+                  <div className="text-[10.5px] text-[var(--text-muted)] mt-0.5">
                     Nhập kinh tuyến trục L₀ và chọn múi 3°/6° trực tiếp bằng tay
                   </div>
                 </div>
                 {selectedPresetId === 'custom' && (
-                  <Check className="w-4 h-4 text-[#F06421] shrink-0" />
+                  <Check className="w-4 h-4 text-[var(--accent-ink)] shrink-0" />
                 )}
               </div>
 
@@ -463,25 +463,25 @@ export default function CrsPresetSelect({
                   setIsOpen(false)
                   triggerRef.current?.focus()
                 }}
-                className={`p-2.5 flex items-center justify-between gap-2.5 cursor-pointer transition-colors bg-[#111D2E]/20 ${
+                className={`p-2.5 flex items-center justify-between gap-2.5 cursor-pointer transition-colors ${
                   selectedPresetId === 'unconfigured'
-                    ? 'bg-[#17263C] border-l-2 border-l-[#F59E0B]'
+                    ? 'bg-[var(--warning-subtle)] border-l-2 border-l-[var(--warning)]'
                     : highlightedIndex === visiblePresets.length + 1
-                    ? 'bg-[#142033]'
-                    : 'hover:bg-[#142033]'
+                    ? 'bg-[var(--hover-bg)]'
+                    : 'hover:bg-[var(--row-hover)]'
                 }`}
               >
                 <div className="flex-1 min-w-0">
-                  <div className="text-[12px] font-bold text-[#F59E0B] truncate flex items-center gap-1.5">
+                  <div className="text-[12px] font-bold text-[var(--warning)] truncate flex items-center gap-1.5">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                     <span>Chưa cấu hình VN-2000 (Chỉ dùng WGS-84)</span>
                   </div>
-                  <div className="text-[10.5px] text-[#8FA3BA] mt-0.5">
+                  <div className="text-[10.5px] text-[var(--text-muted)] mt-0.5">
                     Khóa chuyển đổi và xuất file VN-2000 cho đến khi L₀ được áp dụng
                   </div>
                 </div>
                 {selectedPresetId === 'unconfigured' && (
-                  <Check className="w-4 h-4 text-[#F59E0B] shrink-0" />
+                  <Check className="w-4 h-4 text-[var(--warning)] shrink-0" />
                 )}
               </div>
             </div>

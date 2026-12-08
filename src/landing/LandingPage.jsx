@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, X, ZoomIn, Layers, MapPin, Compass, FileCheck, CheckCircle2 } from 'lucide-react'
+import { ArrowRight, X, ZoomIn, CheckCircle2 } from 'lucide-react'
 import { linkHandler } from '../navigation'
+import ThemeToggleButton from '../components/ThemeToggleButton'
+import BrandLogo from '../components/BrandLogo'
 
 /* ─────────────────────────────────────────────────────────────
- * Nội dung — CAD & GIS STUDIO Landing Page V2 (Technical Editorial)
+ * Nội dung — CAD & GIS STUDIO Landing Page (RoadGuard / Hoàng Hải Design System)
  * ───────────────────────────────────────────────────────────── */
 
 const NAV = [
@@ -21,8 +23,8 @@ const PILLARS = [
     bullets: [
       'Bóc tách tim tuyến chính, các nhánh rẽ và đảo giao thông',
       'Tính toán chiều dài thực tế (m) và diện tích mặt đường (m²)',
-      'Hỗ trợ xem bản vẽ CAD 2D tương tác bật/tắt từng layer'
-    ]
+      'Hỗ trợ xem bản vẽ CAD 2D tương tác bật/tắt từng layer',
+    ],
   },
   {
     idx: '02',
@@ -30,9 +32,9 @@ const PILLARS = [
     desc: 'Hệ thống chuyển đổi tọa độ trắc địa hai chiều VN-2000 ↔ WGS-84 theo Thông tư 973/2001/TT-TCĐC với bộ 7 tham số biến đổi Helmert Bursa-Wolf.',
     bullets: [
       'Hỗ trợ toàn diện Múi 3° (k₀=0.9999) và Múi 6° (k₀=0.9996)',
-      'Tra cứu sẵn kinh tuyến trục L₀ của 63 tỉnh thành Việt Nam',
-      'Tự động phát hiện và hỗ trợ hoán đổi thứ tự trục X Bắc / Y Đông'
-    ]
+      'Tra cứu sẵn kinh tuyến trục L₀ của 34 tỉnh, thành Việt Nam (hành chính & địa chính)',
+      'Tự động phát hiện và hỗ trợ hoán đổi thứ tự trục X Bắc / Y Đông',
+    ],
   },
   {
     idx: '03',
@@ -41,8 +43,8 @@ const PILLARS = [
     bullets: [
       'Sinh cọc lý trình tự động (Km, H1-H9) theo bước cọc tùy chỉnh',
       'Chia tấm bê tông xi măng (BTXM) và định vị khe co giãn',
-      'Phân đoạn tuyến phục vụ công tác bay chụp drone và khảo sát'
-    ]
+      'Phân đoạn tuyến phục vụ công tác bay chụp drone và khảo sát',
+    ],
   },
   {
     idx: '04',
@@ -51,26 +53,26 @@ const PILLARS = [
     bullets: [
       'GeoJSON chuẩn RFC 7946 khép kín vòng tọa độ và chuẩn hóa [lon, lat]',
       'Báo cáo khối lượng kỹ thuật Excel (.xlsx) 3 bảng tính chi tiết',
-      'RoadGuard Geometry Draft JSON đáp ứng 14/14 quy tắc hợp đồng kỹ thuật'
-    ]
-  }
+      'RoadGuard Geometry Draft JSON đáp ứng 14/14 quy tắc hợp đồng kỹ thuật',
+    ],
+  },
 ]
 
 const STEPS = [
   {
     n: '01',
     title: 'Nhập dữ liệu đầu vào',
-    text: 'Tải lên bản vẽ AutoCAD (.DXF), dán bảng tọa độ trắc địa VN-2000 hoặc nhập tệp GeoJSON WGS-84 chuẩn RFC 7946.'
+    text: 'Tải lên bản vẽ AutoCAD (.DXF), dán bảng tọa độ trắc địa VN-2000 hoặc nhập tệp GeoJSON WGS-84 chuẩn RFC 7946.',
   },
   {
     n: '02',
     title: 'Cấu hình CRS & Phân tích',
-    text: 'Thiết lập kinh tuyến trục L₀, múi chiếu k₀, kiểm tra thứ tự trục X/Y và bóc tách tim tuyến cùng dải mặt đường.'
+    text: 'Thiết lập kinh tuyến trục L₀, múi chiếu k₀, kiểm tra thứ tự trục X/Y và bóc tách tim tuyến cùng dải mặt đường.',
   },
   {
     n: '03',
     title: 'Kiểm tra & Xuất hồ sơ',
-    text: 'Rà soát đồng bộ trên 3 chế độ hiển thị (GIS, CAD 2D, GeoJSON) và xuất báo cáo Excel hoặc JSON kỹ thuật.'
+    text: 'Rà soát đồng bộ trên 3 chế độ hiển thị (GIS, CAD 2D, GeoJSON) và xuất báo cáo Excel hoặc JSON kỹ thuật.',
   },
 ]
 
@@ -125,43 +127,23 @@ const NOTES = [
 
 /* ───────────────────────────── Thành phần dùng chung ───────────────────────────── */
 
-function Brand({ size = 'md' }) {
-  const box = size === 'sm' ? 'w-8 h-8' : 'w-10 h-10'
-  return (
-    <span className="inline-flex items-center gap-3">
-      <span className={`${box} shrink-0 rounded bg-white p-0.5 border border-[#27384E] overflow-hidden`}>
-        <img
-          src="/brand/hoang-hai-logo-original.png"
-          alt="Logo Công ty TNHH Xây dựng Bê tông Hoàng Hải"
-          width="1024"
-          height="1024"
-          className="w-full h-full object-contain"
-        />
-      </span>
-      <span className="text-[15px] font-bold tracking-wider text-[#E8EEF6] whitespace-nowrap">
-        CAD &amp; GIS STUDIO
-      </span>
-    </span>
-  )
-}
-
 function OpenStudio({ children = 'Mở Studio', className = '', size = 'md' }) {
-  const pad = size === 'lg' ? 'px-6 py-3.5 text-[15px]' : 'px-4 py-2 text-[13.5px]'
+  const pad = size === 'lg' ? 'px-6 py-3.5 text-[15px]' : 'px-4 py-2 text-[13px]'
   return (
     <a
       href="/studio"
       onClick={linkHandler('/studio')}
-      className={`inline-flex items-center justify-center gap-2 rounded-md bg-[#F06421] hover:bg-[#FF7635] text-white font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F06421] ${pad} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl [background:var(--cta-bg)] hover:[background:var(--cta-hover-bg)] text-[var(--cta-fg)] font-bold shadow-sm transition-all whitespace-nowrap shrink-0 ${pad} ${className}`}
     >
-      {children}
-      {size === 'lg' && <ArrowRight className="w-4 h-4" aria-hidden="true" />}
+      <span>{children}</span>
+      {size === 'lg' && <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />}
     </a>
   )
 }
 
 function Shot({ src, alt, title = '', eager = false, onZoom, className = '' }) {
   return (
-    <div className="relative group rounded-lg border border-[#27384E] bg-[#111D2E] overflow-hidden shadow-2xl">
+    <div className="relative group rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] overflow-hidden shadow-[var(--shadow-raised)]">
       <img
         src={src}
         alt={alt}
@@ -177,9 +159,9 @@ function Shot({ src, alt, title = '', eager = false, onZoom, className = '' }) {
           type="button"
           onClick={() => onZoom({ src, alt, title })}
           aria-label={`Phóng to ảnh ${title || alt}`}
-          className="absolute bottom-3 right-3 flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#0B1220]/90 hover:bg-[#111D2E] border border-[#27384E] text-[12px] font-medium text-[#E8EEF6] transition-opacity sm:opacity-80 sm:group-hover:opacity-100 cursor-pointer shadow-lg focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-[#F06421]"
+          className="absolute bottom-3 right-3 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[color-mix(in_oklab,var(--surface-raised)_82%,transparent)] hover:bg-[var(--surface-raised)] backdrop-blur-md border border-[var(--border)] text-[12px] font-semibold text-[var(--foreground)] transition-opacity sm:opacity-85 sm:group-hover:opacity-100 cursor-pointer shadow-md whitespace-nowrap"
         >
-          <ZoomIn className="w-3.5 h-3.5 text-[#F06421]" aria-hidden="true" />
+          <ZoomIn className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
           <span>Phóng to</span>
         </button>
       )}
@@ -228,59 +210,71 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="landing h-full overflow-y-auto overflow-x-hidden bg-[#0B1220] text-[#E8EEF6] font-sans antialiased scroll-smooth">
+    <div className="landing relative h-full overflow-y-auto overflow-x-hidden bg-[var(--background)] text-[var(--foreground)] font-sans antialiased scroll-smooth">
+      {/* Ambient RoadGuard Stage */}
+      <div className="rg-ambient-stage" aria-hidden="true">
+        <div className="rg-orb rg-orb-1" />
+        <div className="rg-orb rg-orb-2" />
+        <div className="rg-orb rg-orb-3" />
+        <div className="rg-ambient-grid" />
+      </div>
+
       <a
         href="#noi-dung"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded focus:bg-[#F06421] focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-lg [background:var(--cta-bg)] text-[var(--cta-fg)] font-semibold"
       >
         Bỏ qua điều hướng
       </a>
 
       {/* ── Header ── */}
-      <header className="sticky top-0 z-40 bg-[#0B1220]/95 backdrop-blur-md border-b border-[#27384E]">
+      <header className="rg-topbar-holo sticky top-0 z-40">
         <div className="mx-auto max-w-[1240px] h-16 px-5 sm:px-8 flex items-center justify-between gap-4">
           <a
             href="/"
             onClick={linkHandler('/')}
-            aria-label="CAD & GIS STUDIO — Trang giới thiệu"
-            className="rounded focus-visible:outline-2 focus-visible:outline-[#F06421]"
+            aria-label="Hoàng Hải — CAD & GIS Studio"
+            className="rounded-lg"
           >
-            <Brand />
+            <BrandLogo subtitle="CAD & GIS Studio" />
           </a>
-          <nav aria-label="Điều hướng trang giới thiệu" className="hidden md:flex items-center gap-7">
+          <nav aria-label="Điều hướng trang giới thiệu" className="hidden lg:flex items-center gap-6">
             {NAV.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
                 onClick={(e) => scrollToSection(e, item.id)}
-                className="text-[13.5px] font-medium text-[#A9B9CE] hover:text-white transition-colors"
+                className="text-[13.5px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-ink)] transition-colors whitespace-nowrap"
               >
                 {item.label}
               </a>
             ))}
           </nav>
-          <OpenStudio>Mở Studio</OpenStudio>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <ThemeToggleButton />
+            <OpenStudio>Mở Studio</OpenStudio>
+          </div>
         </div>
       </header>
 
-      <main id="noi-dung">
+      <main id="noi-dung" className="relative z-10">
         {/* ── Hero ── */}
-        <section aria-labelledby="hero-title" className="border-b border-[#27384E] relative">
+        <section aria-labelledby="hero-title" className="border-b border-[var(--border)] relative">
           <div className="mx-auto max-w-[1240px] px-5 sm:px-8 pt-14 sm:pt-20 pb-12 sm:pb-16">
             <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-end">
               <div className="lg:col-span-7">
-                <p className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#F06421]">
-                  CAD &amp; GIS STUDIO
-                </p>
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11.5px] font-bold uppercase tracking-[0.12em] rg-badge-accent whitespace-nowrap shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
+                  <span>Hệ sinh thái RoadGuard · Hoàng Hải</span>
+                </span>
                 <h1
                   id="hero-title"
-                  className="mt-4 text-[clamp(2.1rem,4.6vw,3.6rem)] leading-[1.08] font-bold tracking-tight text-white text-balance"
+                  className="mt-4 text-[clamp(2.1rem,4.6vw,3.5rem)] leading-[1.1] font-extrabold tracking-tight text-[var(--foreground)] text-balance"
                 >
                   Từ bản vẽ CAD đến dữ liệu không gian sẵn sàng sử dụng.
                 </h1>
               </div>
               <div className="lg:col-span-5">
-                <p className="text-[16px] leading-relaxed text-[#A9B9CE] max-w-[520px]">
+                <p className="text-[15.5px] leading-relaxed text-[var(--text-secondary)] max-w-[520px]">
                   Công cụ kỹ thuật độc lập hỗ trợ kỹ sư và quản lý bóc tách bản vẽ CAD (.DXF), chuyển đổi chuẩn xác hệ tọa độ VN-2000 sang WGS-84, trực quan hóa trên ảnh vệ tinh và xuất hồ sơ không gian chuẩn hóa.
                 </p>
                 <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
@@ -288,7 +282,7 @@ export default function LandingPage() {
                   <a
                     href="#tinh-nang"
                     onClick={(e) => scrollToSection(e, 'tinh-nang')}
-                    className="text-[14px] font-semibold text-[#E8EEF6] border-b border-[#3B5270] hover:border-[#F06421] pb-0.5 transition-colors"
+                    className="text-[14px] font-bold text-[var(--foreground)] border-b-2 border-[var(--border-strong)] hover:text-[var(--accent-ink)] pb-0.5 transition-colors"
                   >
                     Khám phá năng lực
                   </a>
@@ -305,56 +299,57 @@ export default function LandingPage() {
                 eager
                 onZoom={setLightbox}
               />
-              <figcaption className="mt-3 flex flex-wrap items-center justify-between text-[12.5px] text-[#7E92AA]">
+              <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[var(--text-muted)]">
                 <span>Ảnh chụp thực tế không gian làm việc: Bóc tách bình đồ tuyến, chuyển đổi tọa độ VN-2000 sang WGS-84 trên nền ảnh vệ tinh Esri World Imagery.</span>
-                <span className="font-mono text-[#22B7C9] hidden sm:inline">Chế độ xem: GIS Map (Vệ tinh)</span>
+                <span className="font-mono text-[var(--accent-ink)] font-semibold hidden sm:inline whitespace-nowrap">
+                  Chế độ xem: GIS Map (Vệ tinh)
+                </span>
               </figcaption>
             </figure>
           </div>
         </section>
 
         {/* ── 4 Năng lực cốt lõi (4 Pillars) ── */}
-        <section id="tinh-nang" aria-labelledby="features-title" className="bg-[#F4F6FA] text-[#0B1220] scroll-mt-16">
+        <section id="tinh-nang" aria-labelledby="features-title" className="border-b border-[var(--border)] bg-[var(--surface-subtle)]/75 scroll-mt-16">
           <div className="mx-auto max-w-[1240px] px-5 sm:px-8 py-16 sm:py-20">
             <div className="grid lg:grid-cols-12 gap-6 items-end">
               <div className="lg:col-span-5">
-                <span className="text-[12px] font-bold uppercase tracking-wider text-[#F06421]">
+                <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--accent-ink)]">
                   Năng lực cốt lõi
                 </span>
-                <h2 id="features-title" className="mt-2 text-[28px] sm:text-[34px] leading-tight font-bold tracking-tight text-[#0B1220]">
+                <h2 id="features-title" className="mt-2 text-[28px] sm:text-[34px] leading-tight font-extrabold tracking-tight text-[var(--foreground)]">
                   Bốn trụ cột công nghệ trong một giải pháp
                 </h2>
               </div>
-              <p className="lg:col-span-7 text-[15.5px] leading-relaxed text-[#46586F]">
+              <p className="lg:col-span-7 text-[15px] leading-relaxed text-[var(--text-secondary)]">
                 Được thiết kế chuyên biệt cho kỹ sư cầu đường và chuyên viên GIS, giải quyết triệt để bài toán xử lý dữ liệu trắc địa kỹ thuật phức tạp từ CAD sang hệ thống không gian số.
               </p>
             </div>
 
-            <div className="mt-12 grid md:grid-cols-2 gap-8">
+            <div className="mt-12 grid md:grid-cols-2 gap-6">
               {PILLARS.map((p) => (
                 <div
                   key={p.idx}
-                  className="p-7 rounded-xl bg-white border border-[#D5DFEB] shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                  className="rg-holo-card p-6 sm:p-7 flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[14px] font-bold text-[#F06421] bg-[#F06421]/10 px-2.5 py-0.5 rounded">
-                        PILLAR {p.idx}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center font-mono text-[11.5px] font-bold px-2.5 py-0.5 rounded-md border rg-badge-accent whitespace-nowrap shrink-0">
+                        {p.idx}
                       </span>
-                      <span className="text-[11.5px] font-mono text-[#7E92AA]">CAD &amp; GIS STUDIO</span>
                     </div>
-                    <h3 className="mt-4 text-[19px] font-bold text-[#0B1220]">
+                    <h3 className="mt-4 text-[18.5px] font-bold text-[var(--foreground)]">
                       {p.title}
                     </h3>
-                    <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#46586F]">
+                    <p className="mt-2.5 text-[14px] leading-relaxed text-[var(--text-secondary)]">
                       {p.desc}
                     </p>
                   </div>
 
-                  <ul className="mt-6 pt-5 border-t border-[#E8EEF6] space-y-2">
+                  <ul className="mt-6 pt-5 border-t border-[var(--border)] space-y-2">
                     {p.bullets.map((b, i) => (
-                      <li key={i} className="flex items-start gap-2.5 text-[13.5px] text-[#2C3B4D]">
-                        <CheckCircle2 className="w-4 h-4 text-[#39B58A] shrink-0 mt-0.5" />
+                      <li key={i} className="flex items-start gap-2.5 text-[13.5px] text-[var(--foreground)]">
+                        <CheckCircle2 className="w-4 h-4 text-[var(--success)] shrink-0 mt-0.5" />
                         <span>{b}</span>
                       </li>
                     ))}
@@ -366,33 +361,30 @@ export default function LandingPage() {
         </section>
 
         {/* ── Quy trình 3 bước ── */}
-        <section id="quy-trinh" aria-labelledby="flow-title" className="border-b border-[#27384E] scroll-mt-16">
+        <section id="quy-trinh" aria-labelledby="flow-title" className="border-b border-[var(--border)] scroll-mt-16">
           <div className="mx-auto max-w-[1240px] px-5 sm:px-8 py-16 sm:py-20">
-            <span className="text-[12px] font-bold uppercase tracking-wider text-[#22B7C9]">
+            <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--accent-ink)]">
               Dòng công việc chuẩn hóa
             </span>
-            <h2 id="flow-title" className="mt-2 text-[28px] sm:text-[34px] leading-tight font-bold tracking-tight text-white">
+            <h2 id="flow-title" className="mt-2 text-[28px] sm:text-[34px] leading-tight font-extrabold tracking-tight text-[var(--foreground)]">
               Quy trình làm việc kỹ thuật 3 bước
             </h2>
-            <ol className="mt-12 grid md:grid-cols-3 gap-8">
+            <ol className="mt-12 grid md:grid-cols-3 gap-6">
               {STEPS.map((s) => (
                 <li
                   key={s.n}
-                  className="p-6 rounded-xl border border-[#27384E] bg-[#111D2E]/60 flex flex-col justify-between relative"
+                  className="rg-holo-card p-6 flex flex-col justify-between"
                 >
                   <div>
-                    <span className="font-mono text-[18px] font-bold text-[#F06421] block">
+                    <span className="font-mono text-[18px] font-extrabold text-[var(--accent-ink)] block">
                       {s.n}
                     </span>
-                    <h3 className="mt-3 text-[18px] font-bold text-white">
+                    <h3 className="mt-3 text-[17.5px] font-bold text-[var(--foreground)]">
                       {s.title}
                     </h3>
-                    <p className="mt-2.5 text-[14px] leading-relaxed text-[#A9B9CE]">
+                    <p className="mt-2.5 text-[14px] leading-relaxed text-[var(--text-secondary)]">
                       {s.text}
                     </p>
-                  </div>
-                  <div className="mt-6 pt-4 border-t border-[#27384E]/60 text-[12px] font-mono text-[#7E92AA]">
-                    Trạng thái: Tự động hóa 100%
                   </div>
                 </li>
               ))}
@@ -401,18 +393,18 @@ export default function LandingPage() {
         </section>
 
         {/* ── Giao diện thực tế (Split-Layout Gallery, CAD 2D Default) ── */}
-        <section id="giao-dien" aria-labelledby="views-title" className="border-b border-[#27384E] scroll-mt-16">
+        <section id="giao-dien" aria-labelledby="views-title" className="border-b border-[var(--border)] bg-[var(--surface-subtle)]/75 scroll-mt-16">
           <div className="mx-auto max-w-[1240px] px-5 sm:px-8 py-16 sm:py-20">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
-                <span className="text-[12px] font-bold uppercase tracking-wider text-[#F06421]">
+                <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--accent-ink)]">
                   Trải nghiệm không gian làm việc
                 </span>
-                <h2 id="views-title" className="mt-2 text-[28px] sm:text-[34px] leading-tight font-bold tracking-tight text-white">
+                <h2 id="views-title" className="mt-2 text-[28px] sm:text-[34px] leading-tight font-extrabold tracking-tight text-[var(--foreground)]">
                   Ba chế độ hiển thị chuyên sâu
                 </h2>
               </div>
-              <p className="text-[14.5px] text-[#A9B9CE] max-w-[480px]">
+              <p className="text-[14.5px] text-[var(--text-secondary)] max-w-[480px]">
                 Chuyển đổi tức thì giữa bản vẽ CAD gốc, bản đồ GIS vệ tinh và cấu trúc GeoJSON trong cùng một màn hình.
               </p>
             </div>
@@ -439,27 +431,25 @@ export default function LandingPage() {
                       tabIndex={active ? 0 : -1}
                       onClick={() => setViewId(v.id)}
                       onKeyDown={(e) => onTabKey(e, idx)}
-                      className={`text-left p-4 rounded-xl border transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F06421] ${
+                      className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
                         active
-                          ? 'bg-[#17263C] border-[#F06421] shadow-lg text-white'
-                          : 'bg-[#111D2E]/60 border-[#27384E] hover:border-[#3E5677] text-[#A9B9CE] hover:text-white'
+                          ? 'bg-[var(--selected-bg)] border-[var(--selected-border)] shadow-sm text-[var(--foreground)]'
+                          : 'bg-[var(--surface-raised)] border-[var(--border)] hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--foreground)]'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[15px] font-bold tracking-wide">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[15px] font-bold tracking-wide text-[var(--foreground)]">
                           {v.tab}
                         </span>
                         <span
-                          className={`text-[11px] font-mono px-2 py-0.5 rounded ${
-                            active
-                              ? 'bg-[#F06421]/20 text-[#F06421] font-bold'
-                              : 'bg-[#0B1220] text-[#7E92AA]'
+                          className={`text-[10.5px] font-mono font-bold px-2 py-0.5 rounded-md border whitespace-nowrap shrink-0 ${
+                            active ? 'rg-badge-accent' : 'rg-badge-neutral'
                           }`}
                         >
                           {v.badge}
                         </span>
                       </div>
-                      <p className="mt-2 text-[12.5px] leading-snug line-clamp-2">
+                      <p className="mt-2 text-[12.5px] leading-snug line-clamp-2 text-[var(--text-secondary)]">
                         {v.text}
                       </p>
                     </button>
@@ -482,53 +472,54 @@ export default function LandingPage() {
                   onZoom={setLightbox}
                   className="landing-fade"
                 />
-                <div className="mt-4 p-4 rounded-lg bg-[#111D2E] border border-[#27384E]">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-[16px] font-bold text-white">{view.title}</h3>
-                    <span className="text-[12px] font-mono text-[#22B7C9]">Chế độ: {view.tab}</span>
+                <div className="mt-4 p-4 rounded-xl bg-[var(--surface-raised)] border border-[var(--border)] shadow-[var(--shadow-resting)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-[16px] font-bold text-[var(--foreground)]">{view.title}</h3>
+                    <span className="text-[12px] font-mono font-semibold text-[var(--accent-ink)] whitespace-nowrap">
+                      Chế độ: {view.tab}
+                    </span>
                   </div>
-                  <p className="mt-1.5 text-[14px] leading-relaxed text-[#A9B9CE]">{view.text}</p>
+                  <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--text-secondary)]">{view.text}</p>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* ── Lưu ý trắc địa & kỹ thuật (nền sáng) ── */}
-        <section id="luu-y" aria-labelledby="notes-title" className="bg-[#F4F6FA] text-[#0B1220] scroll-mt-16">
+        {/* ── Lưu ý trắc địa & kỹ thuật ── */}
+        <section id="luu-y" aria-labelledby="notes-title" className="scroll-mt-16">
           <div className="mx-auto max-w-[1240px] px-5 sm:px-8 py-16 sm:py-20">
-            <span className="text-[12px] font-bold uppercase tracking-wider text-[#F06421]">
+            <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--accent-ink)]">
               Trắc địa &amp; Kỷ luật kỹ thuật
             </span>
-            <h2 id="notes-title" className="mt-2 text-[28px] sm:text-[34px] leading-tight font-bold tracking-tight text-[#0B1220]">
+            <h2 id="notes-title" className="mt-2 text-[28px] sm:text-[34px] leading-tight font-extrabold tracking-tight text-[var(--foreground)]">
               Lưu ý kỹ thuật quan trọng
             </h2>
-            <dl className="mt-10 grid md:grid-cols-2 gap-x-12 border-t border-[#C9D3E0]">
+            <dl className="mt-10 grid md:grid-cols-2 gap-6">
               {NOTES.map((n) => (
-                <div key={n.title} className="py-6 border-b border-[#C9D3E0]">
-                  <dt className="text-[16.5px] font-bold text-[#0B1220]">{n.title}</dt>
-                  <dd className="mt-2 text-[14.5px] leading-relaxed text-[#46586F]">{n.text}</dd>
+                <div key={n.title} className="rg-holo-card p-6">
+                  <dt className="text-[16px] font-bold text-[var(--foreground)]">{n.title}</dt>
+                  <dd className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)]">{n.text}</dd>
                 </div>
               ))}
             </dl>
           </div>
         </section>
-
       </main>
 
-      {/* ── Footer Tối Giản Kỹ Thuật (Minimal Technical Footer) ── */}
-      <footer className="border-t border-[#1E2E42] bg-[#070C14] py-6 sm:py-7">
+      {/* ── Footer Tối Giản Kỹ Thuật ── */}
+      <footer className="relative z-10 border-t border-[var(--border)] bg-[var(--surface-subtle)] py-6 sm:py-7">
         <div className="mx-auto max-w-[1240px] px-5 sm:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-6">
           <div>
-            <div className="text-[13px] font-medium tracking-tight text-[#E8EEF6]">
-              © 2026 CAD &amp; GIS STUDIO
+            <div className="text-[13px] font-bold tracking-tight text-[var(--foreground)]">
+              © 2026 Công ty TNHH Xây dựng Bê tông Hoàng Hải · CAD &amp; GIS STUDIO
             </div>
-            <div className="text-[12px] text-[#7E92AA] mt-0.5">
-              Không gian xử lý dữ liệu kỹ thuật
+            <div className="text-[12px] text-[var(--text-muted)] mt-0.5">
+              Không gian xử lý dữ liệu kỹ thuật hạ tầng đường bộ RoadGuard
             </div>
           </div>
 
-          <div className="text-[12px] font-mono text-[#8FA3BA] tracking-wide sm:text-right">
+          <div className="text-[12px] font-mono text-[var(--text-secondary)] tracking-wide sm:text-right">
             DXF · VN-2000 · WGS-84 · GeoJSON
           </div>
         </div>
@@ -540,7 +531,7 @@ export default function LandingPage() {
           role="dialog"
           aria-modal="true"
           aria-label={lightbox.title || lightbox.alt || 'Ảnh phóng to'}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-6 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-6 backdrop-blur-sm"
           onClick={() => setLightbox(null)}
         >
           <div
@@ -551,11 +542,11 @@ export default function LandingPage() {
               type="button"
               onClick={() => setLightbox(null)}
               aria-label="Đóng ảnh phóng to"
-              className="absolute -top-11 right-0 sm:right-0 p-1.5 rounded-full bg-[#111D2E] hover:bg-[#17263C] text-white border border-[#27384E] cursor-pointer"
+              className="absolute -top-11 right-0 p-1.5 rounded-full bg-[var(--surface-raised)] hover:bg-[var(--hover-bg)] text-[var(--foreground)] border border-[var(--border)] cursor-pointer shadow-md"
             >
               <X className="w-5 h-5" aria-hidden="true" />
             </button>
-            <div className="rounded-lg border border-[#27384E] bg-[#111D2E] overflow-auto max-h-[85vh]">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] overflow-auto max-h-[85vh] shadow-2xl">
               <img
                 src={lightbox.src}
                 alt={lightbox.alt}
@@ -565,7 +556,7 @@ export default function LandingPage() {
               />
             </div>
             {lightbox.title && (
-              <p className="mt-3 text-[13px] text-center text-[#E8EEF6] font-medium max-w-[700px]">
+              <p className="mt-3 text-[13px] text-center text-white font-semibold max-w-[700px]">
                 {lightbox.title}
               </p>
             )}
