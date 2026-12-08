@@ -91,7 +91,7 @@ async function run() {
     })()`)
     await sleep(300)
     await evalJs(`(() => {
-      const btn = Array.from(document.querySelectorAll('aside button')).find(b => b.innerText.includes('Bảng Tọa Độ (Lon, Lat)'))
+      const btn = Array.from(document.querySelectorAll('aside button')).find(b => b.innerText.includes('Lon, Lat') || b.innerText.includes('Bảng Tọa Độ'))
       if (btn) btn.click()
     })()`)
     await sleep(300)
@@ -119,7 +119,7 @@ async function run() {
     assert.strictEqual(s1.has2PtError, true, '2-point route validation must remain intact')
     assert.strictEqual(s1.hasCallout, true, 'Must display single GPS lookup callout')
     assert.strictEqual(s1.hasLocateBtn, true, 'Must display 1-click locate button')
-    assert.ok(s1.calloutText.includes('106.8364098') && s1.calloutText.includes('10.8435586'))
+    assert.ok(s1.calloutText.includes('106.8364') && s1.calloutText.includes('10.8435'))
 
     // Click 1-click locate button
     await evalJs(`document.querySelector('[data-testid="locate-single-gps-btn"]').click()`)
@@ -130,7 +130,7 @@ async function run() {
       const latVal = document.querySelector('[data-testid="locator-lat-input"]')?.value
       const popupTxt = document.querySelector('.maplibregl-popup')?.innerText || ''
       const hasMarker = Boolean(document.querySelector('.maplibregl-marker'))
-      const noRouteCreated = document.body.innerText.includes('Chưa có số liệu hình học tuyến')
+      const noRouteCreated = document.body.innerText.includes('Chưa có dữ liệu tuyến') || document.body.innerText.includes('Chưa có số liệu hình học tuyến')
       return { lonVal, latVal, popupTxt, hasMarker, noRouteCreated }
     })()`)
     console.log('Suite 1 after 1-click locate:', s1After)

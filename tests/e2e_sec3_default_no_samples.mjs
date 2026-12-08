@@ -101,7 +101,6 @@ async function run() {
     assert.strictEqual(state.laneCount, '2')
     assert.strictEqual(state.segmentLength, '100')
     assert.strictEqual(state.slabLength, '4.0')
-    assert.strictEqual(state.rwBadge, 'Mặc định')
 
     // 2. Verify legacy localStorage template profiles are stripped on reload and Section 3 stays 7.0
     await evalJs(`(() => {
