@@ -9,7 +9,7 @@ import { linkHandler } from '../navigation'
 const NAV = [
   { id: 'tinh-nang', label: 'Năng lực cốt lõi' },
   { id: 'quy-trinh', label: 'Quy trình kỹ thuật' },
-  { id: 'giao-dien', label: '4 Chế độ hiển thị' },
+  { id: 'giao-dien', label: '3 Chế độ hiển thị' },
   { id: 'luu-y', label: 'Lưu ý trắc địa' },
 ]
 
@@ -70,7 +70,7 @@ const STEPS = [
   {
     n: '03',
     title: 'Kiểm tra & Xuất hồ sơ',
-    text: 'Rà soát đồng bộ trên 4 chế độ hiển thị (GIS, CAD 2D, Mặt cắt, GeoJSON) và xuất báo cáo Excel hoặc JSON kỹ thuật.'
+    text: 'Rà soát đồng bộ trên 3 chế độ hiển thị (GIS, CAD 2D, GeoJSON) và xuất báo cáo Excel hoặc JSON kỹ thuật.'
   },
 ]
 
@@ -92,15 +92,6 @@ const VIEWS = [
     title: 'Bản đồ GIS & Không gian Địa lý',
     text: 'Tuyến đường và dải mặt đường bê tông được chuyển đổi sang WGS-84, hiển thị chuẩn xác trên ảnh vệ tinh MapLibre cùng hệ thống cọc lý trình Km và trắc địa hai hệ.',
     alt: 'Ảnh chụp chế độ Bản đồ GIS trong CAD & GIS STUDIO: tuyến đường trên ảnh vệ tinh, thanh bên trái nhập dữ liệu và bảng chỉ số bên phải',
-  },
-  {
-    id: 'profile',
-    tab: 'Mặt cắt & Hồ sơ',
-    badge: 'TCVN 4054',
-    src: '/landing/workspace-profile.jpg',
-    title: 'Mặt cắt ngang và Hồ sơ kỹ thuật',
-    text: 'Mô phỏng mặt cắt ngang kết cấu dải mặt đường bê tông theo thông số thiết kế, hỗ trợ kỹ sư theo dõi chiều rộng bề mặt B và các thông số hình học tuyến.',
-    alt: 'Ảnh chụp chế độ Mặt cắt và Hồ sơ trong CAD & GIS STUDIO',
   },
   {
     id: 'json',
@@ -418,17 +409,17 @@ export default function LandingPage() {
                   Trải nghiệm không gian làm việc
                 </span>
                 <h2 id="views-title" className="mt-2 text-[28px] sm:text-[34px] leading-tight font-bold tracking-tight text-white">
-                  Bốn chế độ hiển thị chuyên sâu
+                  Ba chế độ hiển thị chuyên sâu
                 </h2>
               </div>
               <p className="text-[14.5px] text-[#A9B9CE] max-w-[480px]">
-                Chuyển đổi tức thì giữa bản vẽ CAD gốc, bản đồ GIS vệ tinh, mặt cắt ngang kết cấu và cấu trúc GeoJSON trong cùng một màn hình.
+                Chuyển đổi tức thì giữa bản vẽ CAD gốc, bản đồ GIS vệ tinh và cấu trúc GeoJSON trong cùng một màn hình.
               </p>
             </div>
 
             {/* Split-Layout: Left Modes List, Right Large Preview */}
             <div className="mt-10 grid lg:grid-cols-12 gap-8 items-start">
-              {/* Left Column: 4 Mode Selectors */}
+              {/* Left Column: 3 Mode Selectors */}
               <div
                 role="tablist"
                 aria-label="Danh sách chế độ xem Studio"
