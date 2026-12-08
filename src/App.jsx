@@ -685,7 +685,7 @@ export default function App() {
                         type="button"
                         onClick={handleCopyGeoJson}
                         disabled={isGeoJsonExportBlocked}
-                        title={getExportBlockedReason('geojson') || 'Sao Chép Toàn Bộ GeoJSON (RFC 7946)'}
+                        title={getExportBlockedReason('geojson') || 'Sao chép dữ liệu GeoJSON'}
                         className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[12px] font-bold transition-all border whitespace-nowrap ${
                           isGeoJsonExportBlocked
                             ? 'bg-[var(--disabled-bg)] text-[var(--disabled-fg)] border-[var(--border)] cursor-not-allowed'
@@ -693,14 +693,14 @@ export default function App() {
                         }`}
                       >
                         {copied ? <Check size={14} className="text-[var(--success)] shrink-0" /> : <Copy size={14} className="text-[var(--accent-ink)] shrink-0" />}
-                        <span>{copied ? 'Đã Sao Chép!' : 'Sao Chép GeoJSON'}</span>
+                        <span>{copied ? 'Đã sao chép!' : 'Sao chép GeoJSON'}</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={handleDownloadGeoJsonFile}
                         disabled={isGeoJsonExportBlocked}
-                        title={getExportBlockedReason('geojson') || 'Tải Tệp GeoJSON (RFC 7946)'}
+                        title={getExportBlockedReason('geojson') || 'Tải tệp GeoJSON'}
                         className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[12px] font-bold transition-all border whitespace-nowrap ${
                           isGeoJsonExportBlocked
                             ? 'bg-[var(--disabled-bg)] text-[var(--disabled-fg)] border-[var(--border)] cursor-not-allowed'
@@ -708,7 +708,7 @@ export default function App() {
                         }`}
                       >
                         <Download size={14} className="text-[var(--accent-ink)] shrink-0" />
-                        <span>Tải Tệp .geojson</span>
+                        <span>Tải tệp .geojson</span>
                       </button>
 
                       <button
@@ -716,7 +716,7 @@ export default function App() {
                         data-testid="open-roadguard-draft-modal-btn"
                         onClick={() => setShowRoadGuardDraftModal(true)}
                         disabled={isDraftExportBlocked}
-                        title={getExportBlockedReason('draft') || 'Xuất RoadGuard Draft (.json)'}
+                        title={getExportBlockedReason('draft') || 'Xuất JSON sang RoadGuard'}
                         className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[12px] font-bold transition-all border whitespace-nowrap ${
                           isDraftExportBlocked
                             ? 'bg-[var(--disabled-bg)] text-[var(--disabled-fg)] border-[var(--border)] cursor-not-allowed'
@@ -724,7 +724,7 @@ export default function App() {
                         }`}
                       >
                         <Compass size={14} className="shrink-0" />
-                        <span>Xuất RoadGuard Draft (.json)</span>
+                        <span>Xuất JSON sang RoadGuard</span>
                       </button>
                     </div>
                   )}
@@ -739,7 +739,7 @@ export default function App() {
                           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                           <span>
                             Bề rộng mặt đường đã thay đổi ({analyzedRoadWidth}m →{' '}
-                            {normalizedParams.roadWidth}m). Hãy phân tích lại để cập nhật đa giác RoadSurface chính thức trước khi xuất file.
+                            {normalizedParams.roadWidth}m). Hãy phân tích lại để cập nhật vùng mặt đường chính thức trước khi xuất file.
                           </span>
                         </div>
                       )}
@@ -765,7 +765,7 @@ export default function App() {
                         <Database size={26} />
                       </div>
                       <p className="text-[15px] font-bold text-[var(--foreground)]">
-                        Chưa có dữ liệu GeoJSON (RFC 7946)
+                        Chưa có dữ liệu GeoJSON
                       </p>
                       <p className="text-[13px] text-[var(--text-muted)] text-center max-w-md">
                         Nạp bản vẽ CAD hoặc tọa độ VN-2000 và bấm Phân Tích &amp; Dựng Tuyến để kiểm tra cấu trúc không gian.

@@ -134,6 +134,7 @@ export default function RoadGuardDraftExportModal({
   const [stationOriginMeters, setStationOriginMeters] = useState('0')
   const [surveyWidthMeters, setSurveyWidthMeters] = useState('')
   const [copied, setCopied] = useState(false)
+  const [showJsonPreview, setShowJsonPreview] = useState(false)
 
   const chosenFeature =
     allLineStringFeatures[selectedFeatureIdx] || activeCenterlineFeature
@@ -279,22 +280,22 @@ export default function RoadGuardDraftExportModal({
       return 'Hệ thống đang phân tích bản vẽ CAD. Không thể xuất RoadGuard Draft trong lúc phân tích.'
     }
     if (crsLifecycleState === 'UNCONFIGURED') {
-      return 'Hệ quy chiếu VN-2000 chưa được xác định. Vui lòng cấu hình L₀ trước khi tạo RoadGuard Draft.'
+      return 'Hệ quy chiếu VN-2000 chưa được xác định. Vui lòng cấu hình L₀ trước khi xuất tệp JSON.'
     }
     if (crsLifecycleState === 'INVALID_CONFIG') {
-      return 'Tham số CRS không hợp lệ.'
+      return 'Tham số hệ quy chiếu không hợp lệ.'
     }
     if (isCrsStale) {
-      return 'Cấu hình CRS đã thay đổi (STALE). Hãy bấm Phân Tích Lại trước khi xuất.'
+      return 'Cấu hình hệ quy chiếu đã thay đổi. Hãy bấm Phân Tích Lại trước khi xuất.'
     }
     if (isSurfaceAreaProvisional) {
-      return `Bề rộng mặt đường đã đổi (${analyzedRoadWidth}m → ${effectiveWidth}m). Hãy cập nhật bề rộng trước khi xuất draft.`
+      return `Bề rộng mặt đường đã đổi (${analyzedRoadWidth}m → ${effectiveWidth}m). Hãy cập nhật bề rộng trước khi xuất tệp JSON.`
     }
     if (!hasValidSurveyWidth) {
-      return 'Chưa khai báo bề rộng khảo sát (surveyWidthMeters). Kỹ sư cần nhập bề rộng khảo sát hợp lệ (> 0m) để mở khóa xuất draft.'
+      return 'Chưa khai báo bề rộng khảo sát. Kỹ sư cần nhập bề rộng khảo sát hợp lệ (> 0m) để mở khóa xuất JSON.'
     }
     if (!contractCheck.valid) {
-      return 'Dữ liệu chưa thỏa mãn hợp đồng GeometryDraftInput: ' + contractCheck.errors.join('; ')
+      return 'Dữ liệu chưa hợp lệ: ' + contractCheck.errors.join('; ')
     }
     return null
   }
@@ -314,21 +315,21 @@ export default function RoadGuardDraftExportModal({
   const handleCopyDraft = () => {
     if (isSurfaceAreaProvisional) {
       toast.error(
-        'Vui lòng phân tích lại bề rộng mặt đường trước khi xuất RoadGuard Draft chính thức.'
+        'Vui lòng phân tích lại bề rộng mặt đường trước khi xuất tệp JSON.'
       )
       return
     }
     if (!contractCheck.valid || !draftBuildResult.draft) {
       toast.error(
         contractCheck.errors?.[0] ||
-          'Dữ liệu chưa đạt hợp đồng đầu vào RoadGuard.'
+          'Dữ liệu chưa hợp lệ để xuất tệp JSON.'
       )
       return
     }
     const text = JSON.stringify(draftBuildResult.draft, null, 2)
     navigator.clipboard.writeText(text).then(() => {
       setCopied(true)
-      toast.success('Đã sao chép JSON RoadGuard GeometryDraftInput!')
+      toast.success('Đã sao chép dữ liệu JSON!')
       setTimeout(() => setCopied(false), 2000)
     })
   }
@@ -336,14 +337,14 @@ export default function RoadGuardDraftExportModal({
   const handleDownloadDraft = () => {
     if (isSurfaceAreaProvisional) {
       toast.error(
-        'Vui lòng phân tích lại bề rộng mặt đường trước khi xuất RoadGuard Draft chính thức.'
+        'Vui lòng phân tích lại bề rộng mặt đường trước khi xuất tệp JSON.'
       )
       return
     }
     if (!contractCheck.valid || !draftBuildResult.draft) {
       toast.error(
         contractCheck.errors?.[0] ||
-          'Dữ liệu chưa đạt hợp đồng đầu vào RoadGuard.'
+          'Dữ liệu chưa hợp lệ để xuất tệp JSON.'
       )
       return
     }
@@ -361,7 +362,7 @@ export default function RoadGuardDraftExportModal({
     a.click()
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
-    toast.success('Đã tải tệp JSON tương thích RoadGuard GeometryDraftInput!')
+    toast.success('Đã tải tệp JSON tuyến đường!')
   }
 
   return (
@@ -625,15 +626,21 @@ export default function RoadGuardDraftExportModal({
             )}
           </div>
 
-          {/* JSON Preview */}
+          {/* JSON Preview (collapsible) */}
           {draftBuildResult.draft && (
             <div className="space-y-1.5">
-              <div className="text-[11.5px] font-extrabold text-[var(--text-secondary)] uppercase tracking-wider">
-                Xem trước dữ liệu JSON:
-              </div>
-              <pre className="p-3.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-[11.5px] font-mono text-[var(--foreground)] max-h-[220px] overflow-auto whitespace-pre-wrap">
-                {JSON.stringify(draftBuildResult.draft, null, 2)}
-              </pre>
+              <button
+                type="button"
+                onClick={() => setShowJsonPreview((prev) => !prev)}
+                className="text-[11.5px] font-extrabold text-[var(--accent-ink)] hover:underline uppercase tracking-wider cursor-pointer"
+              >
+                {showJsonPreview ? '▾ Ẩn xem trước dữ liệu JSON' : '▸ Xem trước dữ liệu JSON'}
+              </button>
+              {showJsonPreview && (
+                <pre className="p-3.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-[11.5px] font-mono text-[var(--foreground)] max-h-[180px] overflow-auto whitespace-pre-wrap">
+                  {JSON.stringify(draftBuildResult.draft, null, 2)}
+                </pre>
+              )}
             </div>
           )}
         </div>

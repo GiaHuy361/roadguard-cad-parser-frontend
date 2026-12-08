@@ -148,7 +148,7 @@ export default function RightInspectorPanel({
       return 'Tham số CRS không hợp lệ (L₀ phải từ 100° đến 112°).'
     }
     if (isCrsStale) {
-      return 'Cấu hình CRS đã thay đổi (STALE). Hãy bấm Phân Tích Lại trước khi xuất.'
+      return 'Cấu hình hệ quy chiếu đã thay đổi. Hãy bấm Phân Tích Lại trước khi xuất.'
     }
     return null
   }
@@ -839,7 +839,7 @@ export default function RightInspectorPanel({
                     type="button"
                     onClick={handleExportExcel}
                     disabled={isExcelExportBlocked}
-                    title={getExportBlockedReason('excel') || 'Xuất Báo Cáo Khối Lượng (.XLSX - 3 Sheets)'}
+                    title={getExportBlockedReason('excel') || 'Xuất báo cáo khối lượng (.xlsx)'}
                     className={`w-full py-2.5 px-4 rounded-xl font-bold text-[12.5px] flex items-center justify-center gap-2 transition-all border ${
                       isExcelExportBlocked
                         ? 'bg-[var(--disabled-bg)] text-[var(--disabled-fg)] border-[var(--border)] cursor-not-allowed opacity-75'
@@ -847,14 +847,14 @@ export default function RightInspectorPanel({
                     }`}
                   >
                     <FileSpreadsheet className="w-4 h-4 shrink-0" />
-                    <span>Xuất Báo Cáo Khối Lượng (.XLSX)</span>
+                    <span>Xuất Excel khối lượng (.xlsx)</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleExportGeoJson}
                     disabled={isGeoJsonExportBlocked}
-                    title={getExportBlockedReason('geojson') || 'Tải Dữ Liệu GeoJSON Chuẩn RFC 7946'}
+                    title={getExportBlockedReason('geojson') || 'Tải tệp GeoJSON (.geojson)'}
                     className={`w-full py-2.5 px-4 rounded-xl font-bold text-[12.5px] flex items-center justify-center gap-2 transition-all border ${
                       isGeoJsonExportBlocked
                         ? 'bg-[var(--disabled-bg)] text-[var(--disabled-fg)] border-[var(--border)] cursor-not-allowed opacity-75'
@@ -862,7 +862,7 @@ export default function RightInspectorPanel({
                     }`}
                   >
                     <Download className="w-4 h-4 text-[var(--accent-ink)] shrink-0" />
-                    <span>Tải Dữ Liệu GeoJSON (RFC 7946)</span>
+                    <span>Tải GeoJSON (.geojson)</span>
                   </button>
 
                   {onOpenRoadGuardDraftModal && (
@@ -877,7 +877,7 @@ export default function RightInspectorPanel({
                       }`}
                     >
                       <Compass className="w-4 h-4 shrink-0" />
-                      <span>Xuất RoadGuard Draft (.JSON)</span>
+                      <span>Xuất JSON sang RoadGuard</span>
                     </button>
                   )}
                 </div>

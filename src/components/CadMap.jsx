@@ -229,9 +229,6 @@ export default function CadMap({
               X Bắc: <strong style="color:var(--accent-ink)">${vnRes.xNorth.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} m</strong><br/>
               Y Đông: <strong style="color:var(--success)">${vnRes.yEast.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} m</strong>
             </div>
-            <div style="font-size:10px;color:var(--text-muted);margin-top:2px">
-              Datum: MONRE 7-param Helmert (k₀=${vnRes.scaleFactor})
-            </div>
           </div>
         `
       } else {
@@ -1602,7 +1599,7 @@ export default function CadMap({
                 </div>
               </div>
               <div className="text-[10.5px] text-[var(--text-muted)] leading-snug">
-                Chỉ đánh dấu tham khảo trên bản đồ — không tạo tuyến mới và không tự đổi CRS.
+                Chỉ đánh dấu vị trí tham khảo trên bản đồ.
               </div>
             </div>
           )}

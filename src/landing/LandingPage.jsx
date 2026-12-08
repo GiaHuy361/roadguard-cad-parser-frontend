@@ -51,9 +51,9 @@ const PILLARS = [
     title: 'Xuất Hồ sơ & Dữ liệu Kỹ thuật Độc lập',
     desc: 'Xuất dữ liệu không gian và số liệu kỹ thuật ra các định dạng chuẩn quốc tế, độc lập hoàn toàn với cơ sở dữ liệu hay hạ tầng bên ngoài.',
     bullets: [
-      'GeoJSON chuẩn RFC 7946 khép kín vòng tọa độ và chuẩn hóa [lon, lat]',
+      'GeoJSON chuẩn quốc tế, khép kín đa giác và chuẩn hóa tọa độ [lon, lat]',
       'Báo cáo khối lượng kỹ thuật Excel (.xlsx) 3 bảng tính chi tiết',
-      'RoadGuard Geometry Draft JSON đáp ứng 14/14 quy tắc hợp đồng kỹ thuật',
+      'Xuất tệp JSON tuyến đường tương thích hệ thống RoadGuard',
     ],
   },
 ]
@@ -109,19 +109,19 @@ const VIEWS = [
 const NOTES = [
   {
     title: 'Nguồn tọa độ và thứ tự trục',
-    text: 'Studio hiển thị đúng hệ tọa độ của dữ liệu đầu vào (DXF/VN-2000 hoặc WGS-84). Ở chế độ AUTO, khi X/Y không đủ rõ ràng, người dùng được yêu cầu xác nhận thứ tự trục.',
+    text: 'Studio hiển thị đúng hệ tọa độ đầu vào (DXF/VN-2000 hoặc WGS-84) và hỏi xác nhận khi thứ tự trục X/Y chưa rõ ràng.',
   },
   {
-    title: 'Phạm vi độ chính xác trắc địa',
-    text: 'Phép chuyển đổi đã được đối chiếu số học với thư viện PROJ/pyproj (sai lệch khứ hồi dưới 1 mm). Chưa có điểm khống chế thực địa độc lập, nên chưa xác nhận độ chính xác tuyệt đối ngoài hiện trường.',
+    title: 'Độ chính xác chuyển đổi tọa độ',
+    text: 'Phép chuyển đổi VN-2000 ↔ WGS-84 đã đối chiếu với thư viện PROJ (sai lệch khứ hồi dưới 1 mm).',
   },
   {
-    title: 'Định dạng và dữ liệu cao độ',
-    text: 'Hỗ trợ định dạng DXF chuẩn công nghiệp. Mặt cắt ngang sử dụng cấu hình tham chiếu khi bản vẽ không gắn cao độ thực Z; cần đối chiếu với hồ sơ trắc dọc trắc ngang.',
+    title: 'Định dạng bản vẽ hỗ trợ',
+    text: 'Hỗ trợ đọc trực tiếp tệp AutoCAD DXF và bảng tọa độ VN-2000 / WGS-84 độc lập.',
   },
   {
-    title: 'Tệp JSON kỹ thuật độc lập',
-    text: 'Tệp RoadGuard Draft JSON được kiểm tra theo 14 quy tắc hợp đồng GeometryEngine. Công cụ hoàn toàn độc lập, không kết nối trực tiếp vào database hay API của hệ thống chính.',
+    title: 'Tệp JSON độc lập',
+    text: 'Tệp JSON xuất ra được kiểm tra đầy đủ trước khi tải về, hoạt động độc lập không kết nối trực tiếp vào cơ sở dữ liệu hệ thống chính.',
   },
 ]
 
